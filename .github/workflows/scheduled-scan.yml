@@ -52,8 +52,14 @@ jobs:
         env:
           JOBHOPPER_HOME: ${{ github.workspace }}/.jobhopper
         run: |
-          node dist/cli/index.js config set-model deepseek/deepseek-v4-pro
-          node dist/cli/index.js config set-quick-model deepseek/deepseek-v4-flash
+          # Judging runs on the DeepSeek direct API (JOBHOPPER_JUDGE_PROVIDER
+          # below). Pin both tiers so a defaults change in src/judge/models.ts
+          # cannot silently move CI onto a different (pricier) model. The
+          # OpenRouter-namespace setters this step used to call only applied
+          # when no provider was pinned, which is how a depleted OpenRouter key
+          # kept winning over the working DeepSeek one.
+          node dist/cli/index.js config set-deepseek-model deepseek-v4-pro
+          node dist/cli/index.js config set-deepseek-quick-model deepseek-flash
 
       # CI works in the repo at ./.jobhopper so the generated HTML dashboards
       # land there and get committed. The CLI is invoked via the built entry
@@ -70,48 +76,55 @@ jobs:
       # / constraints under .jobhopper/profile/). Verdicts are surfaced in the
       # React UI via the committed jobs.json snapshot — that is the single place
       # to read verdicts (the static HTML dashboards don't carry verdicts).
-      # Add an OPENROUTER_API_KEY or DEEPSEEK_API_KEY secret under Settings -> Secrets and variables.
-      # When it is present this:
+      # Judging uses the DeepSeek direct API (DEEPSEEK_API_KEY repository secret);
+      # JOBHOPPER_JUDGE_PROVIDER pins it, and a repository variable of the same
+      # name can override that without editing this file.
+      # This step:
       #   1. judges every posting in the italy-roles, spain-roles and
       #      netherlands-roles tabs with the quick model, and
       #   2. re-exports so those verdicts land in the committed JSON snapshot.
-      # Without the secret the step simply no-ops.
-      - name: Judge market tabs (if key set)
+      # A missing key FAILS the run: a scan that silently judges nothing still
+      # commits a fresh snapshot and republishes the site, which is how GitHub
+      # Actions "kept working" for days while returning zero verdicts.
+      - name: Judge market tabs
         if: inputs.rejudge != true
         timeout-minutes: 30
         env:
           JOBHOPPER_HOME: ${{ github.workspace }}/.jobhopper
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER || 'deepseek' }}
         run: |
-          if [ -n "$OPENROUTER_API_KEY" ] || [ -n "$DEEPSEEK_API_KEY" ]; then
-            echo "Judge key reached this step (OpenRouter=${OPENROUTER_API_KEY:+yes} DeepSeek=${DEEPSEEK_API_KEY:+yes}) - judging market tabs..."
-            # Tabs must exist (see .jobhopper/jobs.json); a missing tab now fails the step.
-            for tab in italy-roles spain-roles netherlands-roles; do
-              node dist/cli/index.js judge --tab "$tab" --quick
-            done
-            node dist/cli/index.js run -j .jobhopper/exports/jobs.json
-            # Rows the market tabs never reach (no target country, or outside a
-            # tab's window) still get a verdict here.
-            node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --quick --limit 200
-          else
-            echo "No judge API key reached this step - skipping judgment."
-            echo "Add OPENROUTER_API_KEY or DEEPSEEK_API_KEY under Settings -> Secrets and variables -> Actions."
+          # Any key at all, or the run is a no-op that still commits a snapshot.
+          # Which provider that key belongs to is the CLI's call: it exits 1 when
+          # the chosen provider's own key is missing.
+          if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::error::No judge API key - the scan would produce no verdicts."
+            echo "Add DEEPSEEK_API_KEY under Settings -> Secrets and variables -> Actions."
             echo "It must be a REPOSITORY secret (not only an environment secret, unless the job sets environment:)."
+            exit 1
           fi
+          echo "Judging on provider '$JOBHOPPER_JUDGE_PROVIDER'..."
+          # Tabs must exist (see .jobhopper/jobs.json); a missing tab now fails the step.
+          for tab in italy-roles spain-roles netherlands-roles; do
+            node dist/cli/index.js judge --tab "$tab" --quick
+          done
+          node dist/cli/index.js run -j .jobhopper/exports/jobs.json
+          # Rows the market tabs never reach (no target country, or outside a
+          # tab's window) still get a verdict here.
+          node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --quick --limit 200
 
       - name: Re-judge every snapshot row (full model)
         if: inputs.rejudge == true
         timeout-minutes: 40
         env:
           JOBHOPPER_HOME: ${{ github.workspace }}/.jobhopper
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER || 'deepseek' }}
         run: |
-          if [ -z "$OPENROUTER_API_KEY" ] && [ -z "$DEEPSEEK_API_KEY" ]; then
-            echo "No judge API key reached this step - cannot re-judge."
+          if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::error::No judge API key - cannot re-judge."
             exit 1
           fi
           node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --rejudge --limit 500
