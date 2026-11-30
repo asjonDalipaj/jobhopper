@@ -1813,6 +1813,8 @@ Left deliberately undone, in priority order:
 - **Stage A (research)** — done, in `docs/COVERAGE.md` "The two discovery gaps".
 - **Stage C (screening)** — done: `scripts/screen-boards.mjs`, 323 candidates -> 1 tier A / 18 tier B / 281
   tier C; 12 boards registered, 8 removed after the `updated_at` bug surfaced.
+- **Stage E (prove)** — done: before/after in COVERAGE, 157 tests, build clean, both reviews run and their
+  six real findings fixed.
 - **Stage B (browser fingerprint)** — done. `--browser` mode in `scripts/fingerprint-careers.mjs`, backed
   by `boardsFromRequestUrls()` in `src/discovery/fingerprint.ts` (unit-tested). Static resolves 1 of 7
   sampled pages, the browser 3 of 7: Adyen 236 jobs, JetBrains 2 and Sysdig 33 — the last two matching
