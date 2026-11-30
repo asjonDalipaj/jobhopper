@@ -242,6 +242,18 @@ location or preference drift; a re-judged snapshot whose verdict mix reflects
 the 75k floor and the Italy/EU-remote location rule; the next scheduled scan
 stores remote-EU postings that the old gate rejected.
 
+**First scan under the new gate (run `46427171755`).** `filtered out 24299
+off-market` (the gate holding), `79 new since last snapshot`, `judged 77 (0
+failed) and enriched 79` — the first CI run in days that actually called the
+judge. Of the 969 committed rows, **75 are outside Italy/Spain/Netherlands**
+(France, UK, Europe-wide) and every one carries `workplace_type: Remote` from its
+own board, so the gate admitted them on an explicit remote signal, not a guess.
+Their verdicts are 12 fair / 20 weak / 43 no: the judge still rejects "Remote
+(UK)" and on-site-implied rows, which is the intended split — the gate buys
+recall, the judge buys precision. If that judge spend is unwanted, trim
+`REMOTE_EU_TERMS` in `src/market.ts` (UK and Switzerland are in it on purpose:
+one timezone, routine cross-border hiring, not EU members).
+
 ### Decision log
 
 - **2026-11-30 — the gate, not the prose, is what "find me EU remote jobs" means.**
