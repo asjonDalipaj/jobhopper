@@ -205,7 +205,36 @@ there or fully remote for an EU employer, with a yearly gross above **EUR 75,000
    deliberately unchanged: `country` drives the residence dropdown and `city`
    is where they live today.
 5. **Re-judge.** All 890 existing verdicts were produced under the old text and
-   were re-run with `backfill --rejudge --quick`.
+   were re-run with `backfill --rejudge --quick` (890 judged, 0 failed, ~50 min
+   serial).
+
+**Measured, 890 rows, before and after** (`backfill --rejudge --quick`):
+
+| rule set | strong | fair | weak | no |
+|---|---|---|---|---|
+| old (NL/IT/ES, no pay floor) | 35 | 395 | 330 | 130 |
+| new, first wording | 0 | 62 | 134 | 694 |
+| new, after the multi-country fix | 0 | 191 | 248 | 451 |
+
+The first wording was wrong in a way the numbers exposed: 54 of 58 postings whose
+location list named an EU country *somewhere* were rejected as "not doable from
+Italy" — Kraken lists Latvia, Romania, Portugal, Poland and Spain and was still
+thrown out. The rule now says a multi-country list counts if at least one entry is
+Italy or an EU country, and that moved 243 rows out of `no` (77 such rows now:
+33 fair, 33 weak, 11 no).
+
+Where the new mix lands: of the 80 rows with an extracted pay figure ≥75k, 43 are
+fair/weak and 37 are `no` — mostly genuine stack mismatches (C++/Windows for
+Mozilla), plus the bottom-of-range rule doing its job (Neo4j €60–75k tops out
+"exactly at" the floor but starts below it). Italy-named locations: 84 of 103
+fair/weak. Remote-tagged: 147 of 191.
+
+**`strong` is now zero, and that is the 75k floor plus the trimmed CV, not a bug.**
+The judge sees `Frontend: HTML, CSS, JavaScript` (React/TypeScript/AngularJS were
+deliberately removed from the CV) while the preferences ask for senior full-stack;
+276 of the first-round rejections cited weak full-stack evidence and 107 named
+React/TypeScript/Angular specifically. A senior backend role that pays 75k+ and is
+reachable from Italy now reads as a realistic stretch, not a close fit.
 
 **Acceptance.** `npm test` green with boundary cases (bare "Remote", remote-US,
 on-site Germany, remote Germany, hub-only strings); `profile doctor` reports no
