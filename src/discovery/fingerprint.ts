@@ -73,3 +73,48 @@ export function fingerprintCareersPage(html: string): BoardCandidate[] {
   return found;
 }
 
+
+/**
+ * The board behind a page that renders its listings with JavaScript: watch the
+ * network instead of the DOM. Such a page has to *call* its ATS, so the request
+ * URLs name the board even when the HTML never does.
+ *
+ * Measured on careers.adyen.com (static HTML: nothing; network: `greenhouse:adyen`)
+ * and jobs.elastic.co (no ATS host requested at all — the technique is not
+ * universal, which is why the caller verifies before trusting).
+ */
+const NETWORK_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
+  ['greenhouse', /boards-api\.greenhouse\.io\/v1\/boards\/([a-z0-9_-]+)/i],
+  ['greenhouse', /(?:job-)?boards(?:\.eu)?\.greenhouse\.io\/embed\/job_(?:board|app)\?[^"'\s]*?\bfor=([a-z0-9_-]+)/i],
+  ['lever', /api\.lever\.co\/v0\/postings\/([a-z0-9_-]+)/i],
+  ['ashby', /api\.ashbyhq\.com\/posting-api\/job-board\/([a-z0-9_-]+)/i],
+  ['smartrecruiters', /api\.smartrecruiters\.com\/v1\/companies\/([A-Za-z0-9]+)/],
+  ['teamtailor', /([a-z0-9][a-z0-9-]{0,62})\.teamtailor\.com/i],
+  ['recruitee', /([a-z0-9][a-z0-9-]{0,62})\.recruitee\.com/i],
+  ['workable', /apply\.workable\.com\/([a-z0-9_-]{1,63})\//i],
+];
+
+/** Workday puts the whole identity in the CXS request path. */
+const NETWORK_WORKDAY = /([a-z0-9][a-z0-9-]{0,62})\.(wd\d+)\.myworkdayjobs\.com\/wday\/cxs\/[a-z0-9-]+\/([a-z0-9_-]{1,63})/i;
+
+export function boardsFromRequestUrls(urls: readonly string[]): BoardCandidate[] {
+  const found: BoardCandidate[] = [];
+  const seen = new Set<string>();
+  const push = (ats: string, token: string, evidence: string): void => {
+    const key = `${ats}:${token.toLowerCase()}`;
+    if (!token || NOT_A_TOKEN.has(token.toLowerCase()) || seen.has(key)) return;
+    seen.add(key);
+    // A request the page itself made is evidence, not a guess.
+    found.push({ ats, token, evidence, direct: true });
+  };
+
+  for (const url of urls) {
+    const workday = NETWORK_WORKDAY.exec(url);
+    if (workday) push('workday', `${workday[1]}|${workday[2]}|${workday[3]}`, 'workday CXS request');
+    for (const [ats, pattern] of NETWORK_PATTERNS) {
+      const match = pattern.exec(url);
+      if (match) push(ats, match[1], `${ats} API request`);
+    }
+  }
+  return found;
+}

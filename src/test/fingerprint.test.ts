@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fingerprintCareersPage } from '../discovery/fingerprint.js';
+import { boardsFromRequestUrls, fingerprintCareersPage } from '../discovery/fingerprint.js';
 
 test('fingerprint reads a board URL when the page names one', () => {
   const html = '<script src="https://boards.greenhouse.io/embed/job_board?for=acme&foo=1"></script>';
@@ -49,4 +49,20 @@ test('fingerprint bounds its labels so a minified page cannot stall it', () => {
   const started = Date.now();
   fingerprintCareersPage(`<div class="${blob}">${blob}</div>`);
   assert.ok(Date.now() - started < 500, 'fingerprint should not scan quadratically');
+});
+
+test('boardsFromRequestUrls names the board from the requests a page makes', () => {
+  const found = boardsFromRequestUrls([
+    'https://boards-api.greenhouse.io/v1/boards/adyen/jobs?content=true',
+    'https://fonts.gstatic.com/s/x.woff2',
+    'https://abbott.wd5.myworkdayjobs.com/wday/cxs/abbott/abbottcareers/jobs',
+    'https://api.ashbyhq.com/posting-api/job-board/bvnk/',
+    'https://boards-api.greenhouse.io/v1/boards/adyen/jobs?content=false',
+  ]);
+  assert.deepEqual(found.map((c) => `${c.ats}:${c.token}`), [
+    'greenhouse:adyen',
+    'workday:abbott|wd5|abbottcareers',
+    'ashby:bvnk',
+  ]);
+  assert.ok(found.every((c) => c.direct), 'a request the page made is evidence');
 });
