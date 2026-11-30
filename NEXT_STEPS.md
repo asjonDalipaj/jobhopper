@@ -1807,3 +1807,16 @@ Left deliberately undone, in priority order:
 4. **Workday search lanes still speak English country names** while `market.ts` now reads ISO codes: a
    board that writes only `Amsterdam, NL` is reachable by the full walk (small boards) but not by the
    search lanes (big ones).
+
+## Discovery gaps — progress (2026-11-30)
+
+- **Stage A (research)** — done, in `docs/COVERAGE.md` "The two discovery gaps".
+- **Stage C (screening)** — done: `scripts/screen-boards.mjs`, 323 candidates -> 1 tier A / 18 tier B / 281
+  tier C; 12 boards registered, 8 removed after the `updated_at` bug surfaced.
+- **Stage B (browser fingerprint)** — next. The spike proved the approach on careers.adyen.com
+  (`greenhouse:adyen` from network traffic, static HTML found nothing) and on Grafana/Elastic proved its
+  limit (no ATS host requested at all). Productise it: Playwright request listener -> candidates ->
+  verify against the board API -> measure N of M resolved.
+- **Stage D (careers-URL source)** — then. Cheapest credible seed is Wikidata P856 (company domain),
+  with Common Crawl's DuckDB-queryable columnar index for `/careers` paths and crt.sh for `careers.`
+  subdomains. Measure new, live, in-market boards the slices do not name.
