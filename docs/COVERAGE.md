@@ -400,3 +400,32 @@ From freehire's conventions, all measured on their fleet:
   records these as adapter bugs for months (92 boards sat gone for two months in their case).
 - Most boards are **not full catalogues**: an adapter that caps pages must fail when it hits the cap
   rather than report success, or a sweep mass-closes live postings.
+
+### Join measured: the directory is real, the yield is not (2026-11-30)
+
+The plan put Join first because its sitemap is free and exact (6,376 companies). Probed live, 40-company
+deterministic sample, ~1.5 req/s, one careers page per company for the numeric `companyId` then the
+GraphQL `publicJobs` call (`src/joint spike: .jobhopper/tmp/join-yield.mjs`, output
+`.jobhopper/tmp/join-yield.json`).
+
+| measure | result |
+|---|---|
+| sampled | 40 companies |
+| live boards (>=1 posting) | 34 (**85%**) |
+| failed to resolve a companyId | 6 (15%) — HTTP 200 shells with no payload, not a regex miss |
+| postings across those 34 boards | **105** (mean 3.1; 26 boards have 1-4) |
+| boards needing a second page | 4 of 34 |
+| first-page postings by country | Germany 69, Switzerland 6, France 5, **Spain 5**, **Italy 2**, **Netherlands 1**, Belgium 2 |
+| software-titled postings | **3** (Germany 1, Belgium 2) |
+| software in IT/ES/NL | **0** |
+
+Extrapolated to all 6,376: ~16,800 postings, ~560 software, and — from a 3/90 software rate and a 9%
+IT/ES/NL share — somewhere between 0 and ~50 postings in the three target countries. A full refresh
+costs 6,376 careers-page fetches **plus** 6,376 GraphQL calls at 1.5 req/s, i.e. **~2.4 hours** of paced
+requests, with no server-side country filter (`PublicJobsQueryInput` accepts only `companyId` and
+`paginationPage`; `country`, `countryCode`, `location`, `search`, `query`, `cityId` are all rejected).
+
+**Verdict: do not build a Join adapter for this market.** It is DACH/Swiss-SMB shaped, and ~50
+target-country postings do not justify 12,752 paced requests per refresh. Keep the sitemap as a
+once-a-quarter cross-check for German/Swiss roles if the market ever widens. This is the cheap
+experiment doing its job: two hours of probing instead of two days of adapter work.
