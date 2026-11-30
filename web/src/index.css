@@ -151,6 +151,25 @@
   border-radius: 3px;
 }
 
+/* The filter panel is its own scroll region on lg+. Keep a reserved gutter so
+   the panel does not reflow when it becomes scrollable, and paint the track so
+   the scrollbar is visible without hovering — it is the cue that a wheel over
+   the filters moves the filters, not the job postings. (The thumb inherits the
+   page rule above.) */
+@media (min-width: 1024px) {
+  .filter-sidebar {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  .filter-sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .filter-sidebar::-webkit-scrollbar-track {
+    background: var(--surface-well);
+    border-radius: 4px;
+  }
+}
+
 .card-tint-blue { background: #dce9ff; }
 .card-tint-mint { background: #d7f3e9; }
 .card-tint-pink { background: #f9e0ef; }
