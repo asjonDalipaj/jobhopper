@@ -1,5 +1,5 @@
 import { getDb } from '../db/connection.js';
-import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata } from '../db/jobs-repo.js';
+import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata, touchBoards } from '../db/jobs-repo.js';
 import { storeJudgment } from '../db/judgments-repo.js';
 import { greenhouse } from './greenhouse.js';
 import { lever } from './lever.js';
@@ -50,9 +50,13 @@ export interface ScanResult {
   skippedOffRole: number;
   judged: number;
   rejected: number;
+  /** New rows left unjudged this run, because judging costs tokens per row. */
+  judgeDeferred: number;
   errors: Array<{ company: string; message: string }>;
   stats: ScraperStats[];
   deadBoards: string[];
+  /** Boards whose detail budget was exhausted, so "not returned" is not "gone". */
+  cappedBoards: string[];
 }
 
 /**
@@ -97,13 +101,20 @@ async function ingest(
  * posting doesn't clutter search/list/export downstream. Silently skipped
  * if no judge API key is configured (same convention as jobs/run.ts).
  */
-async function judgeAndPrune(insertedHere: Set<number>, concurrency = 4): Promise<{ judged: number; rejected: number }> {
+async function judgeAndPrune(
+  insertedHere: Set<number>,
+  concurrency = 4,
+  limit = judgeLimit(),
+): Promise<{ judged: number; rejected: number; skipped: number }> {
   const config = loadConfig();
-  if (!hasApiKey(config)) return { judged: 0, rejected: 0 };
+  if (!hasApiKey(config)) return { judged: 0, rejected: 0, skipped: 0 };
 
   let judged = 0;
   let rejected = 0;
-  const queue = [...insertedHere];
+  // Judging costs provider tokens per row, so a scan judges a bounded slice and
+  // leaves the rest for `backfill`, which can be run deliberately.
+  const queue = [...insertedHere].slice(0, Math.max(0, limit));
+  const skipped = Math.max(0, insertedHere.size - queue.length);
   const worker = async () => {
     while (queue.length) {
       const id = queue.shift();
@@ -134,7 +145,13 @@ async function judgeAndPrune(insertedHere: Set<number>, concurrency = 4): Promis
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  return { judged, rejected };
+  return { judged, rejected, skipped };
+}
+
+/** How many postings one scan may judge. Env override, small by default. */
+export function judgeLimit(): number {
+  const raw = Number(process.env['JOBHOPPER_JUDGE_LIMIT'] ?? Number.NaN);
+  return Number.isFinite(raw) && raw >= 0 ? raw : 20;
 }
 
 async function extractMetadata(insertedHere: Set<number>, concurrency = 4): Promise<void> {
@@ -164,6 +181,7 @@ async function fetchOne(
   stats: ScraperStats[],
   insertedHere: Set<number>,
   skipped: { stale: number; offMarket: number; offRole: number },
+  cappedBoards: Set<string>,
 ): Promise<void> {
   const source = SOURCES[company.ats];
   if (!source?.fetchCompany) {
@@ -171,7 +189,11 @@ async function fetchOne(
     return;
   }
   try {
-    const jobs = await source.fetchCompany(company);
+    const result = await source.fetchCompany(company);
+    // An adapter that hits its own detail budget reports `capped`: most of the
+    // board was never asked about, so "not returned" must not read as "gone".
+    const jobs = Array.isArray(result) ? result : result.jobs;
+    if (!Array.isArray(result) && result.capped) cappedBoards.add(company.name);
     stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
     await ingest(jobs, insertedHere, skipped);
   } catch (err) {
@@ -194,9 +216,14 @@ export async function scanCompanies(
     concurrency?: number;
     /** Quick-judge new postings and auto-delete verdict "no" (default true). */
     judge?: boolean;
+    /** How many new postings this run may judge (each costs provider tokens). */
+    judgeLimit?: number;
   } = {},
 ): Promise<ScanResult> {
   const insertedHere: Set<number> = new Set();
+  // Boards that hit their own detail budget this run; their untouched rows must
+  // not age out as "unseen".
+  const cappedBoards = new Set<string>();
   const skipped = { stale: 0, offMarket: 0, offRole: 0 };
   const errors: ScanResult['errors'] = [];
   const stats: ScraperStats[] = [];
@@ -221,7 +248,7 @@ export async function scanCompanies(
       while (queue.length) {
         const c = queue.shift();
         if (!c) return;
-        await fetchOne(c, errors, stats, insertedHere, skipped);
+        await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards);
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
@@ -252,12 +279,23 @@ export async function scanCompanies(
   // Runs after commit — network calls to the judge shouldn't hold the DB transaction open.
   let judged = 0;
   let rejected = 0;
+  let judgeDeferred = 0;
   if (options.judge !== false) {
-    await extractMetadata(insertedHere);
-    const result = await judgeAndPrune(insertedHere);
+    // Both enrichment and judging cost a provider call per row, so both are
+    // bounded by the same budget; `backfill` covers the rest when asked for.
+    const limit = options.judgeLimit ?? judgeLimit();
+    const toJudge = new Set([...insertedHere].slice(0, Math.max(0, limit)));
+    judgeDeferred = insertedHere.size - toJudge.size;
+    await extractMetadata(toJudge);
+    const result = await judgeAndPrune(toJudge, 4, limit);
     judged = result.judged;
     rejected = result.rejected;
   }
+
+  // A capped board never asked about most of its postings, so refresh their
+  // liveness: otherwise `cleanup` reads the cap as "delisted" and deletes them
+  // after UNSEEN_RETENTION_DAYS while they are still live.
+  if (cappedBoards.size) touchBoards(cappedBoards);
 
   return {
     companies: companies.length,
@@ -268,9 +306,11 @@ export async function scanCompanies(
     skippedOffRole: skipped.offRole,
     judged,
     rejected,
+    judgeDeferred,
     errors,
     stats,
     deadBoards,
+    cappedBoards: [...cappedBoards],
   };
 }
 

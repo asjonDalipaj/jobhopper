@@ -29,8 +29,12 @@ export interface JobSource {
   readonly name: string;
   /** True for whole-market aggregators that implement `fetchAll`. */
   readonly aggregator?: boolean;
-  /** Fetch all postings for a company board (ATS sources only). */
-  fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[]>;
+  /**
+   * Fetch all postings for a company board (ATS sources only). An adapter that
+   * stops at its own budget returns `{ jobs, capped: true }` so the caller knows
+   * "not returned" is not the same as "delisted".
+   */
+  fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[] | { jobs: SourceJob[]; capped: boolean }>;
   /** Fetch all postings from the whole market (aggregator sources only). */
   fetchAll?(): Promise<SourceJob[]>;
 }
