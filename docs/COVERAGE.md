@@ -614,3 +614,20 @@ dropped as stale).
 results and `total` turns 0), so boards are searched per country instead; a 2,000-posting board yields
 ~33 rows through a 40-detail budget. Join's directory was 85% live and produced 0 software postings in
 IT/ES/NL, so it was not built.
+
+### A capped board is kept, not guessed at (2026-11-30)
+
+The first fix for "a capped board looks dead to the purge" refreshed `last_seen` for the whole board. That
+was wrong in two ways: it made liveness mean "unchecked", and rows older than the ingest floor were still
+purged as `stale`. Boards that stop at their own budget are now recorded in
+`board_state(company, source, capped_at)`, and `purgeReason` keeps their rows outright:
+
+| rule | normal board | capped board |
+|---|---|---|
+| off-market / off-role | deleted | deleted |
+| judged or applied | kept | kept |
+| not returned for 7 days | deleted (`unseen`) | **kept** |
+| older than the 30-day floor | deleted (`stale`) | **kept** |
+
+Only a judge verdict, an application, or a rule change removes them. Cleanup on the real DB after a capped
+scan removed 0 rows and left Salesforce's 12 in place.

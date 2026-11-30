@@ -94,6 +94,13 @@ CREATE TABLE IF NOT EXISTS judgments (
   UNIQUE(job_id)
 );
 
+CREATE TABLE IF NOT EXISTS board_state (
+  company TEXT NOT NULL,
+  source TEXT NOT NULL,
+  capped_at TEXT NOT NULL,
+  PRIMARY KEY (company, source)
+);
+
 CREATE TABLE IF NOT EXISTS tabs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE,

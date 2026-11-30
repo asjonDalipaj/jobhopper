@@ -151,18 +151,23 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
     );
 }
 
-export function touchBoards(boards: Iterable<{ company: string; source: string }>, now = new Date().toISOString()): void {
+/**
+ * Record the boards that stopped short this run. Their rows must not age out:
+ * the adapter's budget is why they were not re-fetched, not the board delisting
+ * them. `cleanup` reads this instead of mutating `last_seen`, which is the field
+ * liveness already relies on.
+ */
+export function markCappedBoards(boards: Iterable<{ company: string; source: string }>, now = new Date().toISOString()): void {
   const rows = [...boards];
   if (!rows.length) return;
   const db = getDb();
-  const update = db.prepare(
-    `UPDATE jobs SET last_seen =
-       CASE WHEN last_seen IS NULL OR ? > last_seen THEN ? ELSE last_seen END
-     WHERE company = ? AND source = ?`,
+  const upsert = db.prepare(
+    `INSERT INTO board_state (company, source, capped_at) VALUES (?, ?, ?)
+     ON CONFLICT(company, source) DO UPDATE SET capped_at = excluded.capped_at`,
   );
   db.exec('BEGIN');
   try {
-    for (const board of rows) update.run(now, now, board.company, board.source);
+    for (const board of rows) upsert.run(board.company, board.source, now);
     db.exec('COMMIT');
   } catch (err) {
     db.exec('ROLLBACK');
@@ -179,7 +184,11 @@ export function purgeStaleAndOffMarket(): {
   const rows = db.prepare(
     `SELECT jobs.id, jobs.source, jobs.title, jobs.location, jobs.workplace_type, jobs.extracted_workplace_type,
        jobs.posted_at, jobs.last_seen, jobs.applied_at,
-       EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged
+       EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged,
+       EXISTS (
+         SELECT 1 FROM board_state b
+         WHERE b.company = jobs.company AND b.source = jobs.source
+       ) AS capped
      FROM jobs`,
   ).all() as Array<{
     id: number;
@@ -192,6 +201,7 @@ export function purgeStaleAndOffMarket(): {
     last_seen: string | null;
     applied_at: string | null;
     judged: number;
+    capped: number;
   }>;
   const counts = { removedStale: 0, removedOffMarket: 0, removedUnseen: 0 };
   const now = new Date();
@@ -207,6 +217,7 @@ export function purgeStaleAndOffMarket(): {
           workplaceType: row.workplace_type ?? row.extracted_workplace_type,
           postedAt: row.posted_at,
           lastSeen: row.last_seen,
+          capped: row.capped === 1,
           appliedAt: row.applied_at,
           judged: row.judged === 1,
         },

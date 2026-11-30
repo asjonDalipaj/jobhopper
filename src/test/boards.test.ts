@@ -8,9 +8,9 @@ import { join } from 'node:path';
 process.env['JOBHOPPER_HOME'] = mkdtempSync(join(tmpdir(), 'jobhopper-boards-'));
 
 const { getDb } = await import('../db/connection.js');
-const { upsertJob, touchBoards } = await import('../db/jobs-repo.js');
+const { upsertJob, markCappedBoards, purgeStaleAndOffMarket } = await import('../db/jobs-repo.js');
 
-const job = (source: string, externalId: string, company: string, lastSeen: string) => ({
+const job = (source: string, externalId: string, company: string, postedAt: string | null) => ({
   source,
   externalId,
   company,
@@ -18,34 +18,38 @@ const job = (source: string, externalId: string, company: string, lastSeen: stri
   location: 'Amsterdam, Netherlands',
   url: `https://example.test/${source}/${externalId}`,
   description: 'Build things',
-  postedAt: null,
-  lastSeen,
+  postedAt,
+  lastSeen: '2020-01-01T00:00:00.000Z',
 });
 
-function lastSeenOf(source: string, externalId: string): string | null {
-  const row = getDb()
-    .prepare('SELECT last_seen FROM jobs WHERE source = ? AND external_id = ?')
-    .get(source, externalId) as { last_seen: string | null } | undefined;
-  return row?.last_seen ?? null;
-}
-
-test('touchBoards refreshes one board only', () => {
+test('markCappedBoards records a board, and only that board', () => {
   upsertJob(job('workday', 'a1', 'Acme', '2020-01-01T00:00:00.000Z'));
   upsertJob(job('greenhouse', 'b1', 'Acme', '2020-01-01T00:00:00.000Z'));
 
-  // Same company name, different source: only the capped board's rows move.
-  touchBoards([{ company: 'Acme', source: 'workday' }], '2026-01-01T00:00:00.000Z');
+  markCappedBoards([{ company: 'Acme', source: 'workday' }]);
 
-  assert.equal(lastSeenOf('workday', 'a1'), '2026-01-01T00:00:00.000Z');
-  assert.equal(lastSeenOf('greenhouse', 'b1'), '2020-01-01T00:00:00.000Z');
+  const rows = getDb()
+    .prepare('SELECT source FROM board_state WHERE company = ? ORDER BY source')
+    .all('Acme') as Array<{ source: string }>;
+  assert.deepEqual(rows.map((r) => r.source), ['workday']);
 });
 
-test('touchBoards never rewinds last_seen', () => {
-  // The seeding rule holds here too: an older stamp cannot move liveness back.
-  touchBoards([{ company: 'Acme', source: 'workday' }], '2019-01-01T00:00:00.000Z');
-  assert.equal(lastSeenOf('workday', 'a1'), '2026-01-01T00:00:00.000Z');
+test('a capped board survives the purge; the same row on a normal board does not', () => {
+  // Both rows are stale by date and unseen by last_seen: only the flag differs.
+  const before = getDb().prepare('SELECT count(*) n FROM jobs').get() as { n: number };
+  assert.ok(before.n >= 2);
+
+  purgeStaleAndOffMarket();
+
+  const left = getDb().prepare('SELECT source FROM jobs ORDER BY source').all() as Array<{ source: string }>;
+  assert.deepEqual(left.map((r) => r.source), ['workday'], 'the capped board row is kept, the other is not');
 });
 
-test('touchBoards does nothing for an empty board list', () => {
-  assert.doesNotThrow(() => touchBoards([]));
+test('markCappedBoards is idempotent', () => {
+  assert.doesNotThrow(() => {
+    markCappedBoards([{ company: 'Acme', source: 'workday' }]);
+    markCappedBoards([{ company: 'Acme', source: 'workday' }]);
+  });
+  const n = (getDb().prepare('SELECT count(*) n FROM board_state').get() as { n: number }).n;
+  assert.equal(n, 1);
 });

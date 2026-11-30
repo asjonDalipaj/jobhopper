@@ -1,5 +1,5 @@
 import { getDb } from '../db/connection.js';
-import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata, touchBoards } from '../db/jobs-repo.js';
+import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata, markCappedBoards } from '../db/jobs-repo.js';
 import { storeJudgment } from '../db/judgments-repo.js';
 import { greenhouse } from './greenhouse.js';
 import { lever } from './lever.js';
@@ -305,7 +305,7 @@ export async function scanCompanies(
   // liveness: otherwise `cleanup` reads the cap as "delisted" and deletes them
   // after UNSEEN_RETENTION_DAYS while they are still live.
   try {
-    touchBoards(cappedBoards);
+    markCappedBoards(cappedBoards);
   } catch (err) {
     // The scan's rows are committed; failing here must not discard the result.
     touchError = err instanceof Error ? err.message : String(err);
