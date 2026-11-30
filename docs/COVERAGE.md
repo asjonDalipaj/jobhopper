@@ -812,3 +812,27 @@ could not:
 Re-screening with paging and the adapters' own date rules moved the tiers from **4 A / 26 B / 271 C** to
 **1 A / 31 B / 269 C**: the extra tier-B boards were large SmartRecruiters and Workday tenants that the
 single-page probe had been blind to. All 12 registered boards survived the corrected screen.
+
+### The discovery workstream, end to end (2026-11-30)
+
+Four stages, all measured, nothing pushed.
+
+| | before | after |
+|---|---|---|
+| registry boards | 353 | **366** |
+| DB rows | 1,378 | **1,399** |
+| snapshot rows | 1,377 | **1,398** |
+| unjudged | 265 | **286** (the 21 new rows, never judged) |
+
+What each stage actually bought:
+
+| stage | result |
+|---|---|
+| A — research | the field's answer documented: browser tier, "measure what is behind the wall first" |
+| B — browser fingerprint | static resolves 1 of 7 careers pages, the browser 3 of 7 (Adyen 236 jobs; JetBrains and Sysdig reproduce known tokens) |
+| C — yield screen | 323 candidates → 1 A / 31 B / 269 C; 12 boards registered, 8 removed after a date-field bug surfaced |
+| D — careers URLs | 60 Wikidata domains → 31 careers pages → 8 fingerprinted → 1 usable new board (Airbus, 2 rows) |
+
+**The number that matters is 269 of 323.** Four fifths of the boards the slices name produce nothing
+reachable today. Discovery is cheap; yield is not, and every stage above is now gated on measuring it
+before anything earns a registry line.
