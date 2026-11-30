@@ -245,47 +245,92 @@ the plan.
 | Access | public APIs | own crawler | **public, no key** | DataDome + CF, login walls |
 | Verdicts | DeepSeek, per profile | AI extraction | — | — |
 
-The registry is lopsided in a way that is pure upside: Greenhouse 93, Ashby 32, Lever 21, Workable 18,
-SmartRecruiters 12, Teamtailor 9, SuccessFactors 8, Recruitee 3, **Workday 1** — while the Italian
-slice shows Workday 32 and SuccessFactors 51 software postings waiting on exactly those two ATSs.
-Coverage is not short of *adapters*; it is short of *tenants* in the two ATSs that hold enterprise EU
-roles.
+The registry was lopsided in a way that is pure upside: Greenhouse 93, Ashby 32, Lever 21,
+Workable 18, SmartRecruiters 12, Teamtailor 9, SuccessFactors 8, Recruitee 3, **Workday 1**.
+
+**Measured since (2026-11-30), and it reframes the work.** Counting tenants per ATS from the cached
+JobHive slices — full table in `docs/COVERAGE.md` §"The tenant universe, measured" — the board holds
+**66 of 605 tenants (11%)** that carry NL/IT/ES software postings, and **0%** of Workday (176 tenants,
+843 postings) and **0%** of SuccessFactors (23 tenants, 1,188 postings). The two ATSs holding 48% of the
+postings are effectively unregistered.
+
+Two corrections, both from the same measurement:
+
+- **The Vinted assumption was wrong.** Vinted is not an unreachable self-hosted site: its Next.js front
+  end carries Greenhouse's own payload (`gh_jid`, `first_published`, `company_name`,
+  `greenhouse.io/ai_opt_out_request/...`). The existing Greenhouse adapter already speaks it; the board
+  token is the only missing piece. "Career pages are hopeless" was a statement about HTML, not about the
+  ATSs behind it.
+- **The earlier task order was a guess.** The dataset hands over the tenants directly (`ats_type` +
+  `url` → `tenant|shard|site` for Workday, feed host for SuccessFactors, path slug for the rest), so
+  discovery is an import, not a probe. The binding constraints become scan time and judge cost.
 
 ### Ranked tasks
 
-1. **Workday + SuccessFactors tenants (highest leverage, no new adapter).** `scripts/discover-workday.mjs`
-   exists; `probe-boards.mjs` already validates. Run it against the `country_iso` slices, auto-admit
-   boards that return ≥1 relevant posting, and record `last_yield` so a board that never yields is not
-   probed again. Acceptance: registry Workday ≥ 15 and SuccessFactors ≥ 20, each with a measured yield
-   row; a full scan stores >0 new Italian/Spanish enterprise rows and does not re-probe known-dead
-   tenants.
-2. **YC source adapter.** Public, no key, `source: 'ycombinator'` in the existing `SourceJob` shape.
-   Read the hiring-company directory, then job pages for `datePosted` **only for postings whose card
-   text could be inside the 30-day floor** — that keeps a daily run in the low hundreds of calls, not
-   1,612. Respect 429 with the existing `throttle.ts` backoff and one retry. Snapshot fields fit as-is
-   (`salary`, `locations`, `workplace_type`, `url`). Acceptance: one run returns YC rows with real
-   `posted_at`, zero duplicate identities across two runs, and a 429 on any page never fails the scan.
-3. **Salary filter on the board.** The judge now enforces ">75k" but the UI cannot filter on it, and
+1. **Tenant import from the JobHive slices (the whole gap in one script).** Extend
+   `scripts/import-boards.py` with a `--boards` mode: dedupe tenants per ATS, derive the registry token
+   from `url`, drop what is already registered, and emit a reviewable `board-candidates.md` **plus** the
+   `companies.ts` block. Start with Workday (176) + SuccessFactors (23) — the 0% columns — then
+   SmartRecruiters (129). Acceptance: the registry gains >=150 Workday tenants whose tokens the existing
+   adapter parses; a live probe of 10 random new ones returns >=7 live boards; nothing registered twice
+   (case-folded, per the 2026-11-13 lesson).
+2. **Yield-tiered scanning, so 605 boards fit a 45-minute job.** Today every scan fetches all 197 boards
+   at concurrency 6, and Workday costs a detail request per posting (`MAX_DETAILS`). Store `last_yield`
+   and `last_scanned_at` per board and split the scan: **tier A** (yield > 0, or never scanned) every
+   run; **tier B** (yield 0, scanned >=3 times) once a day; **tier C** (5 scans, no rows) retired.
+   Acceptance: a tier-A scan stays under 25 minutes with >=250 boards; a board that yields nothing for 5
+   scans stops being requested; the `off-market` ratio does not jump.
+3. **Judge throughput.** `backfill` judges **serially** (~1.5 s/row; 890 rows took 50 minutes), so a 4x
+   snapshot becomes a 3-hour job. Port the 4-way worker from `src/sources/scan.ts:104` into `backfill`
+   and cap rows per run. Acceptance: 400 rows re-judged in under 15 minutes with zero provider errors,
+   and the run still fails when nothing succeeds.
+4. **ATS-behind-a-custom-front detection (the Vinted class).** One pass over a company's careers URL:
+   fetch, then look for `gh_jid`, `jobs.lever.co`, `ashbyhq.com`, `myworkdayjobs`, `successfactors` or
+   `smartrecruiters` in the HTML or `__NEXT_DATA__`; if found, derive the token and register the board
+   under its real ATS. Acceptance: Vinted registers as a Greenhouse board from its careers URL alone, in
+   one HTTP request, no browser; the pass is idempotent and reports the tokens it could not resolve.
+5. **YC source adapter.** Public, no key, `source: 'ycombinator'` in the existing `SourceJob` shape. Read
+   the hiring-company directory, then job pages for `datePosted` **only for postings whose card text
+   could be inside the 30-day floor** — a daily run stays in the low hundreds of calls, not 1,612.
+   Respect 429 with `throttle.ts` and one retry. Acceptance: real `posted_at`, no duplicate identities
+   across two runs, a 429 never fails the run.
+6. **Salary filter on the board.** The judge now enforces ">75k" but the UI cannot filter on it, and
    the snapshot already carries `salary_min/max/currency/frequency` for ~16% of rows. Add
    `minSalary` to `FilterState` + a "≥ 75k" chip, count-only for unknown pay, and the header count must
    come from the single `filteredJobs` memo. Acceptance: Playwright count matches a count computed
    from `jobs.json`; unknown-pay rows stay visible and are labelled.
-4. **Application-form inventory (Pinloop's actual edge).** `src/apply/` fills Greenhouse, Lever, Ashby
+7. **Application-form inventory (Pinloop's actual edge).** `src/apply/` fills Greenhouse, Lever, Ashby
    and Workable blind. Add `jobhopper apply --dry-run <job>`: open the form, list every required field,
    mark which the fillers resolved, exit non-zero if any *required* field is unmapped. Aggregate the
    misses per ATS into `.jobhopper/exports/form-inventory.md`. That is the "what does this website ask"
    catalogue, built from our own fillers instead of crawling 130K sites.
-5. **Discovery funnel with yield accounting.** Today `discover-boards.yml` writes a candidate report a
-   human reviews and the registry stays static. Give every candidate `(ats, token, source, first_seen,
-   last_probed, postings_seen, passed_gates, admitted)` and auto-admit above a threshold. Acceptance:
-   a monthly run adds boards without hand-editing `companies.ts`, and the 19 dead-board skips become a
-   recorded reason instead of a log line.
+### The choice, with numbers
+
+| Option | Gets us | Costs | Verdict |
+|---|---|---|---|
+| **A. Tenant import** (task 1) | 66 -> ~600 tenants, the 48% of postings on Workday/SF, plus Vinted once its token is found | one script, then scan/judge capacity (tasks 2-3) | **do this** |
+| **B. Aggregators** (Adzuna, more Jooble/Careerjet countries) | volume fast | agency-heavy noise, duplicates direct rows, contradicts "direct company sources" | gap-filler only |
+| **C. Generic career-page crawl** | the 130K-site long tail | measured 1.3% yield; 1 JSON-LD in 132 pages; a per-site maintenance tax | **no** — replaced by task 4 |
+| **D. More ATS adapters** (Personio, BambooHR, HiBob, Phenom) | the next tier of employers | a new adapter each, ~a day, unproven demand | after A, if the slices show them |
+
+**Recommendation.** A has the best coverage-per-unit-of-work in this repo: the data is already on disk,
+the adapters exist, and the only new code is the importer, the tiering and the judge concurrency. It
+also answers the original complaint directly — Workday is where the enterprise NL/IT/ES roles live, and
+Vinted's board rides on Greenhouse once its token is found.
+
+### Where the volume actually lands
+
+4,198 postings in the slices is a **month-stale snapshot** of what survived scraping. After dedupe, the
+30-day floor and the judge's rejections, steady state is likely **2,000-4,000 rows** against 969 today —
+a 2-4x board, not a 130K one, and that is the ceiling of the ATS approach. Everything past it is
+self-hosted long tail that hiring.cafe pays for with a crawler and a proxy budget.
 
 ### Explicit non-goals
 
 - **No generic career-page crawler.** Measured: 1.3% of random untracked boards had one relevant
   NL/IT/ES role; 132 non-ATS career pages yielded 1 JSON-LD block and 0 software titles, 112 of them
-  SuccessFactors shells. The HTML is not where the inventory is.
+  SuccessFactors shells. The HTML is not where the inventory is — and where an ATS *is* behind the
+  front end (Vinted), task 4 reads its token from one request instead of crawling its pages.
 - **No Wellfound in CI.** Every non-browser request 403s (DataDome + Cloudflare, TLS-bound), job
   detail pages are behind a login modal, and `robots.txt` disallows the filter params. If it is wanted
   at all, it is an opt-in local command using the `playwright-core` already in `package.json`, and it
@@ -293,16 +338,19 @@ roles.
 - **No LinkedIn.** Pinloop ingests it; it is the one source that turns a personal job board into a
   terms-of-service problem, and it buys rows the direct-employer set already has.
 
-**Acceptance for the workstream.** Two consecutive monthly discovery runs grow the registry without
-hand edits; a full scan's `off-market`/`stale` counters stay in the same ratio (more tenants, not more
-junk); YC rows appear in the snapshot with real dates; and the board can filter `≥75k` and agree with
-the judge on what that means.
+**Acceptance for the workstream.** The registry reaches >=400 live tenants without hand edits; a
+tier-A scan stays inside the 45-minute job with the `off-market`/`stale` ratio unchanged (more tenants,
+not more junk); the snapshot lands in the 2,000-4,000 row band with verdicts for every row; YC rows
+appear with real dates; and the board can filter `>=75k` and agree with the judge on what that means.
 
 ### Decision log
 
 - **2026-11-30 — coverage comes from tenants, not scrapers.** Same conclusion as 2026-11-13, now with
   the registry numbers attached. Nine registered boards on the two enterprise ATSs that hold most of
   the Italian market is the whole gap in one line.
+- **2026-11-30 — the tenant count overturned the Vinted assumption.** "Self-hosted career pages are
+  unreachable" was a claim about HTML. Vinted's page carries Greenhouse's payload, so the question is
+  "which ATS is behind this front end", and that is a one-request detection pass (task 4), not a crawl.
 - **2026-11-30 — YC is worth an adapter, Wellfound is not worth a cron.** Public structured pages at
   1,500 companies versus a TLS-bound anti-bot wall that needs a real browser and a login to read a job
   detail. One is a day of work, the other is a maintenance tax with a legal edge.

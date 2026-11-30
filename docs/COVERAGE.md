@@ -285,3 +285,45 @@ were SuccessFactors shells whose real inventory is in the API, not the HTML. So 
 registered boards contain exactly **9** — plus a new universe (YC) that the ATS-first approach cannot
 see at all.
 
+## The tenant universe, measured (2026-11-30)
+
+The question that started this: Vinted (NL) is not on the board, while hiring.cafe and Pinloop show it.
+Answering it properly meant counting the tenants instead of guessing. Source: the cached JobHive
+slices `.jobhopper/tmp-e2e/parquet/{greenhouse,lever,ashby,smartrecruiters,successfactors,workday}.parquet`
+(1.6M rows total; snapshot ends 2026-10-31, so treat counts as a month-stale universe, not a live feed).
+Software titles only, `country_iso IN ('IT','ES','NL')`, tenant recovered from each posting URL.
+
+| ATS | NL/IT/ES software postings | distinct tenants | in our registry | coverage |
+|---|---|---|---|---|
+| SuccessFactors | 1,188 | 23 | 0 | **0%** |
+| SmartRecruiters | 1,146 | 129 | 12 | 9% |
+| Workday | 843 | 176 | 0 | **0%** |
+| Greenhouse | 631 | 202 | 33 | 16% |
+| Lever | 196 | 35 | 7 | 20% |
+| Ashby | 194 | 40 | 14 | 35% |
+| **total** | **4,198** | **605** | **66** | **11%** |
+
+The board holds 197 boards and **~11% of the direct-source universe in its own three countries**. The
+two ATSs holding 48% of the postings (SuccessFactors + Workday, 2,031) are almost entirely unregistered.
+
+Two things the table does not say, and both matter:
+
+- **The dataset only knows about ATSs.** It cannot see self-hosted career sites at all, which is why
+  Vinted had to be checked by hand.
+- **Vinted is not self-hosted in the way the earlier research assumed.** `careers.vinted.com` is a
+  Next.js front end whose `__NEXT_DATA__` carries Greenhouse's own payload — `gh_jid` in every
+  `absolute_url`, `first_published`, `updated_at`, `company_name`, `requisition_id`, and the
+  `greenhouse.io/ai_opt_out_request/...` compliance links. **It is a Greenhouse board wearing a custom
+  front end**, so the existing Greenhouse adapter already speaks its schema; only the board token is
+  missing, and that is recoverable from the apply click. The earlier "career pages are hopeless"
+  conclusion counted *HTML* shapes; it did not ask which ATS is behind them.
+- A custom front end still costs one discovery step per company: the token is not in the list page, and
+  `boards.greenhouse.io/vinted` is 404 (`vinted`, `vintedcareers`, `vinted-gmbh`, `vintedglobal`,
+  `vintedcom` all 404 too). So this class needs a detection pass, not a crawl.
+
+**What the numbers imply.** Going from 66 to ~600 tenants is a data import from slices already on disk,
+not a discovery project — `ats_type` + `url` on every row gives the token (`tenant|shard|site` for
+Workday, the feed host for SuccessFactors, the path slug for the other four). The cost moves to the
+scanner (605 boards × a request each inside a 45-minute job) and to the judge (a 4× larger snapshot).
+
+
