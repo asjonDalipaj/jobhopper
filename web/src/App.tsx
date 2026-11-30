@@ -277,7 +277,11 @@ export function App() {
         />
 
         <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="filter-sidebar rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24" aria-label="Job filters">
+          {/* On lg+ this panel is taller than a laptop viewport, so it gets its
+              own bounded scroll region: a wheel over the filters moves the
+              filters (overscroll-contain stops it leaking into the postings),
+              and every control stays reachable without scrolling the list. */}
+          <aside className="filter-sidebar rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label="Job filters">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-lg font-semibold">Filters</h3>
               <button type="button" onClick={clearFilters} className="text-xs text-ink-soft underline-offset-4 hover:underline">Clear all</button>

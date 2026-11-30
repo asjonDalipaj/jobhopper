@@ -165,6 +165,105 @@ findable. C is the slow coverage climb, and only worth starting once A stops thr
   to mirror; the 130K-page, 3×/day, residential-proxy loop is not reproducible for three countries and
   yields ~1% per random board.
 
+## Fix — the filter panel scrolls itself, and the judge stops failing silently (added 2026-11-30, after main @ `7b57323`)
+
+Two reports, two different layers. Both were measured before touching code.
+
+### A. The filter sidebar is taller than a laptop screen and cannot scroll
+
+**State of things.** `web/src/App.tsx:280` renders the panel as
+`lg:sticky lg:top-24` with **no** `max-height` and **no** `overflow`. Measured
+against the real snapshot (812 cards) with Playwright:
+
+| viewport | sidebar height | viewport height | `overflow-y` | `#date-to` visible? |
+|---|---|---|---|---|
+| 1440×800 | 1005px | 800px | `visible` | no (bottom at 1359px) |
+| 1366×700 | 1005px | 700px | `visible` | no (bottom at 1359px) |
+| 1280×620 | 1005px | 620px | `visible` | no (bottom at 1359px) |
+
+So the last third of the filters — "Applications" and the whole **Date posted**
+block — sits below the fold of a sticky element that never scrolls. The only
+way to reach it is to scroll to the bottom of a 118,000px page: 812 cards. And
+because the panel has no scroll context of its own, a wheel over it scrolls the
+job list (measured: page `scrollY` 0 → 400, sidebar `scrollTop` stayed 0).
+
+That is the whole complaint: the panel and the listing share one scroll.
+
+1. Bound the panel on `lg` (`max-h` from `100dvh` minus the sticky offset) and
+   give it `overflow-y: auto`, so every filter is reachable where it sits.
+2. `overscroll-behavior: contain` + a stable scrollbar gutter, so a wheel over
+   the panel moves the panel and never the postings; the scrollbar makes the
+   separation visible.
+3. Pin the panel's "Filters / Clear all" header inside its own scroll, so the
+   two scroll targets stay distinguishable while you move through the filters.
+4. Mobile is unchanged: one column, the page scrolls, the panel is not sticky.
+
+**Acceptance.** At 1440×800, 1366×700 and 1280×620: the panel is fully
+reachable without touching the page scroll, a wheel over it changes its own
+`scrollTop` and leaves `window.scrollY` at 0, a wheel over the card grid still
+scrolls the page, and `#date-to` is fully visible after scrolling only the
+panel. No horizontal overflow at 375px. Lint + build green.
+
+### B. CI judged nothing for days while every run went green
+
+**State of things.** `gh run list` shows every `scheduled job scan` at
+`completed / success` in ~50s — far too fast to judge anything. The log of run
+`46389171009` says why:
+
+```
+failed Senior Software Engineer - Serverless - Platform Control Plane:
+openrouter returned HTTP 402: This request requires more credits, or fewer
+max_tokens. You requested up to 131072 tokens, but can only afford 13615.
+...
+judged 0 (1 failed, 1 still unjudged), enriched 0 (1 failed, 1 still missing metadata)
+```
+
+Three things compounded:
+
+- `judgePosting` / `extractJobMetadata` failures are caught per row and only
+  printed, so the CLI exits **0** when every single call fails.
+- The workflow's judge step therefore passes, `scheduled job scan` is green, and
+  `deploy-pages.yml` (triggered by `workflow_run: completed`) republishes a
+  snapshot with no new verdicts.
+- `resolveJudgeProvider`'s `auto` prefers OpenRouter whenever its key exists, so
+  a live-but-unfunded key silently wins over a working one.
+
+The DeepSeek secret is fine: `deepseek-smoke` run `46407360127` returned
+`HTTP 200` for `deepseek-flash`, and both direct models answer on this machine
+(`deepseek-v4-pro` → 200, `deepseek-flash` → 200).
+
+1. **Pin CI to the DeepSeek direct API** in the workflow
+   (`JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER || 'deepseek' }}`),
+   so the reproducible default lives in the repo and the variable can still
+   override it. No credit middleman, and the key is already proven.
+2. **Pin the DeepSeek model tiers** in the `Configure models` step; the
+   `set-model`/`set-quick-model` calls there only ever configured the OpenRouter
+   namespace, so they were dead code under a DeepSeek provider.
+3. **Fail loudly.** `judge` and `backfill` exit non-zero when attempts were made
+   and *none* succeeded. A broken provider turns the run red instead of green.
+   Partial failures (one bad posting) stay non-fatal.
+4. The judge step now errors when no key reaches it, and the CLI errors when the
+   pinned provider's own key is missing — instead of printing a skip into a
+   green run. `OPENROUTER_API_KEY` stays in the step's env only so the
+   repository-variable override still resolves; it is no longer the default.
+
+**Acceptance.** `npm test` green. `gh workflow run scheduled-scan.yml` finishes
+with `judged N` where N > 0 and new verdicts in the committed `jobs.json`;
+forcing a bad provider exits non-zero. `gh run list` shows the scan run taking
+meaningfully longer than a minute.
+
+### Decision log
+
+- **2026-11-30 — DeepSeek direct over OpenRouter for CI judging.** Not a quality
+  judgement: OpenRouter was out of credit and every call 402'd, while the
+  DeepSeek key already answers. The direct API also drops a hop from a path that
+  runs 8×/day. Revisit if OpenRouter credit is restored and cross-vendor model
+  choice matters again — the variable still switches it back.
+- **2026-11-30 — a silent no-op is a failure.** Judging is part of the scan's
+  contract, so "no key" and "no successful call" end the run red. Same class of
+  bug as the 2026-11-16 blank board: the pipeline reported success while
+  producing nothing.
+
 ## Fix — the local board went blank (added 2026-11-16)
 
 `npm run ui` served a beige empty page: `f.slice(...).map is not a function`.
