@@ -188,6 +188,12 @@ export interface RetentionState {
   postedAt?: string | null;
   /** When a board last returned this row; null means unknown (pre-last_seen rows). */
   lastSeen?: string | null;
+  /**
+   * True when the row's board stopped at its own budget instead of reaching the
+   * end of its listing. Then "not returned" and "old date" are both facts about
+   * the adapter, not about the posting, and neither may delete it.
+   */
+  capped?: boolean;
   judged: boolean;
 }
 
@@ -196,6 +202,8 @@ export interface RetentionState {
  * by the cleanup command and its tests:
  *  - judged or applied rows are history, always kept;
  *  - otherwise off-market/off-role junk goes;
+ *  - a row whose board stopped short is kept: the adapter's budget is the reason
+ *    it was not re-fetched, not the board delisting it;
  *  - otherwise a row its board has stopped returning for UNSEEN_RETENTION_DAYS goes;
  *  - otherwise a row older than the ingest floor goes.
  */
@@ -210,6 +218,8 @@ export function purgeReason(
     return 'off-market';
   }
   if (row.judged || row.appliedAt) return null;
+  // The board never enumerated itself, so silence and age are not evidence.
+  if (row.capped) return null;
   if (row.lastSeen) {
     const seen = new Date(row.lastSeen);
     // An unparsable last_seen is unknown, not old: keep and let the posted_at

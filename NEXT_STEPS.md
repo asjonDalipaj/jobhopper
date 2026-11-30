@@ -1799,9 +1799,11 @@ Left deliberately undone, in priority order:
 1. **265 rows are unjudged** (~60 would be fair, ~265 calls). Run `backfill` when the tokens are worth it.
 2. **`backfill`'s "no" is never pruned from SQLite** — the auto-reject half of the gate does not apply to
    deferred rows. Needs `backfill` to call `removeJob`, or `scan` to prune stored rejections.
-3. **A `capped` board still relies on `last_seen`**: rows older than MAX_JOB_AGE_DAYS are purged as stale
-   even though the cap, not the board, is why they were not re-fetched. A `board_capped` flag consulted by
-   `purgeReason` is the honest fix.
+3. ~~A `capped` board still relies on `last_seen`.~~ **Done 2026-11-30.** The scan records capped boards in
+   `board_state(company, source, capped_at)` and `purgeReason` keeps their rows outright (`capped: true`):
+   neither "not returned" nor "old date" is evidence about a board that never enumerated itself. This
+   replaces the old `last_seen` bump, which made the signal mean "alive" instead of "unchecked" and left
+   rows older than MAX_JOB_AGE_DAYS purgeable anyway. Tested in `src/test/boards.test.ts`.
 4. **Workday search lanes still speak English country names** while `market.ts` now reads ISO codes: a
    board that writes only `Amsterdam, NL` is reachable by the full walk (small boards) but not by the
    search lanes (big ones).
