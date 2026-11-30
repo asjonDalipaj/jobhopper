@@ -230,6 +230,73 @@ cloud (Browserbase/Steel-style) or on the user's machine cannot be told from a s
 CLI talks to their servers, which points at cloud. The mechanism is what matters here, and it is the
 same three CDP calls available in `playwright-core` that is already a dependency.
 
+## Plan — find the careers pages without a company list (added 2026-11-30)
+
+**The ask.** Vinted is one example. How do you reach *every* company careers page in the EU — startups
+included — without maintaining a list to probe? Research and live probes are in `docs/COVERAGE.md`
+§"Discovering the universe without a company list". This is the plan; nothing is built.
+
+**What the evidence says.** There are two composable families, and the repo currently uses neither:
+ATS-native directories (Join publishes **6,376 companies** in one sitemap; Workable claims an
+all-customer feed; Greenhouse/Lever/Ashby/Workday/SuccessFactors publish nothing), and domain-first
+discovery (Common Crawl CDX over 20+ ATS host patterns → **~95,000 company identifiers** in the
+reference project, plus crt.sh and Wikidata for the domains it missed). The EU-specific twist: our nine
+ATSs are US-startup-shaped, and the ATSs that dominate EU mid-market — Personio, Join, Recruitee,
+Teamtailor, Softgarden, concludis, rexx, HR-Manager, arbeitsagentur — are mostly unsupported here,
+though each is documented as public-API/RSS-reachable.
+
+### Stages, each shippable on its own
+
+1. **ATS-native directories first (cheapest, exact).** Import `join.com/companies/sitemap.xml` (6,376
+   companies) and write a Join adapter; resolve Workable's all-customer feed URL and use it instead of
+   per-board calls; keep probing the other ATSs' `/sitemap.xml`, `/companies`, `/api/v1/*` for a public
+   directory before assuming none exists. Acceptance: Join boards appear in the registry with live
+   postings; one run proves ≥95% of the sitemap's companies resolve to a board; no directory is fetched
+   more than once a day.
+2. **Common Crawl CDX harvest, stored as candidates.** A script over N recent CC snapshots: query each
+   ATS host (`boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com`, `apply.workable.com`,
+   `*.myworkdayjobs.com`, `*.successfactors.*`, `<tenant>.jobs`, `join.com/companies/*`), extract the
+   slug from the URL shape, **case-fold and dedupe across snapshots**, and write a provenance row
+   (ats, token, first_seen, snapshot, country hints). Nothing is crawled or registered from this step.
+   Acceptance: ≥50,000 candidates stored with provenance, no duplicate `(ats, token)` pairs, and the
+   run is resumable from a snapshot id.
+3. **Cheap geo/software prefilter before any probe.** Random-board yield was measured at **1.3%**; a
+   candidate list of 95,000 probed blindly is ~50 hours of requests for ~1,200 boards. Filter first:
+   country TLD or per-country Common Crawl slice, plus a free-text hit on a software title in the CDX
+   URL or the board's first page. Acceptance: prefilter keeps ≥80% of the known-good boards in the
+   current registry when replayed against them (a self-test the prefilter must pass before it is
+   trusted).
+4. **Careers-URL fingerprinting for the custom-front class (Vinted).** For a company domain, one GET on
+   the homepage and one on the likely careers path, then signature-match `gh_jid`, `jobs.lever.co`,
+   `ashbyhq.com`, `myworkdayjobs`, `successfactors`, `smartrecruiters`, `join.com`, `personio`,
+   `recruitee`, `teamtailor` in the HTML or `__NEXT_DATA__`; emit the ATS + token. crt.sh supplies
+   `careers.`/`jobs.` hosts when the homepage link is not enough. Acceptance: Vinted resolves to its
+   Greenhouse token from its careers URL alone (no browser); the pass is idempotent and prints the
+   domains it could not classify.
+5. **Add the EU-native ATS adapters (the real "all EU" work).** Personio and Join first (Join is
+   stage 1, Personio is large in DACH and NL), then Recruitee/Teamtailor are already present, then
+   Softgarden/concludis/rexx only if stages 1–4 show they carry software roles in our three countries.
+   Acceptance per adapter: public API only, no browser, per-board failure isolated, and a fixture test
+   from a real board.
+6. **Cost control, taken from the measured traps.** Host-level 429 backoff (not per request); per-ATS
+   concurrency ceilings (Workday 50, GH/Lever 30, BambooHR 10, Ashby 5); a board that reports "gone"
+   via a 200 body or a redirect is marked gone rather than retried forever; a paginated adapter that
+   hits its own page cap **fails** instead of reporting success. Acceptance: a tripped 429 on one host
+   does not cascade to the rest of the fleet; retired boards stop being requested.
+
+**Startups.** Covered by the same pipeline: Join (6,376 companies, EU-heavy), Ashby/Greenhouse
+(startup-shaped, already supported), and YC's own directory (`ycombinator.com/jobs`, 1,500 hiring
+companies, public). Crunchbase/Dealroom are paid and add little over these; a curated Reddit/HN list is
+stale within a month.
+
+**Non-goals.** No browser-based crawl of arbitrary career pages (the fingerprint step exists so we do
+not have to). No LinkedIn/Indeed. No paid company datasets until the free pipeline's yield is measured.
+
+**Honest ceiling.** Stages 1–4 plausibly take the registry from 197 boards to a few thousand and the
+snapshot from 969 rows to the low tens of thousands *if* the EU-native adapters land. It does not reach
+hiring.cafe's 130K sites, which is a crawler plus a proxy budget, and it does not need to: the geo
+filter is what makes 95,000 candidates actionable.
+
 ## Plan — close the hiring.cafe coverage gap (added 2026-11-30)
 
 **The ask.** Get to hiring.cafe/Pinloop-class coverage of *company career postings*, and add
