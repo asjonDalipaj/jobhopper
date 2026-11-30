@@ -791,3 +791,24 @@ still has to clear the yield screen before it earns a registry line.
 **What the probe cannot do.** It only finds employers Wikidata already knows as enterprises with a website.
 Startups below Wikidata's notability line, and companies whose careers page is a JavaScript app behind a
 different path, are invisible to it — which is exactly the gap the slices fill from the other direction.
+
+### What the reviews changed (2026-11-30)
+
+Both reviewers were run as subagents on the discovery code and found defects that the happy-path runs
+could not:
+
+| finding | what it cost |
+|---|---|
+| `teamtailor`/`recruitee` matched the label *anywhere* in a URL | `cdn.teamtailor.com` became a "board"; now parsed from the hostname and denied |
+| static Workday took the first path segment as the site | a CXS URL yielded `abbott\|wd5\|wday`; `wday`/`cxs` are rejected now |
+| `probe-careers` accepted any 200 HTML as a careers page | a soft 404, a login wall and a `/careers` → `/` redirect all passed; it now checks the **final** URL path and the body |
+| the browser probe left Chromium open on a throw | `page.close()` and `browser.close()` moved into `finally` |
+| the browser probe covered 3 of 8 ATSs | the other five now say "unverified (no prober)" instead of implying the board was dead |
+| `screen-boards` documented `--limit` but only read an env var | the "sample" silently screened everything |
+| smartrecruiters read one page of 100, Workday one page of 20 | 50 of 84 reachable SR boards and 101 of 139 Workday boards were tiered from under 2% of their listing |
+| Workday's `Posted 10 Days Ago` regex only matched single digits | 10–29-day-old postings were called stale inside a 30-day floor |
+| `--no-sandbox` on untrusted pages | dropped: an unsandboxed renderer in this network namespace is an SSRF surface, not a convenience |
+
+Re-screening with paging and the adapters' own date rules moved the tiers from **4 A / 26 B / 271 C** to
+**1 A / 31 B / 269 C**: the extra tier-B boards were large SmartRecruiters and Workday tenants that the
+single-page probe had been blind to. All 12 registered boards survived the corrected screen.

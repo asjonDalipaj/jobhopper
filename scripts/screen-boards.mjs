@@ -16,19 +16,21 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isFresh, isMarketEligible, isRelevantRole } from '../dist/market.js';
+import { greenhousePostedAt } from '../dist/sources/greenhouse.js';
+import { workdayPostedAt } from '../dist/sources/workday.js';
+import { tierFor } from '../dist/discovery/screen.js';
 
 const UA = { 'User-Agent': 'jobhopper/0.1' };
-const CONCURRENCY = Number(process.env['CONCURRENCY'] ?? 6);
-const LIMIT = Number(process.env['LIMIT'] ?? 0);
+const argv = process.argv.slice(2);
+const flag = (name, fallback) => {
+  const i = argv.indexOf(`--${name}`);
+  const value = i >= 0 ? Number(argv[i + 1]) : Number.NaN;
+  return Number.isFinite(value) ? value : fallback;
+};
+const CONCURRENCY = flag('concurrency', 6);
+const LIMIT = flag('limit', 0);
 const OUT_JSON = '.jobhopper/exports/board-screen.json';
 const OUT_MD = '.jobhopper/exports/board-screen.md';
-
-/** A board earns tier A when it has real, fresh, reachable postings right now. */
-export function tierFor(freshInMarket) {
-  if (freshInMarket >= 3) return 'A';
-  if (freshInMarket >= 1) return 'B';
-  return 'C';
-}
 
 const asDate = (value) => {
   if (!value) return null;
@@ -53,7 +55,8 @@ const PROBES = {
       postings: jobs.map((j) => ({
         title: j.title,
         location: j.location?.name,
-        date: asDate(j.first_published ?? j.updated_at),
+        // The adapter owns this rule: `updated_at` is rewritten by bulk edits.
+        date: greenhousePostedAt(j),
       })),
     };
   },
@@ -90,43 +93,55 @@ const PROBES = {
     };
   },
   async smartrecruiters(token) {
-    const res = await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(token)}/postings?limit=100`, {
-      headers: UA,
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return { ok: false, status: res.status };
-    const json = await res.json();
-    return {
-      ok: true,
-      total: json.totalFound,
-      postings: (json.content ?? []).map((p) => ({
+    // One page of 100 is 1.7% of a 5,941-posting board, and the tier would be a
+    // sample's opinion. Page to the cap the adapter uses.
+    const postings = [];
+    let total = 0;
+    for (let offset = 0; offset < 500; offset += 100) {
+      const res = await fetch(
+        `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(token)}/postings?limit=100&offset=${offset}`,
+        { headers: UA, signal: AbortSignal.timeout(15000) },
+      );
+      if (!res.ok) return { ok: false, status: res.status };
+      const json = await res.json();
+      if (offset === 0) total = json.totalFound ?? 0;
+      const page = json.content ?? [];
+      postings.push(...page.map((p) => ({
         title: p.name,
         location: [p.location?.city, p.location?.country].filter(Boolean).join(', '),
         date: asDate(p.releasedDate),
-      })),
-    };
+      })));
+      if (!page.length || postings.length >= total) break;
+    }
+    return { ok: true, total, postings };
   },
   async workday(token) {
     const [tenant, shard, site] = token.split('|');
     if (!tenant || !shard || !site) return { ok: false, status: -1 };
-    const res = await fetch(`https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`, {
-      method: 'POST',
-      headers: { ...UA, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ appliedFacets: {}, limit: 20, offset: 0, searchText: '' }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return { ok: false, status: res.status };
-    const json = await res.json();
-    return {
-      ok: true,
-      total: json.total,
-      // The list carries relative text, not a date; "Posted 30+ Days Ago" is not fresh.
-      postings: (json.jobPostings ?? []).map((p) => ({
+    // One page of 20 was 0.7% of a 2,800-posting board; page like the adapter.
+    const postings = [];
+    let total = 0;
+    for (let offset = 0; offset < 200; offset += 20) {
+      const res = await fetch(`https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`, {
+        method: 'POST',
+        headers: { ...UA, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ appliedFacets: {}, limit: 20, offset, searchText: '' }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) return { ok: false, status: res.status };
+      const json = await res.json();
+      // Workday reports `total` on the first page only; later pages return 0.
+      if (offset === 0) total = json.total ?? 0;
+      const page = json.jobPostings ?? [];
+      postings.push(...page.map((p) => ({
         title: p.title,
         location: p.locationsText,
-        date: /today|yesterday|\b[1-9] days?\b/i.test(p.postedOn ?? '') ? new Date().toISOString() : null,
-      })),
-    };
+        // The adapter parses "Posted 30+ Days Ago" correctly; a local regex did not.
+        date: workdayPostedAt(p),
+      })));
+      if (!page.length || postings.length >= total) break;
+    }
+    return { ok: true, total, postings };
   },
 };
 

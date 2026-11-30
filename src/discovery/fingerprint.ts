@@ -40,6 +40,7 @@ const URL_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
 const NOT_A_TOKEN = new Set([
   'embed', 'job', 'jobs', 'boards', 'www', 'api', 'assets', 'static',
   'en', 'careers', 'home', 'apply', 'app',
+  'cdn', 'dashboard', 'help', 'support', 'status', 'blog', 'go', 'link', 'assets',
 ]);
 
 /**
@@ -63,6 +64,9 @@ export function fingerprintCareersPage(html: string): BoardCandidate[] {
   };
 
   for (const match of html.matchAll(WORKDAY)) {
+    // A CXS path (`/wday/cxs/<tenant>/<site>/jobs`) puts the API route where a
+    // site id normally sits; taking it produced `abbott|wd5|wday`.
+    if (/^(wday|cxs)$/i.test(match[3])) continue;
     push('workday', `${match[1]}|${match[2]}|${match[3]}`, 'myworkdayjobs host');
   }
   for (const [ats, pattern] of URL_PATTERNS) {
@@ -89,8 +93,6 @@ const NETWORK_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
   ['lever', /api\.lever\.co\/v0\/postings\/([a-z0-9_-]+)/i],
   ['ashby', /api\.ashbyhq\.com\/posting-api\/job-board\/([a-z0-9_-]+)/i],
   ['smartrecruiters', /api\.smartrecruiters\.com\/v1\/companies\/([A-Za-z0-9]+)/],
-  ['teamtailor', /([a-z0-9][a-z0-9-]{0,62})\.teamtailor\.com/i],
-  ['recruitee', /([a-z0-9][a-z0-9-]{0,62})\.recruitee\.com/i],
   ['workable', /apply\.workable\.com\/([a-z0-9_-]{1,63})\//i],
 ];
 
@@ -112,8 +114,28 @@ export function boardsFromRequestUrls(urls: readonly string[]): BoardCandidate[]
     const workday = NETWORK_WORKDAY.exec(url);
     if (workday) push('workday', `${workday[1]}|${workday[2]}|${workday[3]}`, 'workday CXS request');
     for (const [ats, pattern] of NETWORK_PATTERNS) {
-      const match = pattern.exec(url);
+      const match = url.match(pattern);
       if (match) push(ats, match[1], `${ats} API request`);
+    }
+    // Host-shaped boards: the token is the leftmost label of the board host, so
+    // `cdn.teamtailor.com` is infrastructure and must not become `teamtailor:cdn`.
+    let host = '';
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    for (const [ats, suffix] of [['teamtailor', '.teamtailor.com'], ['recruitee', '.recruitee.com']] as const) {
+      if (!host.endsWith(suffix)) continue;
+      const label = host.slice(0, -suffix.length);
+      if (label && !label.includes('.')) {
+        // A host label can also be an embed partner; only an API call is proof.
+        const key = `${ats}:${label}`;
+        if (!NOT_A_TOKEN.has(label) && !seen.has(key)) {
+          seen.add(key);
+          found.push({ ats, token: label, evidence: `${ats} board host`, direct: false });
+        }
+      }
     }
   }
   return found;
