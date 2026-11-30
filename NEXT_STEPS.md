@@ -165,6 +165,71 @@ findable. C is the slow coverage climb, and only worth starting once A stops thr
   to mirror; the 130K-page, 3×/day, residential-proxy loop is not reproducible for three countries and
   yields ~1% per random board.
 
+## Plan — the live in-app application view (added 2026-11-30)
+
+**The ask.** Pinloop's "Filling / Application / Resume" view: the browser is driven *inside* the app,
+the user watches, and can take over mid-run. Can this repo do that?
+
+**What the screenshot is.** A real Chrome window streamed into the page — tab strip, address bar and a
+`View only` badge at the bottom of the browser area, with `Take control` in the app chrome and the line
+"Pinloop is filling this in. You can make changes when it's done." The URL behind it is
+`juliusbaer.wd3.myworkdayjobs.com/.../r-20561` — **a Workday application**, Madrid, full-time.
+
+**What this repo already has** (`src/apply/`, `src/cli/serve.ts`, `web/src/components/PrepDialog.tsx`):
+
+| Piece | Today |
+|---|---|
+| Run model | `prep` = cv → letter → fill, with per-step status, elapsed ms, `filled[]`, `missing[]` |
+| Browser | Playwright `chromium.launch`, **headed** in `review` mode, opens a separate OS window |
+| Control | `fill` = headless, never submits; `review` = the human submits in that window, 45 min cap |
+| API | `POST /api/prep` (202 + poll), `hasDisplay()` gate, one concurrent run |
+| UI | A dialog with the step list and "window open — waiting for you to submit", fireworks on submit |
+| **Fillers** | **Greenhouse, Ashby, Lever only** — `SUPPORTED` in `src/apply/ats.ts:26` |
+
+So the *view* is 60% built and the *capability* is the real gap: the screenshot fills a Workday form,
+and Workday — the largest EU enterprise ATS, and the one with a single registered board — has no filler.
+
+### Slices, cheapest-first by dependency (not by effort)
+
+1. **Workday filler.** The capability the screenshot actually demonstrates. Workday apply is a
+   multi-page flow (`/apply/autofillWithResume` → My Experience → Application Questions → voluntary
+   disclosures → Review), each page re-rendering and caching answers. Playwright, per-page waits, no
+   invented fields, and the standing invariant: **never click Submit**. Acceptance: a live Workday
+   posting reaches the Review page with every required field either filled or listed as unmapped, and
+   the run ends without a Submit click. This also unblocks the coverage plan's Workday tenants.
+2. **Embedded live view.** CDP `Page.startScreencast` on the page's CDP session → JPEG frames →
+   WebSocket → `<canvas>`. Frame metadata (`offsetTop`, `pageScaleFactor`, `deviceWidth`) maps cursor
+   coordinates back; `Input.dispatchMouseEvent` / `dispatchKeyEvent` forward control. Acceptance:
+   ≥10 fps at 1280px wide, typed characters land in the right field, no cursor drift at
+   devicePixelRatio 2, and the stream closes cleanly when the run ends.
+3. **`View only` → `Take control`.** One boolean: when false the server drops forwarded input (the
+   badge is honest, not decorative) and automation owns the page; when true the automation pauses and
+   the human owns it. Acceptance: clicking Take control mid-fill stops the script within one action,
+   the human's typing is not fought by a pending fill, and Release hands it back.
+4. **The three tabs, from data the run already produces.** `Filling` = live field log (`filled` /
+   `missing` already exist); `Application` = this run's form inventory (task 4 of the coverage plan);
+   `Resume` = which tailored CV/letter artifact got attached, with the file. No invented fields —
+   every line in those tabs must come from the run record.
+
+### Non-goals
+
+- **No cloud browser.** Pinloop streams from *their* servers because their CLI is a thin client; this
+  repo runs the browser on your machine, which is what keeps the CV and the credentials local. Local
+  only, and the hosted site already says "Auto-fill runs on your machine".
+- **No submit automation, ever.** `src/apply/prep.ts` documents it and `submit: false` is threaded
+  through every filler. "Take control" exists so a human finishes; it is not a step towards clicking
+  Apply for you.
+- **No iframe of the employer page.** Cross-origin, frame-busting and CSP make it useless; a screencast
+  is the only technique that survives a Workday page.
+
+### What Pinloop uses, as far as the image shows
+
+A real Chromium driven over **CDP**, screencast into the app, input gated by a control flag — the
+`View only` badge and `Take control` button are that flag on screen. Whether the browser runs in their
+cloud (Browserbase/Steel-style) or on the user's machine cannot be told from a screenshot, and their
+CLI talks to their servers, which points at cloud. The mechanism is what matters here, and it is the
+same three CDP calls available in `playwright-core` that is already a dependency.
+
 ## Plan — close the hiring.cafe coverage gap (added 2026-11-30)
 
 **The ask.** Get to hiring.cafe/Pinloop-class coverage of *company career postings*, and add
