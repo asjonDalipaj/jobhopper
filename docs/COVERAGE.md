@@ -631,3 +631,68 @@ purged as `stale`. Boards that stop at their own budget are now recorded in
 
 Only a judge verdict, an application, or a rule change removes them. Cleanup on the real DB after a capped
 scan removed 0 rows and left Salesforce's 12 in place.
+
+## The two discovery gaps: what the field does (2026-11-30)
+
+Studied before building anything. Both gaps have known answers; the interesting part is the cost.
+
+### Gap 1 — the board behind a client-side careers page
+
+Our static fingerprint resolves a page only when the HTML already names the board. Measured on eight
+real careers sites: **1 of 8** (`careers.vinted.com`, which server-renders its Greenhouse payload into
+`__NEXT_DATA__`). Adyen, Elastic, Grafana, Sysdig, JetBrains and Kraken returned nothing.
+
+The reference project ([freehire's source conventions](https://github.com/strelov1/freehire/blob/main/internal/ingest/sources/AGENT-REFERENCE.md))
+runs what it calls **the Scrapling tier** for exactly this: a small service in front of the crawler with
+two modes, `http` (one request carrying Chrome's TLS fingerprint, ~0.2–2 s) and `browser` (a stealth
+Chromium navigation that also solves Cloudflare challenges, ~5–9 s, with the first page on a host paying
+~110 s for the challenge). Two rules from that file are worth copying outright:
+
+- **"Measure what is behind the wall before adding a provider."** Their `bayt` IT category passed **0 of
+  33** titles through the tech classifier and `gulftalent` **5 of 400** — a source can cost a browser
+  session and yield nothing.
+- **A browser page is not free**: ~1–1.7 GB per live session on their crawl host.
+
+**The cheap version works, and I measured it.** Rather than parse the DOM, watch the network: a board that
+renders client-side must still *call* its ATS API. A Playwright request listener over three careers pages:
+
+| careers page | static HTML | network traffic |
+|---|---|---|
+| careers.adyen.com | 0 | **`greenhouse:adyen`** |
+| jobs.elastic.co | 0 | 0 — Elastic runs its own board, no ATS host contacted |
+| grafana.com/about/careers | 0 | 0 — marketing page; 5 hosts total, no ATS among them |
+
+So the technique is real and cheap (one navigation, no DOM scraping, no click-through), but it only fires
+when the page actually loads an ATS. It is not universal, which is the argument for measuring per site
+before adopting.
+
+### Gap 2 — where careers URLs come from at scale
+
+Four credible sources, cheapest first:
+
+1. **The slices we already have.** They name **4,307 distinct Greenhouse tokens** alone (plus Lever, Ashby,
+   SmartRecruiters, SuccessFactors), against the 107 Greenhouse boards we run. No new source is needed to
+   *name* boards — only to decide which are worth a slot. This reframes the problem: the bottleneck is
+   screening, not discovery.
+2. **Wikidata `P856` (official website).** Structured, multilingual, free to query by SPARQL, and it gives
+   the company domain — from which `careers.<domain>` / `<domain>/careers` is a guess. [Property talk:
+   P856](https://www.wikidata.org/w/index.php?title=Property_talk:P856) confirms it is the canonical
+   "official website" property. Good for the *company*, not for the careers page.
+3. **Common Crawl's columnar index.** Queryable straight from DuckDB, which this repo already has:
+   `SELECT url FROM read_parquet('https://data.commoncrawl.org/cc-index/table/cc-main/warc/crawl=CC-MAIN-*/subset=warc/*.parquet', hive_partitioning=1) WHERE url_host_tld = 'it' AND url LIKE '%/careers%'`
+   ([ccrawl](https://github.com/tamnd/ccrawl-cli) wraps this, and prints the SQL when DuckDB is absent).
+   It is a scan over billions of rows: free and offline, but heavy and best filtered hard by TLD and path.
+4. **Certificate transparency via [crt.sh](https://trickest.com/tools/certsh-subdomains)** — cheap way to
+   enumerate `careers.` / `jobs.` subdomains per domain, with the usual false-positive rate.
+
+### Quality over quantity, as a rule
+
+Their "measure before you adopt" and our own numbers agree: SuccessFactors yields **1.1%** post-gate
+(12,899 fetched → 142 kept), Join's directory produced **0** software postings in IT/ES/NL from 40 live
+boards, and Vinted has 32 Netherlands postings of which **3** survive the role and freshness gates. Volume
+is cheap; yield is not.
+
+So the order of work is: **screen, then register.** One public API call per board answers "how many
+postings, how fresh, how many in-market" for the 4,307 tokens we can already name — roughly 25 minutes of
+polite requests — and only the top tier earns a registry line. Careers-page fingerprinting is the
+complement for companies the slices miss entirely (Vinted), not the main road.
