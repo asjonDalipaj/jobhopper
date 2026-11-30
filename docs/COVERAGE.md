@@ -480,3 +480,59 @@ The remaining cap is deliberate: `MAX_DETAILS = 25` per board (plus 15 for the E
 detail request is the only way to turn a listing into a row and 176 tenants x 25 is already ~4,400
 requests. Abbott has 62 Netherlands roles and the budget fetches 8 of them — coverage per board is now
 spread across the three markets instead of exhausted on whichever search ran first.
+
+## First tenant batch, and three blockers it exposed (2026-11-30)
+
+Screened batch, 20 boards per ATS that had a posting from the last 3 days: **69 boards** (Workday 20,
+SmartRecruiters 20, Greenhouse 15, Lever 7, Ashby 7). Registry 197 -> 267 boards. Full scan after:
+
+| | before | after |
+|---|---|---|
+| boards | 197 | **267** |
+| postings fetched | ~29,800 | **48,263** |
+| rows in DB | 1,039 | **1,111** |
+| snapshot rows | 969 | **1,041** |
+| new rows | — | **+69** (+72 in the snapshot incl. Vinted) |
+
+**The marginal yield per board is low, and the reason is the slices' age.** They end 2026-10-31, so the
+`posted_at` of almost everything they reveal is now beyond the 30-day floor: `filtered out 41,147
+off-market, 4,335 stale, 2,382 unrelated`. The 69 boards are a foundation that scans every 3 hours; the
+rows arrive as new postings appear, not from the old snapshot. Attribution is thin and spread
+(Mirantis 11, Salesforce 11, UST 7, NS 5, talan 4, DowJones 4, Bosch 4 ...).
+
+### Blocker 1 — SuccessFactors feeds carry no dates (fixed for ISO codes, open for dates)
+
+`successfactors.fetchCompany` returns `postedAt: null` for **every** row, because the `sitemal.xml` RSS
+has no `pubDate`/`lastmod` at all. `isFresh(null)` is false, so **all 100 SF tenants are dropped at
+ingest** — including the 8 already registered. The freshness screen accepted **0 of 24** SF boards for
+that reason, not because they are dead (`jobs.werkenvoornederland.nl` alone lists 5,694 postings).
+
+That is a policy question, not a bug to patch quietly: "missing date is stale" was written for feeds
+that have dates. The 2026-11-15 retention work already keeps a row while its board still lists it
+(`last_seen`), which is the honest signal for an undated source. Options: an `undated: true` capability
+on the adapter (accept, stamp `first_seen`, let retention close it), or leave SF at zero coverage.
+
+### Blocker 2 — ISO country codes in locations (fixed)
+
+Feeds write `Amersfoort, NL, 3818 LN`, not `Netherlands`. The market gate only knew names and city
+aliases, so 3,650 of that board's 5,694 rows were dropped as off-market. `COUNTRY_CODES` in
+`src/market.ts` now accepts `IT/ES/NL` in a country-code position (comma-delimited, end of string, or
+followed by a postcode), with tests pinning the false positives (`IT Support, London` stays out).
+
+| same board | before | after |
+|---|---|---|
+| rows passing the gate | 1,619 / 5,694 | **5,688 / 5,694** |
+
+### Blocker 3 — Vinted's token was in the payload all along (resolved)
+
+`careers.vinted.com` is a Next.js front end over Greenhouse. Its `__NEXT_DATA__` `dataMap` keys —
+`vinteden`, `vintedfr`, `vintedde`, `vintedes` — look like locales and are **the board tokens**.
+`boards-api.greenhouse.io/v1/boards/vinteden/jobs` returns **206 jobs**; `vintedfr` 3, the other two 0.
+Registered as `gh('Vinted', 'vinteden')`.
+
+26 of the 206 are Netherlands (Amsterdam 27 + Breda 2 across the board), but only **3 reach the board**:
+most are older than the 30-day floor or non-software (Carrier Sales Manager, Last Mile Manager). The 3
+that land are exactly the right shape — *Lead Site Reliability Engineer, Object Storage*, *Senior Backend
+Engineer, Buyer*, *Senior Site Reliability Engineer, Persistence* — all Amsterdam.
+
+Also found: `Doctolib` (a pre-existing board) now answers 404 and should be retired.

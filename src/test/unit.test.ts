@@ -125,6 +125,21 @@ test('isTargetMarket matches whole words only (no substring false positives)', (
   assert.equal(isTargetMarket('Barcelona, España'), true);
 });
 
+test('isTargetMarket reads ISO country codes, but only in country position', () => {
+  // Feeds write the code, not the name (SuccessFactors: "Amersfoort, NL, 3818 LN").
+  assert.equal(isTargetMarket('Amersfoort, NL, 3818 LN'), true);
+  assert.equal(isTargetMarket('Amsterdam, NL, 1018 JA'), true);
+  assert.equal(isTargetMarket('Milan, IT'), true);
+  assert.equal(isTargetMarket('Bologna, IT 40121'), true);
+  assert.equal(isTargetMarket('Madrid, ES'), true);
+  assert.equal(isTargetMarket('IT'), true);
+  // Prose must not become a country.
+  assert.equal(isTargetMarket('IT Support, London'), false);
+  assert.equal(isTargetMarket('DES MOINES'), false);
+  assert.equal(isTargetMarket('NLA Tower, Croydon'), false);
+  assert.equal(isTargetMarket('Dublin, IE'), false);
+});
+
 test('isRemoteEligible admits remote roles based anywhere in the EU/EEA', () => {
   assert.equal(isRemoteEligible('Remote - Germany', null), true);
   assert.equal(isRemoteEligible('Remote, Poland', null), true);
