@@ -1772,3 +1772,18 @@ Two correctness gaps the caveman review raised that need a design decision, not 
    Remaining: deferred rows are visible in `listJobs`/`searchJobs` with no verdict (nothing filters
    `verdict <> 'no'`), and a `backfill`-produced "no" is stored but never pruned from SQLite, so the
    auto-reject half of the gate does not apply to exactly the rows the budget deferred.
+
+## Fingerprint pass (2026-11-30)
+
+`src/discovery/fingerprint.ts` names the board behind a company's own careers page: it reads explicit
+board URLs (Greenhouse embed/board, Lever, Ashby, SmartRecruiters, Teamtailor, Recruitee, Workable,
+Personio, Workday hosts) and, for Next.js front ends, the embedded `dataMap` keys — which is exactly
+where Vinted's `vinteden` was hiding (it looked like a locale).
+
+A `dataMap` key is a guess, not evidence, so `isDirectEvidence()` separates the two and
+`scripts/fingerprint-careers.mjs` verifies every candidate against the board API before reporting it.
+Run against the real page it reproduces the discovery: `vintedde` 0 jobs, `vinteden` 206 jobs LIVE.
+
+Still open: the dataset does not carry careers-page URLs, only board URLs, so a *bulk* fingerprint run
+needs a careers-URL source (company domain guesses, Wikidata P856, or a crawl) — the module is the
+missing half, not the whole pass.
