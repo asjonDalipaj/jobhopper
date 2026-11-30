@@ -66,3 +66,8 @@ test('boardsFromRequestUrls names the board from the requests a page makes', () 
   ]);
   assert.ok(found.every((c) => c.direct), 'a request the page made is evidence');
 });
+
+test('boardsFromRequestUrls ignores the ATS product host', () => {
+  // app.teamtailor.com is Teamtailor's own app, not a customer board.
+  assert.deepEqual(boardsFromRequestUrls(['https://app.teamtailor.com/x.js']), []);
+});

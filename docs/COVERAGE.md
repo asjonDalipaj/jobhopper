@@ -759,3 +759,35 @@ required here.
 **What this does not solve.** A company that renders listings from its own backend (Elastic) or hides the
 board behind an interaction (Kraken) stays invisible; and the browser cannot find a company whose careers
 page you do not already know. That is Stage D's job.
+
+### Careers URLs from Wikidata, measured (2026-11-30)
+
+`scripts/probe-careers.mjs` takes company domains, probes `/careers`, `/jobs`, `/career`, `/jobs/all` and
+the `careers.` subdomain, then fingerprints whatever answers with HTML.
+
+**The query is the whole story.** Wikidata `P856` (official website) filtered only by country returns
+governments and universities — `administracion.gob.es`, `barcelona.cat`, `xunta.gal`. Adding
+`wdt:P31 wd:Q4830453` (business enterprise) returns employers: **500 rows, 467 distinct hosts** across
+Italy, Spain and the Netherlands. Heavier shapes — `P31/P279*` subclass traversal, or a multi-kind `VALUES`
+— return **HTTP 504** from the public endpoint; a single `P31` match is the shape that answers.
+
+| step | result |
+|---|---|
+| domains probed | 60 |
+| careers pages found | **31** (52%) |
+| pages fingerprinted (browser) | 8 |
+| boards named | 2 — `workday:ag\|wd3\|Airbus` and `app.teamtailor.com` |
+| usable, new | **1** (Airbus) |
+| false positive | `app.teamtailor.com` is Teamtailor's own app host, now denied |
+
+**Airbus is a real find and a small one.** Its careers page names no ATS in HTML; the browser saw the
+Workday CXS request. The board holds 2,000 postings — 499 Spain, 7 Italy, 1 Netherlands — but the scan
+yielded **2 rows** (17 non-software, 3 stale). A big employer is not a big software employer.
+
+So the honest rate is **one usable new board per eight fingerprinted pages**, on a sample of eight. That is
+a real channel, not a firehose: at 467 domains it suggests a few dozen boards, not hundreds, and every one
+still has to clear the yield screen before it earns a registry line.
+
+**What the probe cannot do.** It only finds employers Wikidata already knows as enterprises with a website.
+Startups below Wikidata's notability line, and companies whose careers page is a JavaScript app behind a
+different path, are invisible to it — which is exactly the gap the slices fill from the other direction.
