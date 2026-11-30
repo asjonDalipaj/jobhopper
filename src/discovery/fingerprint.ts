@@ -16,6 +16,8 @@ export interface BoardCandidate {
   token: string;
   /** Where in the page this came from, so a human can check it. */
   evidence: string;
+  /** True when the page named the board outright, false for a dataMap guess. */
+  direct: boolean;
 }
 
 /** Explicit board URLs — the reliable half: the page (or its script) says so. */
@@ -27,14 +29,18 @@ const URL_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
   ['lever', /jobs\.lever\.co\/([a-z0-9_-]+)/gi],
   ['ashby', /jobs\.ashbyhq\.com\/([a-z0-9_-]+)/gi],
   ['smartrecruiters', /jobs\.smartrecruiters\.com\/([A-Za-z0-9]+)\//g],
-  ['teamtailor', /([a-z0-9-]+)\.teamtailor\.com/gi],
-  ['recruitee', /([a-z0-9-]+)\.recruitee\.com/gi],
-  ['workable', /apply\.workable\.com\/([a-z0-9_-]+)\//gi],
-  ['personio', /([a-z0-9-]+)\.jobs\.personio\.(?:de|com)/gi],
+  // Labels are bounded to a DNS-valid length: an unbounded `+` here is quadratic
+  // on a minified page (measured 46s on 9 MB with long alphanumeric runs).
+  ['teamtailor', /([a-z0-9][a-z0-9-]{0,62})\.teamtailor\.com/gi],
+  ['recruitee', /([a-z0-9][a-z0-9-]{0,62})\.recruitee\.com/gi],
+  ['workable', /apply\.workable\.com\/([a-z0-9_-]{1,63})\//gi],
 ];
 
 /** Values that look like a token but are URL furniture. */
-const NOT_A_TOKEN = new Set(['embed', 'job', 'jobs', 'boards', 'www', 'api', 'assets', 'static']);
+const NOT_A_TOKEN = new Set([
+  'embed', 'job', 'jobs', 'boards', 'www', 'api', 'assets', 'static',
+  'en', 'careers', 'home', 'apply',
+]);
 
 /**
  * Keys of a Next.js/embedded `dataMap`, which is how Vinted names its boards.
@@ -44,16 +50,16 @@ const NOT_A_TOKEN = new Set(['embed', 'job', 'jobs', 'boards', 'www', 'api', 'as
 const DATA_MAP = /"dataMap"\s*:\s*\{\s*"([a-z0-9_-]+)"\s*:/gi;
 
 /** Workday exposes its whole identity in the host: `<tenant>.<shard>.myworkdayjobs.com/<site>`. */
-const WORKDAY = /([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([a-z0-9_-]+)/gi;
+const WORKDAY = /([a-z0-9][a-z0-9-]{0,62})\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([a-z0-9_-]{1,63})/gi;
 
 export function fingerprintCareersPage(html: string): BoardCandidate[] {
   const found: BoardCandidate[] = [];
   const seen = new Set<string>();
-  const push = (ats: string, token: string, evidence: string): void => {
+  const push = (ats: string, token: string, evidence: string, direct = true): void => {
     const key = `${ats}:${token.toLowerCase()}`;
     if (!token || NOT_A_TOKEN.has(token.toLowerCase()) || seen.has(key)) return;
     seen.add(key);
-    found.push({ ats, token, evidence });
+    found.push({ ats, token, evidence, direct });
   };
 
   for (const match of html.matchAll(WORKDAY)) {
@@ -62,12 +68,8 @@ export function fingerprintCareersPage(html: string): BoardCandidate[] {
   for (const [ats, pattern] of URL_PATTERNS) {
     for (const match of html.matchAll(pattern)) push(ats, match[1], `${ats} board URL`);
   }
-  for (const match of html.matchAll(DATA_MAP)) push('greenhouse', match[1], 'embedded dataMap key');
+  for (const match of html.matchAll(DATA_MAP)) push('greenhouse', match[1], 'embedded dataMap key', false);
 
   return found;
 }
 
-/** What a fingerprint is worth before verification: a guess, ranked by how it was found. */
-export function isDirectEvidence(candidate: BoardCandidate): boolean {
-  return candidate.evidence !== 'embedded dataMap key';
-}

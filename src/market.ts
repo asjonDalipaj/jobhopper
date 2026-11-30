@@ -92,8 +92,7 @@ export function matchesCountry(location: string | null | undefined, country: str
 
 /**
  * Sources whose feeds carry no posting date at all. Kept here because the purge
- * runs without a source adapter in hand; `JobSource.undated` is the same fact
- * for the scan gate.
+ * runs without a source adapter in hand; the scan gate reads the same set.
  */
 export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors']);
 

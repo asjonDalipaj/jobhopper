@@ -1,13 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fingerprintCareersPage, isDirectEvidence } from '../discovery/fingerprint.js';
+import { fingerprintCareersPage } from '../discovery/fingerprint.js';
 
 test('fingerprint reads a board URL when the page names one', () => {
   const html = '<script src="https://boards.greenhouse.io/embed/job_board?for=acme&foo=1"></script>';
   assert.deepEqual(fingerprintCareersPage(html), [
-    { ats: 'greenhouse', token: 'acme', evidence: 'greenhouse board URL' },
+    { ats: 'greenhouse', token: 'acme', evidence: 'greenhouse board URL', direct: true },
   ]);
-  assert.equal(isDirectEvidence(fingerprintCareersPage(html)[0]), true);
 });
 
 test('fingerprint finds the board tokens Vinted hides in its dataMap', () => {
@@ -23,13 +22,13 @@ test('fingerprint finds the board tokens Vinted hides in its dataMap', () => {
     ['vintedde', 'vinteden'],
   );
   // A dataMap key is a guess: it must be verified against the board API.
-  assert.equal(isDirectEvidence(found[0]), false);
+  assert.equal(found[0].direct, false);
 });
 
 test('fingerprint splits a Workday host into tenant, shard and site', () => {
   const html = '<a href="https://abbott.wd5.myworkdayjobs.com/abbottcareers/job/Milan/X_R-1">apply</a>';
   assert.deepEqual(fingerprintCareersPage(html), [
-    { ats: 'workday', token: 'abbott|wd5|abbottcareers', evidence: 'myworkdayjobs host' },
+    { ats: 'workday', token: 'abbott|wd5|abbottcareers', evidence: 'myworkdayjobs host', direct: true },
   ]);
 });
 
@@ -41,4 +40,13 @@ test('fingerprint ignores URL furniture and duplicates', () => {
   ].join(' ');
   const found = fingerprintCareersPage(html);
   assert.deepEqual(found.map((c) => `${c.ats}:${c.token}`), ['lever:leverdemo']);
+});
+
+test('fingerprint bounds its labels so a minified page cannot stall it', () => {
+  // 200k characters of one long alphanumeric run: an unbounded label regex is
+  // quadratic here, so this asserts the run stays quick.
+  const blob = 'a'.repeat(200_000);
+  const started = Date.now();
+  fingerprintCareersPage(`<div class="${blob}">${blob}</div>`);
+  assert.ok(Date.now() - started < 500, 'fingerprint should not scan quadratically');
 });

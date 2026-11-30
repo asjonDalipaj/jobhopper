@@ -875,11 +875,6 @@ program
       // the warning below makes that visible instead.
       const SNAPSHOT_LIMIT = 2000;
       const newest = listJobs({ limit: SNAPSHOT_LIMIT });
-      if (newest.length >= SNAPSHOT_LIMIT) {
-        console.log(
-          dim(`-> snapshot hit its ${SNAPSHOT_LIMIT}-row cap; the oldest and undated rows are not exported`),
-        );
-      }
       // A judged posting must never be dropped just because it falls outside the
       // cutoff, so merge the judged rows in too.
       const withJudgments = listJudgedJobs(5000);
@@ -888,6 +883,12 @@ program
       withJudgments.forEach((j) => {
         if (!byId.has(j.id)) byId.set(j.id, j);
       });
+      if (newest.length >= SNAPSHOT_LIMIT) {
+        const dropped = Math.max(0, countJobs() - byId.size);
+        console.log(
+          dim(`-> snapshot hit its ${SNAPSHOT_LIMIT}-row cap; ${dropped} oldest/undated row(s) not exported`),
+        );
+      }
       const rows = Array.from(byId.values()).map((j) => ({
         id: j.id,
         external_id: j.external_id,
