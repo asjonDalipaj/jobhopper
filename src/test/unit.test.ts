@@ -5,7 +5,7 @@ import { stripHtml, htmlToPlainText } from '../sources/html.js';
 import { guessWorkplace, guessEmployment } from '../sources/types.js';
 import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
-import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, purgeReason, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
+import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
 import { metadataFromRow } from '../db/seed.js';
@@ -138,6 +138,15 @@ test('isTargetMarket reads ISO country codes, but only in country position', () 
   assert.equal(isTargetMarket('DES MOINES'), false);
   assert.equal(isTargetMarket('NLA Tower, Croydon'), false);
   assert.equal(isTargetMarket('Dublin, IE'), false);
+});
+
+test('targetCountryOf attributes ISO-coded locations to a market', () => {
+  assert.equal(targetCountryOf('Amsterdam, NL'), 'Netherlands');
+  assert.equal(targetCountryOf('Bologna, IT 40121'), 'Italy');
+  assert.equal(targetCountryOf('Madrid, ES'), 'Spain');
+  assert.equal(targetCountryOf('Berlin, Germany'), null);
+  assert.equal(targetCountryOf('Customer Support (IT)'), null);
+  assert.equal(targetCountryOf(''), null);
 });
 
 test('isRemoteEligible admits remote roles based anywhere in the EU/EEA', () => {

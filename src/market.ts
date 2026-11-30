@@ -64,15 +64,17 @@ export function isTargetCountry(country: string | null | undefined): country is 
 
 /**
  * ISO codes in a country-code position. Feeds write "Amersfoort, NL, 3818 LN"
- * far more often than "Netherlands", and a plain whole-word match on "it"/"nl"
- * would fire on English prose ("IT Support"). The code must be delimited by
- * punctuation, end the string, or be followed by a postcode.
+ * far more often than "Netherlands", and a bare whole-word match on "it"/"nl"
+ * would fire on English prose — "IT Support, London" and "Customer Support (IT)"
+ * both did when this was first written. So the code must sit after a comma,
+ * semicolon or space, and be followed by punctuation, the end of the string, or
+ * a postcode.
  */
-const COUNTRY_CODES: Record<TargetCountry, RegExp> = {
-  Italy: /(?:^|[,;(/]\s*)it(?=\s*[,;)/]|\s*$|\s+\d)/i,
-  Spain: /(?:^|[,;(/]\s*)es(?=\s*[,;)/]|\s*$|\s+\d)/i,
-  Netherlands: /(?:^|[,;(/]\s*)nl(?=\s*[,;)/]|\s*$|\s+\d)/i,
-};
+const COUNTRY_CODES: Array<[TargetCountry, RegExp]> = [
+  ['Italy', /(?:^|[,;\s]\s*)it(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
+  ['Spain', /(?:^|[,;\s]\s*)es(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
+  ['Netherlands', /(?:^|[,;\s]\s*)nl(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
+];
 
 /**
  * True if `location` is in `country`, matching its city/region aliases with
@@ -83,9 +85,22 @@ export function matchesCountry(location: string | null | undefined, country: str
   if (!location || !country) return false;
   const lower = location.toLowerCase();
   const target = TARGET_COUNTRIES.find((c) => c.toLowerCase() === country.trim().toLowerCase());
-  if (target && COUNTRY_CODES[target].test(lower)) return true;
+  const code = COUNTRY_CODES.find(([name]) => name === target);
+  if (code && code[1].test(lower)) return true;
   const matchers = target ? COUNTRY_MATCHERS[target] : [wholeWord(country.trim().toLowerCase())];
   return matchers.some((re) => re.test(lower));
+}
+
+/**
+ * Sources whose feeds carry no posting date at all. Kept here because the purge
+ * runs without a source adapter in hand; `JobSource.undated` is the same fact
+ * for the scan gate.
+ */
+export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors']);
+
+/** The first target country a location names, or null. */
+export function targetCountryOf(location: string | null | undefined): TargetCountry | null {
+  return TARGET_COUNTRIES.find((country) => matchesCountry(location, country)) ?? null;
 }
 
 /** True if `location` mentions at least one target country. */
@@ -168,6 +183,8 @@ export interface RetentionState {
   location?: string | null;
   /** The board's own workplace label, when it had one. */
   workplaceType?: string | null;
+  /** True when the source has no posting dates at all (see UNDATED_SOURCES). */
+  undated?: boolean;
   title?: string | null;
   appliedAt?: string | null;
   postedAt?: string | null;
@@ -203,9 +220,10 @@ export function purgeReason(
       return 'unseen';
     }
   }
-  // Undated rows (SuccessFactors) have no posted_at to age out: liveness was
-  // their only clock, and it just passed.
-  if (!row.postedAt) return null;
+  // Undated rows have no posted_at to age out: liveness was their only clock,
+  // and it just passed. Scoped to the sources that genuinely have no dates, so a
+  // NULL posted_at elsewhere is still stale.
+  if (row.undated || !row.postedAt) return null;
   return isFresh(row.postedAt, now) ? null : 'stale';
 }
 

@@ -22,7 +22,7 @@ import json
 import re
 import time
 from urllib.parse import unquote
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 # The importer and the earlier probe cache the same slices in two places.
@@ -138,15 +138,22 @@ def main() -> int:
             if token:
                 token = unquote(token)
                 bare = token.split("|")[0].lower()
-                if bare in AGGREGATORS or bare in GENERIC_SEGMENTS:
+                # Aggregators can hide in a host ("jobs.jobrapido.com"), so match
+                # any label, not the whole token.
+                labels = set(re.split(r"[.|]", bare))
+                if labels & AGGREGATORS:
+                    continue
+                if ats != "successfactors" and bare in GENERIC_SEGMENTS:
                     continue
             if not token:
                 unknown_shape += 1
                 continue
-            if token in seen_here:
-                tenants[token]["postings"] += 1
+            folded = token.lower()
+            if folded in seen_here:
+                tenants[folded]["postings"] += 1
                 continue
-            seen_here.add(token)
+            seen_here.add(folded)
+            token = folded
             tenants[token] = {
                 "ats": ats,
                 "token": token,

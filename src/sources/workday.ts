@@ -1,6 +1,6 @@
 import { type JobSource, type SourceJob, guessWorkplace } from './types.js';
 import { fetchWithTimeout, stripHtml } from './html.js';
-import { isMarketEligible, isRemoteEligible, isTargetMarket } from '../market.js';
+import { isMarketEligible, isRemoteEligible, isTargetMarket, targetCountryOf, type TargetCountry, TARGET_COUNTRIES } from '../market.js';
 
 /** Workday tokens are `tenant|shard|site`, e.g. `matthey|wd3|Ext_Career_Site`. */
 export interface WorkdayToken {
@@ -18,8 +18,10 @@ const SEARCH_PAGES = 10;
 /** Search terms that reach IT/ES/NL directly, then remote work anywhere. */
 const PRIMARY_TERMS = ['Italy', 'Spain', 'Netherlands'];
 const REMOTE_TERM = 'remote';
-/** Detail requests for IT/ES/NL (and "2 Locations" postings) per board. */
-const MAX_DETAILS = 25;
+/** Detail requests for IT/ES/NL per board. */
+const PRIMARY_DETAILS = 20;
+/** Detail requests for "2 Locations" postings, whose country the list hides. */
+const VAGUE_DETAILS = 5;
 /** Extra detail requests for remote roles located in other EU countries. */
 const EU_DETAILS = 15;
 
@@ -41,22 +43,9 @@ interface ListPosting {
   locationsText?: string;
 }
 
-export interface WorkdayFacetValue {
-  descriptor?: string;
-  id?: string;
-  count?: number;
-}
-
-export interface WorkdayFacet {
-  facetParameter?: string;
-  descriptor?: string;
-  values?: WorkdayFacetValue[];
-}
-
 export interface WorkdayListPage {
   total?: number;
   jobPostings?: ListPosting[];
-  facets?: WorkdayFacet[];
 }
 
 /** Which budget a list posting is worth spending a detail request on. */
@@ -200,7 +189,7 @@ export const workday: JobSource = {
 
     if (total <= FULL_WALK_POSTINGS) {
       listed.push(...(probe.jobPostings ?? []));
-      for (let offset = PAGE; listed.length < total && offset < FULL_WALK_POSTINGS; offset += PAGE) {
+      for (let offset = PAGE; listed.length < total && offset < FULL_WALK_POSTINGS; ) {
         const page = await listPage(`${cxs}/jobs`, {
           appliedFacets: {},
           limit: PAGE,
@@ -210,16 +199,18 @@ export const workday: JobSource = {
         const postings = page?.jobPostings ?? [];
         if (!postings.length) break;
         listed.push(...postings);
+        offset += postings.length;
       }
     } else {
       // Each term reports its own total on its first page only.
       for (const term of [...PRIMARY_TERMS, REMOTE_TERM]) {
         let termTotal = Number.POSITIVE_INFINITY;
+        let seen = 0;
         for (let page = 0; page < SEARCH_PAGES; page += 1) {
           const batch = await listPage(`${cxs}/jobs`, {
             appliedFacets: {},
             limit: PAGE,
-            offset: page * PAGE,
+            offset: seen,
             searchText: term,
           });
           if (!batch) break;
@@ -227,64 +218,66 @@ export const workday: JobSource = {
           const postings = batch.jobPostings ?? [];
           if (!postings.length) break;
           listed.push(...postings);
-          if ((page + 1) * PAGE >= termTotal) break;
+          seen += postings.length;
+          if (seen >= termTotal) break;
         }
       }
     }
 
     const lanes: Record<WorkdayLane, ListPosting[]> = { primary: [], vague: [], eu: [] };
-    const byTerm = new Map<string, ListPosting[]>();
+    const byCountry = new Map<TargetCountry, ListPosting[]>();
+    const unattributed: ListPosting[] = [];
     const seen = new Set<string>();
-    const termOf = (text: string | undefined): string => {
-      const lower = (text ?? '').toLowerCase();
-      return PRIMARY_TERMS.find((term) => lower.includes(term.toLowerCase())) ?? REMOTE_TERM;
-    };
     for (const posting of listed) {
       if (!posting.externalPath || seen.has(posting.externalPath)) continue;
       seen.add(posting.externalPath);
       const lane = workdayLane(posting.locationsText);
       if (!lane) continue;
       lanes[lane].push(posting);
-      if (lane === 'primary') {
-        const term = termOf(posting.locationsText);
-        const bucket = byTerm.get(term) ?? [];
-        bucket.push(posting);
-        byTerm.set(term, bucket);
+      if (lane !== 'primary') continue;
+      // Bucket by the country the market gate actually matched. Deriving it from
+      // an English country name dropped every ISO-coded location ("Amsterdam, NL")
+      // between the searches: the lane said primary, no term matched it, and the
+      // posting was classified and then never fetched.
+      const country = targetCountryOf(posting.locationsText);
+      if (!country) {
+        unattributed.push(posting);
+        continue;
       }
+      const bucket = byCountry.get(country) ?? [];
+      bucket.push(posting);
+      byCountry.set(country, bucket);
     }
 
-    // Round-robin the country searches: with one shared budget, appending them
-    // in query order spent all 25 details on Italy and none on the Netherlands
-    // (measured on Abbott). Interleaving keeps the three markets side by side.
-    const interleaved: ListPosting[] = [];
+    // Round-robin the three markets: with one shared budget, appending them in
+    // query order spent all 25 details on Italy and none on the Netherlands
+    // (measured on Abbott).
+    const orderedPrimary: ListPosting[] = [];
     for (let i = 0; ; i += 1) {
       let pushed = false;
-      for (const term of PRIMARY_TERMS) {
-        const bucket = byTerm.get(term) ?? [];
+      for (const country of TARGET_COUNTRIES) {
+        const bucket = byCountry.get(country) ?? [];
         if (i < bucket.length) {
-          interleaved.push(bucket[i]);
+          orderedPrimary.push(bucket[i]);
           pushed = true;
         }
       }
       if (!pushed) break;
     }
+    orderedPrimary.push(...unattributed);
 
-    // IT/ES/NL and "2 Locations" share one detail budget; other EU countries get
-    // their own, smaller one. A detail that turns out on-site is wasted, so the
-    // cheap location check above keeps most of that budget out of the EU lane.
+    // IT/ES/NL, then "2 Locations" (its country is only in the detail), then the
+    // remote roles based in other EU countries. A detail that turns out on-site
+    // is wasted, so the cheap location check above keeps most of that out of the
+    // EU lane.
     const ordered = [
-      ...interleaved.map((posting) => ({ posting, eu: false })),
-      ...lanes.vague.map((posting) => ({ posting, eu: false })),
-      ...lanes.eu.map((posting) => ({ posting, eu: true })),
+      ...orderedPrimary.slice(0, PRIMARY_DETAILS).map((posting) => ({ posting, eu: false })),
+      ...lanes.vague.slice(0, VAGUE_DETAILS).map((posting) => ({ posting, eu: false })),
+      ...lanes.eu.slice(0, EU_DETAILS).map((posting) => ({ posting, eu: true })),
     ];
 
     const jobs: SourceJob[] = [];
-    let targetBudget = MAX_DETAILS;
-    let euBudget = EU_DETAILS;
-    for (const { posting, eu } of ordered) {
-      if (eu ? euBudget <= 0 : targetBudget <= 0) continue;
-      if (eu) euBudget -= 1;
-      else targetBudget -= 1;
+    for (const { posting } of ordered) {
       try {
         const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
         const job = workdayJob(company, posting, detail);

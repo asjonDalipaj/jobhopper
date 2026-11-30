@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWorkdayToken, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
+import { targetCountryOf } from '../market.js';
 
 const company = { name: 'Matthey', token: 'matthey|wd3|Ext_Career_Site' };
 
@@ -65,4 +66,13 @@ test('workdayLane puts IT/ES/NL first, and only remote jobs from elsewhere', () 
   assert.equal(workdayLane('Remote - United States'), null);
   assert.equal(workdayLane(''), null);
   assert.equal(workdayLane(null), null);
+});
+
+test('every primary posting resolves to a country, so none is silently dropped', () => {
+  // The adapter buckets details by country; a posting classified primary but
+  // attributed to no country used to fall between the searches and vanish.
+  for (const location of ['Netherlands - Breda', 'Amsterdam, NL', 'Milan, IT', 'Madrid, ES', 'Italy']) {
+    assert.equal(workdayLane(location), 'primary', location);
+    assert.ok(targetCountryOf(location), `no market country for "${location}"`);
+  }
 });

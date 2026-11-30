@@ -258,8 +258,6 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   sr('IFS', 'ifs1'),
   as('CuspAI', 'cuspai'),
   tt('Knowmad Mood', 'knowmadmood'),
-  gh('Mozilla', 'mozilla'),
-  gh('Affirm', 'affirm'),
   as('Trading 212', 'trading212'),
   gh('New Relic', 'newrelic'),
   gh('Auctane', 'auctane'),
