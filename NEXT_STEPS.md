@@ -1787,3 +1787,21 @@ Run against the real page it reproduces the discovery: `vintedde` 0 jobs, `vinte
 Still open: the dataset does not carry careers-page URLs, only board URLs, so a *bulk* fingerprint run
 needs a careers-URL source (company domain guesses, Wikidata P856, or a crawl) — the module is the
 missing half, not the whole pass.
+
+## EU expansion — done (2026-11-30)
+
+All four stages closed: 88 SuccessFactors tenants registered (354 boards), 304 rows added with zero
+judge calls, a 40-row judging sample to price the rest, the careers-page fingerprint extracted into
+`src/discovery/fingerprint.ts` with the Vinted case as its test, and the before/after table in
+`docs/COVERAGE.md`.
+
+Left deliberately undone, in priority order:
+1. **265 rows are unjudged** (~60 would be fair, ~265 calls). Run `backfill` when the tokens are worth it.
+2. **`backfill`'s "no" is never pruned from SQLite** — the auto-reject half of the gate does not apply to
+   deferred rows. Needs `backfill` to call `removeJob`, or `scan` to prune stored rejections.
+3. **A `capped` board still relies on `last_seen`**: rows older than MAX_JOB_AGE_DAYS are purged as stale
+   even though the cap, not the board, is why they were not re-fetched. A `board_capped` flag consulted by
+   `purgeReason` is the honest fix.
+4. **Workday search lanes still speak English country names** while `market.ts` now reads ISO codes: a
+   board that writes only `Amsterdam, NL` is reachable by the full walk (small boards) but not by the
+   search lanes (big ones).
