@@ -562,3 +562,53 @@ one; the feed is what disappeared.
 Also: the "145 custom-domain Greenhouse boards" I claimed earlier was wrong. Checking the slice, the
 generic-path tokens (`careers`, `company`) were **2 rows**, not 145 — the other 143 are ordinary boards
 whose tokens the dataset gives directly.
+
+## The EU expansion, end to end (2026-11-30)
+
+Four stages: register the SuccessFactors tenants, judge a bounded slice, make the Vinted-style
+fingerprint reusable, then prove it. Nothing pushed — the numbers below are local.
+
+| | start of the run | now |
+|---|---|---|
+| boards | 267 | **354** (+88 SuccessFactors, −1 dropped) |
+| postings fetched per scan | 48,102 | **95,263** |
+| rows in DB | 1,074 | **1,378** |
+| rows in snapshot | 1,073 | **1,377** |
+| SuccessFactors rows | 30 | **289** |
+| fair | 351 | **360** |
+| weak | 414 | **438** |
+| no | 307 | **314** |
+| unjudged | 1 | **265** |
+
+Verdicts by market, after the location rule change and the SuccessFactors batch:
+
+| market | rows | fair | weak | no | unjudged |
+|---|---|---|---|---|---|
+| Italy | 152 | **67** | 32 | 50 | 3 |
+| Spain | 629 | **224** | 219 | 91 | 95 |
+| Netherlands | 412 | **76** | 166 | 115 | 55 |
+| other EU (remote only) | 131 | 34 | 30 | 67 | 0 |
+
+**The judging was deliberately capped.** 305 rows arrived unjudged; a sample of 40 cost 40 calls and
+measured the mix at 9 fair / 24 weak / 7 no (22.5% fair). Extrapolated over the remaining 265 that is
+about 60 more fair for 265 calls and ~22 minutes — so the rest were left for `backfill`, which is the
+whole point of the budget. Every scan now judges at most `JOBHOPPER_JUDGE_LIMIT` (default 20) rows and
+says how many it deferred.
+
+**What the fingerprint bought.** `src/discovery/fingerprint.ts` names the board behind a careers page —
+explicit board URLs, Workday hosts, and Next.js `dataMap` keys (where `vinteden` was hiding). The
+`dataMap` half is a guess, so it is marked `direct: false` and `scripts/fingerprint-careers.mjs` verifies
+each candidate against the board API. On the real page it returns `vintedde` 0 jobs and `vinteden`
+**206 jobs** — reproducing the original discovery. A bulk run still needs a careers-URL source: the
+dataset carries board URLs, not company domains.
+
+**Corrections to earlier claims in this file.** The "145 custom-domain Greenhouse boards" were **2 rows**
+of generic tokens; the other 143 are ordinary boards the dataset names directly. The SuccessFactors
+verdict also needed the gate fixed twice: ISO country codes (`Amersfoort, NL, 3818 LN` — 3,650 of 5,694
+rows were being dropped on one board) and the absence of any date in the feed (all 100 tenants were
+dropped as stale).
+
+**Measured limits, not guesses.** Workday's `appliedFacets` cannot paginate (page 2 returns unfiltered
+results and `total` turns 0), so boards are searched per country instead; a 2,000-posting board yields
+~33 rows through a 40-detail budget. Join's directory was 85% live and produced 0 software postings in
+IT/ES/NL, so it was not built.
