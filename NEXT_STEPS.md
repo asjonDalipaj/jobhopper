@@ -165,6 +165,83 @@ findable. C is the slow coverage climb, and only worth starting once A stops thr
   to mirror; the 130K-page, 3×/day, residential-proxy loop is not reproducible for three countries and
   yields ~1% per random board.
 
+## Plan — close the hiring.cafe coverage gap (added 2026-11-30)
+
+**The ask.** Get to hiring.cafe/Pinloop-class coverage of *company career postings*, and add
+Y Combinator and Wellfound. Research lives in `docs/COVERAGE.md` §"Scale sources compared"; this is
+the plan.
+
+**State of things, measured 2026-11-30.**
+
+| | JobHopper | hiring.cafe | YC | Wellfound |
+|---|---|---|---|---|
+| Universe | **197 boards**, 9 ATS | 130K+ company sites | 1,500 companies / 6,316 jobs | unknown |
+| Refresh | every 3h (Cloudflare cron) | ~3×/day | daily is plenty (86% >30d) | hourly, browser-only |
+| Access | public APIs | own crawler | **public, no key** | DataDome + CF, login walls |
+| Verdicts | DeepSeek, per profile | AI extraction | — | — |
+
+The registry is lopsided in a way that is pure upside: Greenhouse 93, Ashby 32, Lever 21, Workable 18,
+SmartRecruiters 12, Teamtailor 9, SuccessFactors 8, Recruitee 3, **Workday 1** — while the Italian
+slice shows Workday 32 and SuccessFactors 51 software postings waiting on exactly those two ATSs.
+Coverage is not short of *adapters*; it is short of *tenants* in the two ATSs that hold enterprise EU
+roles.
+
+### Ranked tasks
+
+1. **Workday + SuccessFactors tenants (highest leverage, no new adapter).** `scripts/discover-workday.mjs`
+   exists; `probe-boards.mjs` already validates. Run it against the `country_iso` slices, auto-admit
+   boards that return ≥1 relevant posting, and record `last_yield` so a board that never yields is not
+   probed again. Acceptance: registry Workday ≥ 15 and SuccessFactors ≥ 20, each with a measured yield
+   row; a full scan stores >0 new Italian/Spanish enterprise rows and does not re-probe known-dead
+   tenants.
+2. **YC source adapter.** Public, no key, `source: 'ycombinator'` in the existing `SourceJob` shape.
+   Read the hiring-company directory, then job pages for `datePosted` **only for postings whose card
+   text could be inside the 30-day floor** — that keeps a daily run in the low hundreds of calls, not
+   1,612. Respect 429 with the existing `throttle.ts` backoff and one retry. Snapshot fields fit as-is
+   (`salary`, `locations`, `workplace_type`, `url`). Acceptance: one run returns YC rows with real
+   `posted_at`, zero duplicate identities across two runs, and a 429 on any page never fails the scan.
+3. **Salary filter on the board.** The judge now enforces ">75k" but the UI cannot filter on it, and
+   the snapshot already carries `salary_min/max/currency/frequency` for ~16% of rows. Add
+   `minSalary` to `FilterState` + a "≥ 75k" chip, count-only for unknown pay, and the header count must
+   come from the single `filteredJobs` memo. Acceptance: Playwright count matches a count computed
+   from `jobs.json`; unknown-pay rows stay visible and are labelled.
+4. **Application-form inventory (Pinloop's actual edge).** `src/apply/` fills Greenhouse, Lever, Ashby
+   and Workable blind. Add `jobhopper apply --dry-run <job>`: open the form, list every required field,
+   mark which the fillers resolved, exit non-zero if any *required* field is unmapped. Aggregate the
+   misses per ATS into `.jobhopper/exports/form-inventory.md`. That is the "what does this website ask"
+   catalogue, built from our own fillers instead of crawling 130K sites.
+5. **Discovery funnel with yield accounting.** Today `discover-boards.yml` writes a candidate report a
+   human reviews and the registry stays static. Give every candidate `(ats, token, source, first_seen,
+   last_probed, postings_seen, passed_gates, admitted)` and auto-admit above a threshold. Acceptance:
+   a monthly run adds boards without hand-editing `companies.ts`, and the 19 dead-board skips become a
+   recorded reason instead of a log line.
+
+### Explicit non-goals
+
+- **No generic career-page crawler.** Measured: 1.3% of random untracked boards had one relevant
+  NL/IT/ES role; 132 non-ATS career pages yielded 1 JSON-LD block and 0 software titles, 112 of them
+  SuccessFactors shells. The HTML is not where the inventory is.
+- **No Wellfound in CI.** Every non-browser request 403s (DataDome + Cloudflare, TLS-bound), job
+  detail pages are behind a login modal, and `robots.txt` disallows the filter params. If it is wanted
+  at all, it is an opt-in local command using the `playwright-core` already in `package.json`, and it
+  should be documented as fragile rather than scheduled.
+- **No LinkedIn.** Pinloop ingests it; it is the one source that turns a personal job board into a
+  terms-of-service problem, and it buys rows the direct-employer set already has.
+
+**Acceptance for the workstream.** Two consecutive monthly discovery runs grow the registry without
+hand edits; a full scan's `off-market`/`stale` counters stay in the same ratio (more tenants, not more
+junk); YC rows appear in the snapshot with real dates; and the board can filter `≥75k` and agree with
+the judge on what that means.
+
+### Decision log
+
+- **2026-11-30 — coverage comes from tenants, not scrapers.** Same conclusion as 2026-11-13, now with
+  the registry numbers attached. Nine registered boards on the two enterprise ATSs that hold most of
+  the Italian market is the whole gap in one line.
+- **2026-11-30 — YC is worth an adapter, Wellfound is not worth a cron.** Public structured pages at
+  1,500 companies versus a TLS-bound anti-bot wall that needs a real browser and a login to read a job
+  detail. One is a day of work, the other is a maintenance tax with a legal edge.
+
 ## Change — judge against "doable from Italy, >75k", not NL/IT/ES (added 2026-11-30)
 
 **The ask.** Judge for roles the candidate can do from Italy, either on-site/hybrid
