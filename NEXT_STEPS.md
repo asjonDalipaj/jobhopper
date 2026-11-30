@@ -1756,3 +1756,19 @@ Added `jobhopper profile doctor` (`--strict` for CI). On the current profile it 
 Files to fix: `.jobhopper/profile/cv.json:4` (add `remote EU`) and
 `.jobhopper/profile/applicant.json:7` (set `consentRetention` to false if you do not want auto-consent).
 Tests: 117 passing; build green.
+
+## Found by review, recorded not yet fixed (2026-11-30)
+
+Two correctness gaps the caveman review raised that need a design decision, not a patch:
+
+1. **A capped board looks like a dead board to the purge.** `fetchCompany` returns at most
+   `PRIMARY_DETAILS + VAGUE_DETAILS + EU_DETAILS` rows, but the scan treats "not returned" as "the board
+   stopped listing it", and `purgeReason` deletes after `UNSEEN_RETENTION_DAYS`. On a big Workday tenant a
+   row can still be live while rotating out of the detail budget, so it flaps and is eventually purged —
+   which is exactly the rule COVERAGE.md says adapters must not break. Fix: return `{ jobs, capped }` from
+   the adapter and skip `unseen` purging for a capped board.
+2. **No judge budget.** `undated: true` opened 8 full-catalogue SuccessFactors boards; the scan judges
+   every survivor with `extractJobMetadata` + `judgePosting` through an unbounded queue (concurrency 4).
+   The gates cut hard (Intesa: 238 fetched, 6 kept), so today it is bounded in practice, but a board with
+   thousands of in-market rows would spend thousands of LLM calls on one scan. Fix: a per-scan judge budget
+   that leaves the rest unjudged for `backfill`.

@@ -1,7 +1,7 @@
 import { getDb } from './connection.js';
 import type { Job, SearchRow, Verdict } from './types.js';
 import type { SQLInputValue } from 'node:sqlite';
-import { isTargetCountry, purgeReason } from '../market.js';
+import { isTargetCountry, purgeReason, UNDATED_SOURCES } from '../market.js';
 
 export interface InsertJobInput {
   externalId: string;
@@ -166,12 +166,13 @@ export function purgeStaleAndOffMarket(): {
 } {
   const db = getDb();
   const rows = db.prepare(
-    `SELECT jobs.id, jobs.title, jobs.location, jobs.workplace_type, jobs.extracted_workplace_type,
+    `SELECT jobs.id, jobs.source, jobs.title, jobs.location, jobs.workplace_type, jobs.extracted_workplace_type,
        jobs.posted_at, jobs.last_seen, jobs.applied_at,
        EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged
      FROM jobs`,
   ).all() as Array<{
     id: number;
+    source: string;
     title: string;
     location: string;
     workplace_type: string | null;
@@ -190,6 +191,7 @@ export function purgeStaleAndOffMarket(): {
         {
           title: row.title,
           location: row.location,
+          undated: UNDATED_SOURCES.has(row.source),
           // The extractor's label is the better one when the board had none.
           workplaceType: row.workplace_type ?? row.extracted_workplace_type,
           postedAt: row.posted_at,

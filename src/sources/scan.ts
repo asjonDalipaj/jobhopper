@@ -16,7 +16,7 @@ import { careerjet } from './careerjet.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isMarketEligible, isFresh, isRelevantRole } from '../market.js';
+import { isMarketEligible, isFresh, isRelevantRole, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -65,10 +65,10 @@ function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket:
     skipped.offMarket++;
     return false;
   }
-  // A feed with no dates at all (SuccessFactors) cannot be judged on age; its
-  // rows are kept and closed by the board-stopped-listing rule instead.
-  const undated = SOURCES[job.source]?.undated === true;
-  if (!undated && !isFresh(job.postedAt)) {
+  // A feed with no dates at all (SuccessFactors) cannot be judged on age; only
+  // its dateless rows are exempt, and liveness closes them instead.
+  const undated = SOURCES[job.source]?.undated === true || UNDATED_SOURCES.has(job.source);
+  if (!(undated && !job.postedAt) && !isFresh(job.postedAt)) {
     skipped.stale++;
     return false;
   }
