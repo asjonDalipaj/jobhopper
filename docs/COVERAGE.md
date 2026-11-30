@@ -731,3 +731,31 @@ excluded by name for being referral/consulting shops rather than employers.
 
 The scan that followed fetched 96,046 postings for **19 new rows** — the eight dead boards contributed
 zero, which is exactly the cost the screen exists to avoid.
+
+### The browser finger­print, measured (2026-11-30)
+
+`scripts/fingerprint-careers.mjs --browser` drives Chromium and watches the network instead of the DOM.
+A page that renders its listings client-side still has to call its ATS, and that request names the board.
+
+| careers page | static HTML | browser |
+|---|---|---|
+| careers.adyen.com | 0 | **`greenhouse:adyen` — 236 jobs** |
+| jetbrains.com/careers/jobs | 0 | `greenhouse:jetbrains` — 2 jobs (matches the registry) |
+| sysdig.com/careers | 0 | `lever:sysdig` — 33 jobs (matches the registry) |
+| careers.vinted.com/jobs | `vintedde`, `vinteden` | same, via the markup fallback |
+| jobs.elastic.co | 0 | 0 — Elastic runs its own board, no ATS host contacted |
+| grafana.com/about/careers | 0 | 0 — marketing page, 64 requests, none ATS |
+| kraken.com/careers | 0 | 0 — no ATS host in 91 requests |
+
+**Static resolves 1 of 7; the browser resolves 3 of 7** (Adyen, JetBrains, Sysdig), plus Vinted through the
+markup fallback. Two of the three reproduce tokens the dataset had already given us, which is the useful
+part: it proves the extraction rather than just firing on something new. Three pages cost nothing because
+they never contact an ATS at all.
+
+Cost per page: one navigation, ~8 s, ~60–200 requests watched, no DOM parsing, no clicking. No session
+ever mounted a Cloudflare challenge, so the heavier stealth tier the reference project needs was not
+required here.
+
+**What this does not solve.** A company that renders listings from its own backend (Elastic) or hides the
+board behind an interaction (Kraken) stays invisible; and the browser cannot find a company whose careers
+page you do not already know. That is Stage D's job.
