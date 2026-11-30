@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseWorkdayToken, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
-import { targetCountryOf } from '../market.js';
+import { parseWorkdayToken, planDetails, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
 
 const company = { name: 'Matthey', token: 'matthey|wd3|Ext_Career_Site' };
 
@@ -68,11 +67,34 @@ test('workdayLane puts IT/ES/NL first, and only remote jobs from elsewhere', () 
   assert.equal(workdayLane(null), null);
 });
 
-test('every primary posting resolves to a country, so none is silently dropped', () => {
-  // The adapter buckets details by country; a posting classified primary but
-  // attributed to no country used to fall between the searches and vanish.
-  for (const location of ['Netherlands - Breda', 'Amsterdam, NL', 'Milan, IT', 'Madrid, ES', 'Italy']) {
-    assert.equal(workdayLane(location), 'primary', location);
-    assert.ok(targetCountryOf(location), `no market country for "${location}"`);
+test('planDetails budgets the three markets round-robin, ISO-coded rows included', () => {
+  const listing = (prefix: string, count: number, locationsText: string) =>
+    Array.from({ length: count }, (_, i) => ({ externalPath: `/${prefix}/${i}`, locationsText }));
+  // 25 in-market postings across three markets, plus one remote EU role.
+  const listed = [
+    ...listing('nl', 12, 'Amsterdam, NL'),
+    ...listing('it', 8, 'Milan, IT'),
+    ...listing('es', 5, 'Madrid, ES'),
+    { externalPath: '/eu/0', locationsText: 'Remote - Germany' },
+  ];
+  const planned = planDetails(listed);
+
+  // 20 primary details + 1 EU remote; every market is represented, so one
+  // country's postings cannot starve the others.
+  assert.equal(planned.length, 21);
+  for (const location of ['Amsterdam, NL', 'Milan, IT', 'Madrid, ES']) {
+    assert.ok(planned.some((p) => p.locationsText === location), location);
   }
+  // The remote EU row is last, never inside the primary budget.
+  assert.equal(planned.at(-1)?.locationsText, 'Remote - Germany');
+});
+
+test('planDetails fetches each posting once and drops none silently', () => {
+  const listed = [
+    { externalPath: '/a', locationsText: 'Milan, IT' },
+    { externalPath: '/a', locationsText: 'Milan, IT' },
+    { externalPath: '/b', locationsText: 'Berlin, Germany' },
+  ];
+  const planned = planDetails(listed);
+  assert.deepEqual(planned.map((p) => p.externalPath), ['/a']);
 });

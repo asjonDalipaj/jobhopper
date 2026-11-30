@@ -70,11 +70,11 @@ export function isTargetCountry(country: string | null | undefined): country is 
  * semicolon or space, and be followed by punctuation, the end of the string, or
  * a postcode.
  */
-const COUNTRY_CODES: Array<[TargetCountry, RegExp]> = [
-  ['Italy', /(?:^|[,;\s]\s*)it(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
-  ['Spain', /(?:^|[,;\s]\s*)es(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
-  ['Netherlands', /(?:^|[,;\s]\s*)nl(?=\s*[,;]|\s*$|\s+\d{4,5})/i],
-];
+const COUNTRY_CODES: Record<TargetCountry, RegExp> = {
+  Italy: /(?:^|[,;(/\s]\s*)it(?=\s*[,;]\s*\d|\s*$|\s+\d{4,5})/i,
+  Spain: /(?:^|[,;(/\s]\s*)es(?=\s*[,;]\s*\d|\s*$|\s+\d{4,5})/i,
+  Netherlands: /(?:^|[,;(/\s]\s*)nl(?=\s*[,;]\s*\d|\s*$|\s+\d{4,5})/i,
+};
 
 /**
  * True if `location` is in `country`, matching its city/region aliases with
@@ -85,8 +85,7 @@ export function matchesCountry(location: string | null | undefined, country: str
   if (!location || !country) return false;
   const lower = location.toLowerCase();
   const target = TARGET_COUNTRIES.find((c) => c.toLowerCase() === country.trim().toLowerCase());
-  const code = COUNTRY_CODES.find(([name]) => name === target);
-  if (code && code[1].test(lower)) return true;
+  if (target && COUNTRY_CODES[target].test(lower)) return true;
   const matchers = target ? COUNTRY_MATCHERS[target] : [wholeWord(country.trim().toLowerCase())];
   return matchers.some((re) => re.test(lower));
 }
@@ -105,7 +104,7 @@ export function targetCountryOf(location: string | null | undefined): TargetCoun
 
 /** True if `location` mentions at least one target country. */
 export function isTargetMarket(location: string | null | undefined): boolean {
-  return TARGET_COUNTRIES.some((country) => matchesCountry(location, country));
+  return targetCountryOf(location) !== null;
 }
 
 /**
@@ -220,10 +219,9 @@ export function purgeReason(
       return 'unseen';
     }
   }
-  // Undated rows have no posted_at to age out: liveness was their only clock,
-  // and it just passed. Scoped to the sources that genuinely have no dates, so a
-  // NULL posted_at elsewhere is still stale.
-  if (row.undated || !row.postedAt) return null;
+  // A source with no dates at all keeps the row: liveness was its only clock,
+  // and it just passed. A dateless row from any OTHER source is still stale.
+  if (row.undated && !row.postedAt) return null;
   return isFresh(row.postedAt, now) ? null : 'stale';
 }
 

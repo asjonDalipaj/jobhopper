@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T14:39:44Z",
+ "generated_at": "2026-11-30T16:22:37Z",
  "countries": [
   "IT",
   "ES",
@@ -11,7 +11,7 @@
    "software_rows": 693,
    "tenants": 159,
    "unknown_url_shape": 0,
-   "registered": 0
+   "registered": 20
   },
   "successfactors": {
    "rows": 12633,
@@ -25,36 +25,36 @@
    "software_rows": 810,
    "tenants": 116,
    "unknown_url_shape": 0,
-   "registered": 12
+   "registered": 32
   },
   "greenhouse": {
    "rows": 2412,
    "software_rows": 524,
    "tenants": 175,
    "unknown_url_shape": 0,
-   "registered": 30
+   "registered": 45
   },
   "lever": {
    "rows": 763,
    "software_rows": 146,
    "tenants": 29,
    "unknown_url_shape": 0,
-   "registered": 6
+   "registered": 13
   },
   "ashby": {
    "rows": 513,
    "software_rows": 180,
    "tenants": 39,
    "unknown_url_shape": 0,
-   "registered": 14
+   "registered": 21
   }
  },
  "total_tenants": 618,
- "new_tenants": 548,
+ "new_tenants": 479,
  "candidates": [
   {
    "ats": "smartrecruiters",
-   "token": "SopraSteria1",
+   "token": "soprasteria1",
    "company": "SopraSteria1",
    "postings": 100,
    "registered": true
@@ -75,7 +75,7 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "T-SystemsIberia",
+   "token": "t-systemsiberia",
    "company": "T-SystemsIberia",
    "postings": 52,
    "registered": true
@@ -85,7 +85,7 @@
    "token": "hitachi|wd1|hitachi",
    "company": "Hitachi",
    "postings": 52,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -113,7 +113,7 @@
    "token": "deloittenetherlands",
    "company": "deloittenetherlands",
    "postings": 45,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -127,7 +127,7 @@
    "token": "aecom2",
    "company": "aecom2",
    "postings": 43,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -155,7 +155,7 @@
    "token": "kiongroup|wd3|kiongroup",
    "company": "Kiongroup",
    "postings": 35,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -180,10 +180,10 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "BoschGroup",
+   "token": "boschgroup",
    "company": "BoschGroup",
    "postings": 27,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -211,7 +211,7 @@
    "token": "sgs",
    "company": "sgs",
    "postings": 24,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -222,10 +222,10 @@
   },
   {
    "ats": "workday",
-   "token": "abb|wd3|External_Career_Page",
+   "token": "abb|wd3|external_career_page",
    "company": "Abb",
    "postings": 23,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -239,7 +239,7 @@
    "token": "celonis",
    "company": "celonis",
    "postings": 21,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -253,7 +253,7 @@
    "token": "salesforce|wd12|external_career_site",
    "company": "Salesforce",
    "postings": 21,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -267,7 +267,7 @@
    "token": "feverup",
    "company": "feverup",
    "postings": 20,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -281,7 +281,7 @@
    "token": "scopely",
    "company": "scopely",
    "postings": 19,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -316,7 +316,7 @@
    "token": "abbott|wd5|abbottcareers",
    "company": "Abbott",
    "postings": 17,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -330,7 +330,7 @@
    "token": "tomra",
    "company": "tomra",
    "postings": 16,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -351,21 +351,21 @@
    "token": "renesaselectronics",
    "company": "renesaselectronics",
    "postings": 15,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "thermofisher|wd5|thermofishercareers",
    "company": "Thermofisher",
    "postings": 15,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
    "token": "talan",
    "company": "talan",
    "postings": 14,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -386,14 +386,14 @@
    "token": "hp|wd5|exteu-ac-careersite",
    "company": "Hp (Exteu Ac Careersite)",
    "postings": 13,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "novanta|wd5|novanta-careers",
    "company": "Novanta",
    "postings": 13,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -425,10 +425,10 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "Artelia",
+   "token": "artelia",
    "company": "Artelia",
    "postings": 12,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -456,14 +456,14 @@
    "token": "synnex|wd5|tdsynnexcareers",
    "company": "Synnex",
    "postings": 12,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
-   "token": "BEUMERGroup1",
+   "token": "beumergroup1",
    "company": "BEUMERGroup1",
    "postings": 11,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -477,28 +477,28 @@
    "token": "chubbfiresecurity|wd3|chubbfs",
    "company": "Chubbfiresecurity",
    "postings": 11,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "micron|wd1|external",
    "company": "Micron",
    "postings": 11,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
-   "token": "ATEXIS",
+   "token": "atexis",
    "company": "ATEXIS",
    "postings": 10,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
-   "token": "DeltaElectronics",
+   "token": "deltaelectronics",
    "company": "DeltaElectronics",
    "postings": 10,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -533,7 +533,7 @@
    "token": "generac|wd5|externalcareers",
    "company": "Generac",
    "postings": 10,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -554,7 +554,7 @@
    "token": "eurofins",
    "company": "eurofins",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -582,42 +582,42 @@
    "token": "analogdevices|wd1|external",
    "company": "Analogdevices",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "carrier|wd5|jobs",
    "company": "Carrier",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "dowjones|wd1|dow_jones_career",
    "company": "Dowjones",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "hp|wd5|externalcareersite",
    "company": "Hp",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "kiongroup|wd3|kion_scs",
    "company": "Kion Scs",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "vanderlande|wd3|careers",
    "company": "Vanderlande",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -635,15 +635,8 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "AntonPaar1",
+   "token": "antonpaar1",
    "company": "AntonPaar1",
-   "postings": 8,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "EVERIENCE",
-   "company": "EVERIENCE",
    "postings": 8,
    "registered": true
   },
@@ -652,7 +645,14 @@
    "token": "applusidiada1",
    "company": "applusidiada1",
    "postings": 8,
-   "registered": false
+   "registered": true
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "everience",
+   "company": "EVERIENCE",
+   "postings": 8,
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -666,7 +666,7 @@
    "token": "rotork1",
    "company": "rotork1",
    "postings": 8,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -694,14 +694,14 @@
    "token": "astrazeneca|wd3|careers",
    "company": "AstraZeneca",
    "postings": 8,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
    "token": "jci|wd5|jci",
    "company": "Jci",
    "postings": 8,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -726,31 +726,31 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "ColliersInternationalEMEA",
+   "token": "colliersinternationalemea",
    "company": "ColliersInternationalEMEA",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
    "token": "deliveryhero",
    "company": "deliveryhero",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
    "token": "mirantis",
    "company": "mirantis",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
    "token": "sqli1",
    "company": "sqli1",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -813,7 +813,7 @@
    "token": "jensenhughes",
    "company": "jensenhughes",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -827,7 +827,7 @@
    "token": "diamondfoundry",
    "company": "diamondfoundry",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -838,22 +838,8 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "AlterSolutions",
+   "token": "altersolutions",
    "company": "AlterSolutions",
-   "postings": 6,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "SYNTEGON",
-   "company": "SYNTEGON",
-   "postings": 6,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Vattenfall",
-   "company": "Vattenfall",
    "postings": 6,
    "registered": false
   },
@@ -868,6 +854,20 @@
    "ats": "smartrecruiters",
    "token": "securitas",
    "company": "securitas",
+   "postings": 6,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "syntegon",
+   "company": "SYNTEGON",
+   "postings": 6,
+   "registered": true
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "vattenfall",
+   "company": "Vattenfall",
    "postings": 6,
    "registered": false
   },
@@ -1023,7 +1023,7 @@
    "token": "lighthouse",
    "company": "lighthouse",
    "postings": 5,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -1031,20 +1031,6 @@
    "company": "sysdig",
    "postings": 5,
    "registered": true
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "StruktonNederland",
-   "company": "StruktonNederland",
-   "postings": 5,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "VeoliaEnvironnementSA",
-   "company": "VeoliaEnvironnementSA",
-   "postings": 5,
-   "registered": false
   },
   {
    "ats": "smartrecruiters",
@@ -1073,6 +1059,20 @@
    "company": "staubligroup",
    "postings": 5,
    "registered": true
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "struktonnederland",
+   "company": "StruktonNederland",
+   "postings": 5,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "veoliaenvironnementsa",
+   "company": "VeoliaEnvironnementSA",
+   "postings": 5,
+   "registered": false
   },
   {
    "ats": "successfactors",
@@ -1104,7 +1104,7 @@
   },
   {
    "ats": "workday",
-   "token": "frenckengroup|wd103|External",
+   "token": "frenckengroup|wd103|external",
    "company": "Frenckengroup",
    "postings": 5,
    "registered": false
@@ -1156,7 +1156,7 @@
    "token": "catawiki",
    "company": "catawiki",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1191,7 +1191,7 @@
    "token": "spcareers",
    "company": "spcareers",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1209,29 +1209,15 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "Ayming",
-   "company": "Ayming",
-   "postings": 4,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "RedBull",
-   "company": "RedBull",
-   "postings": 4,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "SyngentaGroup",
-   "company": "SyngentaGroup",
-   "postings": 4,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
    "token": "afry",
    "company": "afry",
+   "postings": 4,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "ayming",
+   "company": "Ayming",
    "postings": 4,
    "registered": false
   },
@@ -1258,8 +1244,22 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "redbull",
+   "company": "RedBull",
+   "postings": 4,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "servicenow",
    "company": "servicenow",
+   "postings": 4,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "syngentagroup",
+   "company": "SyngentaGroup",
    "postings": 4,
    "registered": false
   },
@@ -1450,14 +1450,14 @@
    "token": "moniepoint",
    "company": "moniepoint",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
    "token": "northpointtechnology",
    "company": "northpointtechnology",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1471,7 +1471,7 @@
    "token": "onetrust",
    "company": "onetrust",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1513,7 +1513,7 @@
    "token": "zyngacareers",
    "company": "zyngacareers",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -1538,36 +1538,8 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "AccorHotel",
+   "token": "accorhotel",
    "company": "AccorHotel",
-   "postings": 3,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "DreesSommerSE",
-   "company": "DreesSommerSE",
-   "postings": 3,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Eurofiber1",
-   "company": "Eurofiber1",
-   "postings": 3,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Gameloft",
-   "company": "Gameloft",
-   "postings": 3,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "InPost",
-   "company": "InPost",
    "postings": 3,
    "registered": false
   },
@@ -1575,6 +1547,34 @@
    "ats": "smartrecruiters",
    "token": "besix",
    "company": "besix",
+   "postings": 3,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "dreessommerse",
+   "company": "DreesSommerSE",
+   "postings": 3,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "eurofiber1",
+   "company": "Eurofiber1",
+   "postings": 3,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "gameloft",
+   "company": "Gameloft",
+   "postings": 3,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "inpost",
+   "company": "InPost",
    "postings": 3,
    "registered": false
   },
@@ -1678,7 +1678,7 @@
   },
   {
    "ats": "workday",
-   "token": "jci|wd5|JCI_Confidential",
+   "token": "jci|wd5|jci_confidential",
    "company": "Jci (JCI Confidential)",
    "postings": 3,
    "registered": false
@@ -1699,7 +1699,7 @@
   },
   {
    "ats": "workday",
-   "token": "rhe|wd3|R1111",
+   "token": "rhe|wd3|r1111",
    "company": "Rhe (R1111)",
    "postings": 3,
    "registered": false
@@ -1737,7 +1737,7 @@
    "token": "lilt-production",
    "company": "lilt-production",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -1772,21 +1772,21 @@
    "token": "zuru",
    "company": "zuru",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
    "token": "andurilindustries",
    "company": "andurilindustries",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
    "token": "bitpanda",
    "company": "bitpanda",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1807,7 +1807,7 @@
    "token": "doitintl",
    "company": "doitintl",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1856,7 +1856,7 @@
    "token": "sonyinteractiveentertainmentglobal",
    "company": "sonyinteractiveentertainmentglobal",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -1884,7 +1884,7 @@
    "token": "aleph",
    "company": "aleph",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -1898,7 +1898,7 @@
    "token": "storiogroup",
    "company": "storiogroup",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -1916,71 +1916,22 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "BDO4",
+   "token": "arhs",
+   "company": "arhs",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "bdo4",
    "company": "BDO4",
    "postings": 2,
    "registered": false
   },
   {
    "ats": "smartrecruiters",
-   "token": "DeBrauwBlackstoneWestbroek1",
+   "token": "debrauwblackstonewestbroek1",
    "company": "DeBrauwBlackstoneWestbroek1",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Hastee",
-   "company": "Hastee",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "JACOBSDOUWEEGBERTS",
-   "company": "JACOBSDOUWEEGBERTS",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Kenz-Figee",
-   "company": "Kenz-Figee",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Konecranes",
-   "company": "Konecranes",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Pirsonal",
-   "company": "Pirsonal",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Septeo",
-   "company": "Septeo",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "VONQ",
-   "company": "VONQ",
-   "postings": 2,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "arhs",
-   "company": "arhs",
    "postings": 2,
    "registered": false
   },
@@ -2000,8 +1951,22 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "hastee",
+   "company": "Hastee",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "intuitive",
    "company": "intuitive",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "jacobsdouweegberts",
+   "company": "JACOBSDOUWEEGBERTS",
    "postings": 2,
    "registered": false
   },
@@ -2014,8 +1979,22 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "kenz-figee",
+   "company": "Kenz-Figee",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "kimohatechnologies",
    "company": "kimohatechnologies",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "konecranes",
+   "company": "Konecranes",
    "postings": 2,
    "registered": false
   },
@@ -2042,6 +2021,13 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "pirsonal",
+   "company": "Pirsonal",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "qima",
    "company": "qima",
    "postings": 2,
@@ -2056,8 +2042,22 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "septeo",
+   "company": "Septeo",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "ubisoft2",
    "company": "ubisoft2",
+   "postings": 2,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "vonq",
+   "company": "VONQ",
    "postings": 2,
    "registered": false
   },
@@ -2350,7 +2350,7 @@
   },
   {
    "ats": "workday",
-   "token": "puma|wd502|Work_at_stichd",
+   "token": "puma|wd502|work_at_stichd",
    "company": "PUMA (Work at stichd)",
    "postings": 2,
    "registered": false
@@ -2420,7 +2420,7 @@
   },
   {
    "ats": "workday",
-   "token": "tranetechnologies|wd12|Trane_Technologies_Careers",
+   "token": "tranetechnologies|wd12|trane_technologies_careers",
    "company": "Trane Technologies",
    "postings": 2,
    "registered": false
@@ -2465,7 +2465,7 @@
    "token": "docplanner",
    "company": "docplanner",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -2486,14 +2486,14 @@
    "token": "horizon3ai",
    "company": "horizon3ai",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
    "token": "neurons-lab.com",
    "company": "neurons-lab.com",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -2528,7 +2528,7 @@
    "token": "snowflake",
    "company": "snowflake",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -2556,7 +2556,7 @@
    "token": "the-exploration-company",
    "company": "the-exploration-company",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -3435,13 +3435,6 @@
   },
   {
    "ats": "lever",
-   "token": "Coda",
-   "company": "Coda",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "lever",
    "token": "airalo",
    "company": "airalo",
    "postings": 1,
@@ -3473,6 +3466,13 @@
    "token": "caseware",
    "company": "caseware",
    "postings": 1,
+   "registered": true
+  },
+  {
+   "ats": "lever",
+   "token": "coda",
+   "company": "Coda",
+   "postings": 1,
    "registered": false
   },
   {
@@ -3494,7 +3494,7 @@
    "token": "ircagroup",
    "company": "ircagroup",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -3515,14 +3515,14 @@
    "token": "octoenergy",
    "company": "octoenergy",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
    "token": "provectus",
    "company": "provectus",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "lever",
@@ -3540,78 +3540,15 @@
   },
   {
    "ats": "smartrecruiters",
-   "token": "ADVENS",
-   "company": "ADVENS",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "BePeConstructionBv",
-   "company": "BePeConstructionBv",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "EgisGroup",
-   "company": "EgisGroup",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Entain",
-   "company": "Entain",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "HaufeGroup",
-   "company": "HaufeGroup",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Hiflylabs",
-   "company": "Hiflylabs",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "O-I",
-   "company": "O-I",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "PalRobotics",
-   "company": "PalRobotics",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "SWARCO",
-   "company": "SWARCO",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
-   "token": "Socotec",
-   "company": "Socotec",
-   "postings": 1,
-   "registered": false
-  },
-  {
-   "ats": "smartrecruiters",
    "token": "abbvie",
    "company": "abbvie",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "advens",
+   "company": "ADVENS",
    "postings": 1,
    "registered": false
   },
@@ -3626,6 +3563,13 @@
    "ats": "smartrecruiters",
    "token": "bectondickinson2",
    "company": "bectondickinson2",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "bepeconstructionbv",
+   "company": "BePeConstructionBv",
    "postings": 1,
    "registered": false
   },
@@ -3659,6 +3603,20 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "egisgroup",
+   "company": "EgisGroup",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "entain",
+   "company": "Entain",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "experian",
    "company": "experian",
    "postings": 1,
@@ -3668,6 +3626,20 @@
    "ats": "smartrecruiters",
    "token": "flywire1",
    "company": "flywire1",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "haufegroup",
+   "company": "HaufeGroup",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "hiflylabs",
+   "company": "Hiflylabs",
    "postings": 1,
    "registered": false
   },
@@ -3708,8 +3680,22 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "o-i",
+   "company": "O-I",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "paconsulting",
    "company": "paconsulting",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "palrobotics",
+   "company": "PalRobotics",
    "postings": 1,
    "registered": false
   },
@@ -3743,6 +3729,13 @@
   },
   {
    "ats": "smartrecruiters",
+   "token": "socotec",
+   "company": "Socotec",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
    "token": "somfygroup",
    "company": "somfygroup",
    "postings": 1,
@@ -3752,6 +3745,13 @@
    "ats": "smartrecruiters",
    "token": "stowgroup",
    "company": "stowgroup",
+   "postings": 1,
+   "registered": false
+  },
+  {
+   "ats": "smartrecruiters",
+   "token": "swarco",
+   "company": "SWARCO",
    "postings": 1,
    "registered": false
   },
@@ -4023,7 +4023,7 @@
   },
   {
    "ats": "workday",
-   "token": "bsigroup|wd3|BSI_Careers",
+   "token": "bsigroup|wd3|bsi_careers",
    "company": "BSI Group",
    "postings": 1,
    "registered": false
@@ -4177,7 +4177,7 @@
   },
   {
    "ats": "workday",
-   "token": "merit|wd503|Merit",
+   "token": "merit|wd503|merit",
    "company": "Merit",
    "postings": 1,
    "registered": false
@@ -4240,7 +4240,7 @@
   },
   {
    "ats": "workday",
-   "token": "renishaw|wd3|Renishaw",
+   "token": "renishaw|wd3|renishaw",
    "company": "Renishaw",
    "postings": 1,
    "registered": false
@@ -4324,7 +4324,7 @@
   },
   {
    "ats": "workday",
-   "token": "tencent|wd1|OA_Huoshui_Platform",
+   "token": "tencent|wd1|oa_huoshui_platform",
    "company": "LIGHTSPEED (OA Huoshui Platform)",
    "postings": 1,
    "registered": false
@@ -4366,7 +4366,7 @@
   },
   {
    "ats": "workday",
-   "token": "webtravelgroup|wd103|WebBeds_Jobs",
+   "token": "webtravelgroup|wd103|webbeds_jobs",
    "company": "Webtravelgroup",
    "postings": 1,
    "registered": false

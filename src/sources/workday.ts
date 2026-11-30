@@ -15,8 +15,7 @@ const PAGE = 20;
 const FULL_WALK_POSTINGS = 200;
 /** Pages per server-side search lane on a big board (10 x 20 = 200 postings). */
 const SEARCH_PAGES = 10;
-/** Search terms that reach IT/ES/NL directly, then remote work anywhere. */
-const PRIMARY_TERMS = ['Italy', 'Spain', 'Netherlands'];
+/** Added to the country names when a board is searched rather than walked. */
 const REMOTE_TERM = 'remote';
 /** Detail requests for IT/ES/NL per board. */
 const PRIMARY_DETAILS = 20;
@@ -157,6 +156,65 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
 }
 
 /**
+ * Turn a board's raw listing into the postings worth a detail request, in
+ * priority order: IT/ES/NL round-robin first, then "2 Locations" (whose country
+ * only the detail knows), then remote roles based in other EU countries.
+ *
+ * Exported because the bug this replaced was invisible from the outside: a
+ * primary posting whose location named no English country was classified and
+ * then dropped between the search buckets.
+ */
+export function planDetails(listed: ListPosting[]): ListPosting[] {
+  const byCountry = new Map<TargetCountry, ListPosting[]>();
+  const vague: ListPosting[] = [];
+  const eu: ListPosting[] = [];
+  const unattributed: ListPosting[] = [];
+  const seen = new Set<string>();
+
+  for (const posting of listed) {
+    if (!posting.externalPath || seen.has(posting.externalPath)) continue;
+    seen.add(posting.externalPath);
+    const lane = workdayLane(posting.locationsText);
+    if (lane === 'vague') vague.push(posting);
+    else if (lane === 'eu') eu.push(posting);
+    else if (lane === 'primary') {
+      const country = targetCountryOf(posting.locationsText);
+      if (!country) {
+        unattributed.push(posting);
+        continue;
+      }
+      const bucket = byCountry.get(country) ?? [];
+      bucket.push(posting);
+      byCountry.set(country, bucket);
+    }
+  }
+
+  // Round-robin the three markets: appending them in query order spent a whole
+  // detail budget on Italy and none on the Netherlands (measured on Abbott).
+  const ordered: ListPosting[] = [];
+  for (let i = 0; ; i += 1) {
+    let pushed = false;
+    for (const country of TARGET_COUNTRIES) {
+      const bucket = byCountry.get(country) ?? [];
+      if (i < bucket.length) {
+        ordered.push(bucket[i]);
+        pushed = true;
+      }
+    }
+    if (!pushed) break;
+  }
+  // Ahead of everything else: these are in-market by the gate's own reckoning,
+  // so they must not be what the budget drops first.
+  ordered.unshift(...unattributed);
+
+  return [
+    ...ordered.slice(0, PRIMARY_DETAILS),
+    ...vague.slice(0, VAGUE_DETAILS),
+    ...eu.slice(0, EU_DETAILS),
+  ];
+}
+
+/**
  * Public Workday CXS feed. The list is paginated, locale-free and carries no
  * description, so a detail request is the only way to turn a listing into a row.
  *
@@ -203,7 +261,7 @@ export const workday: JobSource = {
       }
     } else {
       // Each term reports its own total on its first page only.
-      for (const term of [...PRIMARY_TERMS, REMOTE_TERM]) {
+      for (const term of [...TARGET_COUNTRIES, REMOTE_TERM]) {
         let termTotal = Number.POSITIVE_INFINITY;
         let seen = 0;
         for (let page = 0; page < SEARCH_PAGES; page += 1) {
@@ -224,60 +282,10 @@ export const workday: JobSource = {
       }
     }
 
-    const lanes: Record<WorkdayLane, ListPosting[]> = { primary: [], vague: [], eu: [] };
-    const byCountry = new Map<TargetCountry, ListPosting[]>();
-    const unattributed: ListPosting[] = [];
-    const seen = new Set<string>();
-    for (const posting of listed) {
-      if (!posting.externalPath || seen.has(posting.externalPath)) continue;
-      seen.add(posting.externalPath);
-      const lane = workdayLane(posting.locationsText);
-      if (!lane) continue;
-      lanes[lane].push(posting);
-      if (lane !== 'primary') continue;
-      // Bucket by the country the market gate actually matched. Deriving it from
-      // an English country name dropped every ISO-coded location ("Amsterdam, NL")
-      // between the searches: the lane said primary, no term matched it, and the
-      // posting was classified and then never fetched.
-      const country = targetCountryOf(posting.locationsText);
-      if (!country) {
-        unattributed.push(posting);
-        continue;
-      }
-      const bucket = byCountry.get(country) ?? [];
-      bucket.push(posting);
-      byCountry.set(country, bucket);
-    }
-
-    // Round-robin the three markets: with one shared budget, appending them in
-    // query order spent all 25 details on Italy and none on the Netherlands
-    // (measured on Abbott).
-    const orderedPrimary: ListPosting[] = [];
-    for (let i = 0; ; i += 1) {
-      let pushed = false;
-      for (const country of TARGET_COUNTRIES) {
-        const bucket = byCountry.get(country) ?? [];
-        if (i < bucket.length) {
-          orderedPrimary.push(bucket[i]);
-          pushed = true;
-        }
-      }
-      if (!pushed) break;
-    }
-    orderedPrimary.push(...unattributed);
-
-    // IT/ES/NL, then "2 Locations" (its country is only in the detail), then the
-    // remote roles based in other EU countries. A detail that turns out on-site
-    // is wasted, so the cheap location check above keeps most of that out of the
-    // EU lane.
-    const ordered = [
-      ...orderedPrimary.slice(0, PRIMARY_DETAILS).map((posting) => ({ posting, eu: false })),
-      ...lanes.vague.slice(0, VAGUE_DETAILS).map((posting) => ({ posting, eu: false })),
-      ...lanes.eu.slice(0, EU_DETAILS).map((posting) => ({ posting, eu: true })),
-    ];
+    const planned = planDetails(listed);
 
     const jobs: SourceJob[] = [];
-    for (const { posting } of ordered) {
+    for (const posting of planned) {
       try {
         const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
         const job = workdayJob(company, posting, detail);
