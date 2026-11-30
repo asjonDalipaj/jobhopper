@@ -557,6 +557,7 @@ program
     }
     const quick = opts.quick as boolean;
     console.log(pc.cyan(`Judging ${targets.length} posting(s)…`));
+    let failed = 0;
     for (const jid of targets) {
       const job = getJob(jid)!;
       try {
@@ -566,8 +567,15 @@ program
         if (result.matches.length) console.log(dim(`   ✓ ${result.matches.join(' · ')}`));
         if (result.gaps.length) console.log(dim(`   ✗ ${result.gaps.join(' · ')}`));
       } catch (err) {
+        failed += 1;
         console.error(pc.red(`  failed ${job.title}: `) + (err instanceof Error ? err.message : String(err)));
       }
+    }
+    // A provider that fails every call (bad key, exhausted credit, wrong model)
+    // must not exit 0: the scheduled scan would go green with zero verdicts.
+    if (failed && failed === targets.length) {
+      console.error(pc.red(`All ${failed} judgment(s) failed - the judge provider is not working.`));
+      process.exit(1);
     }
   });
 
@@ -649,6 +657,12 @@ program
         `judged ${judged} (${failed} failed, ${still} still unjudged), enriched ${enriched} (${enrichFailed} failed, ${stillMissing} still missing metadata)`,
       ),
     );
+    // Same guard as `judge`: successes are already written, but a provider that
+    // fails every call must fail the run instead of producing a green no-op.
+    if ((failed && !judged) || (enrichFailed && !enriched)) {
+      console.error(pc.red('Every judge call failed - the judge provider is not working.'));
+      process.exit(1);
+    }
   });
 
 /* ------------------------------------------------------------------ *
