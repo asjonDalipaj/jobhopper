@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T16:22:37Z",
+ "generated_at": "2026-11-30T18:30:40Z",
  "countries": [
   "IT",
   "ES",
@@ -16,9 +16,9 @@
   "successfactors": {
    "rows": 12633,
    "software_rows": 882,
-   "tenants": 100,
+   "tenants": 104,
    "unknown_url_shape": 0,
-   "registered": 8
+   "registered": 96
   },
   "smartrecruiters": {
    "rows": 7993,
@@ -49,8 +49,8 @@
    "registered": 21
   }
  },
- "total_tenants": 618,
- "new_tenants": 479,
+ "total_tenants": 622,
+ "new_tenants": 395,
  "candidates": [
   {
    "ats": "smartrecruiters",
@@ -64,7 +64,7 @@
    "token": "jobs.werkenvoornederland.nl",
    "company": "WenS",
    "postings": 94,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "ashby",
@@ -95,13 +95,6 @@
    "registered": true
   },
   {
-   "ats": "successfactors",
-   "token": "career5.successfactors.eu",
-   "company": "Atlas Copco Group",
-   "postings": 47,
-   "registered": false
-  },
-  {
    "ats": "workday",
    "token": "kyndryl|wd5|kyndrylprofessionalcareers",
    "company": "Kyndryl",
@@ -120,7 +113,7 @@
    "token": "empleo.es.deloitte.com",
    "company": "PM&S RECURSOS SL",
    "postings": 44,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -148,7 +141,7 @@
    "token": "jobs.supermicro.com",
    "company": "SuperMicroComputer",
    "postings": 36,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -159,24 +152,31 @@
   },
   {
    "ats": "successfactors",
+   "token": "https://career5.successfactors.eu/career?company=atlascopcop",
+   "company": "Atlas Copco Group",
+   "postings": 33,
+   "registered": false
+  },
+  {
+   "ats": "successfactors",
    "token": "jobsearch.alstom.com",
    "company": "Alstom Transport",
    "postings": 33,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.essilorluxottica.com",
    "company": "EssilorLuxottica Group",
    "postings": 30,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "schwarz.jobs.schwarz",
    "company": "SchwarzIT Sourcing GmbH & Co. KG",
    "postings": 29,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -204,7 +204,7 @@
    "token": "jobs.atos.net",
    "company": "ATOS International",
    "postings": 25,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -218,7 +218,7 @@
    "token": "careers.liebherr.com",
    "company": "Liebherr-International S.A.",
    "postings": 24,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -246,7 +246,7 @@
    "token": "jobs.mapfre.com",
    "company": "MAPFRE",
    "postings": 21,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -274,7 +274,7 @@
    "token": "careers.gknaerospace.com",
    "company": "GKN Aerospace Careers",
    "postings": 20,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -288,7 +288,7 @@
    "token": "jobs.esa.int",
    "company": "ESA",
    "postings": 19,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "smartrecruiters",
@@ -302,14 +302,14 @@
    "token": "basf.jobs",
    "company": "BASF SE",
    "postings": 18,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.telefonica.com",
    "company": "TELEFÓNICA GLOBAL TECHNOLOGY, S.A.",
    "postings": 17,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -372,7 +372,7 @@
    "token": "careers.bureauveritas.com",
    "company": "Bureau Veritas UK",
    "postings": 14,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "greenhouse",
@@ -449,7 +449,7 @@
    "token": "careers.swissre.com",
    "company": "Swiss Reinsurance Company Ltd.",
    "postings": 12,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -505,14 +505,14 @@
    "token": "careers.westinghousenuclear.com",
    "company": "Westinghouse Electric Company, LLC",
    "postings": 10,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.crh.com",
    "company": "CRH Jobs",
    "postings": 10,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -561,21 +561,21 @@
    "token": "careers.sbmoffshore.com",
    "company": "SBM Offshore Group",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.cmacgm-group.com",
    "company": "CMA-CGM",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobsearch.grifols.com",
    "company": "GRIFOLS, S.A.",
    "postings": 9,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -673,12 +673,19 @@
    "token": "apply.action.com",
    "company": "Action Service Distributie BV",
    "postings": 8,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.chiesi.com",
    "company": "Chiesi Farmaceutici S.p.A.",
+   "postings": 8,
+   "registered": true
+  },
+  {
+   "ats": "successfactors",
+   "token": "https://career5.successfactors.eu/career?company=boehringerprd",
+   "company": "Boehringer Ingelheim",
    "postings": 8,
    "registered": false
   },
@@ -687,7 +694,7 @@
    "token": "opportunities.vodafone.com",
    "company": "Vodafone Procurement Company S.a.r.l.",
    "postings": 8,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -754,24 +761,17 @@
   },
   {
    "ats": "successfactors",
-   "token": "career2.successfactors.eu",
-   "company": "Serco",
-   "postings": 7,
-   "registered": false
-  },
-  {
-   "ats": "successfactors",
    "token": "careers.powerco.de",
    "company": "PowerCo - Careers",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.voith.com",
    "company": "Voith GmbH",
    "postings": 7,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -883,56 +883,56 @@
    "token": "careers.agcocorp.com",
    "company": "AGCO",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.bridgestone-emea.com",
    "company": "Bridgestone Europe NV/SA",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.daikin.eu",
    "company": "Daikin Europe NV",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.getinge.com",
    "company": "Getinge Holding B.V. & Co. KG",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.bbraun.com",
    "company": "B. Braun Melsungen AG",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.cargill.com",
    "company": "Cargill, Inc.",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.dormakaba.com",
    "company": "dormakaba International Holding GmbH",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.oberalp.com",
    "company": "Oberalp S.p.A.",
    "postings": 6,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -1076,17 +1076,24 @@
   },
   {
    "ats": "successfactors",
+   "token": "https://career5.successfactors.eu/career?company=termaas",
+   "company": "Terma",
+   "postings": 5,
+   "registered": false
+  },
+  {
+   "ats": "successfactors",
    "token": "jobs.teradyne.com",
    "company": "Teradyne Inc",
    "postings": 5,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "trabajo.santalucia.es",
    "company": "SANTA LUCIA, S.A.",
    "postings": 5,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -1282,12 +1289,19 @@
    "token": "careers.avoltaworld.com",
    "company": "Dufry International AG",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.wartsila.com",
    "company": "Wärtsilä Oyj Abp.",
+   "postings": 4,
+   "registered": true
+  },
+  {
+   "ats": "successfactors",
+   "token": "https://career2.successfactors.eu/career?company=sercogroup",
+   "company": "Serco",
    "postings": 4,
    "registered": false
   },
@@ -1296,7 +1310,7 @@
    "token": "jobs.corbion.com",
    "company": "Corbion Career Site",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -1310,21 +1324,21 @@
    "token": "jobs.yara.com",
    "company": "Yara International ASA",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobsearch.createyourowncareer.com",
    "company": "Levio",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "werkenbijvitens.nl",
    "company": "Vitens",
    "postings": 4,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -1594,31 +1608,24 @@
   },
   {
    "ats": "successfactors",
-   "token": "career8.successfactors.com",
-   "company": "SPX FLOW",
-   "postings": 3,
-   "registered": false
-  },
-  {
-   "ats": "successfactors",
    "token": "careers.bv.com",
    "company": "Black & Veatch Corporation",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.celestica.com",
    "company": "Celestica Jobs",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.digicelgroup.com",
    "company": "Digicel",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -1632,6 +1639,20 @@
    "token": "careers.universiteitleiden.nl",
    "company": "Universiteit Leiden",
    "postings": 3,
+   "registered": true
+  },
+  {
+   "ats": "successfactors",
+   "token": "https://career2.successfactors.eu/career?company=ericsson",
+   "company": "Ericsson",
+   "postings": 3,
+   "registered": false
+  },
+  {
+   "ats": "successfactors",
+   "token": "https://career8.successfactors.com/career?company=spxflowp",
+   "company": "SPX FLOW",
+   "postings": 3,
    "registered": false
   },
   {
@@ -1639,14 +1660,14 @@
    "token": "jobdetails.nestle.com",
    "company": "nestleHRprdRMK",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.ferrero.com",
    "company": "Ferrero International S.A",
    "postings": 3,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -2073,28 +2094,28 @@
    "token": "bertrandt.jobs.hr.cloud.sap",
    "company": "BERTRANDT AG",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "burberrycareers.com",
    "company": "Burberry",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.allnex.com",
    "company": "allnex",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.bonfiglioli.com",
    "company": "Bonfiglioli Riduttori S.p.A.",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
@@ -2108,91 +2129,91 @@
    "token": "careers.melia.com",
    "company": "Melia Hotels International",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.mondigroup.com",
    "company": "Mondi AG",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.otb.net",
    "company": "OTB S.p.A.",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.suntoryglobalspirits.com",
    "company": "Suntory Global Spirits",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "job.schindler.com",
    "company": "Schindler Group",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.colgate.com",
    "company": "Colgate-Palmolive",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.pradagroup.com",
    "company": "Prada S.p.A.",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.sonova.com",
    "company": "Sonova AG",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.terna.it",
    "company": "Terna S.p.A.",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.tetrapak.com",
    "company": "Tetra Pak",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.valentino.com",
    "company": "Valentino",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.volkswagen-group.com",
    "company": "Volkswagen AG",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "mindray.jobs.hr.cloud.sap",
    "company": "Mindray",
    "postings": 2,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
@@ -3788,47 +3809,54 @@
    "token": "careers.agfa.com",
    "company": "AGFA NV",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.agrifirm.com",
    "company": "Agrifirm Group B.V.",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.ema.europa.eu",
    "company": "European Medicines Agency",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.grunenthal.com",
    "company": "Grünenthal GmbH",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.hero-group.ch",
    "company": "Hero Group",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.ofi.com",
    "company": "OLAM INTERNATIONAL LTD",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "careers.rocagroup.com",
    "company": "ROCA SANITARIO, S.A.",
+   "postings": 1,
+   "registered": true
+  },
+  {
+   "ats": "successfactors",
+   "token": "https://career5.successfactors.eu/career?company=kerryluxemp",
+   "company": "Kerry",
    "postings": 1,
    "registered": false
   },
@@ -3837,119 +3865,119 @@
    "token": "jobs.aebi-schmidt.com",
    "company": "ASH",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.alterdomus.com",
    "company": "Alter Domus Participations SARL",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.arkema.com",
    "company": "Arkema",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.boltongroup.net",
    "company": "Bolton",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.chartindustries.com",
    "company": "Chart Industries",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.danfoss.com",
    "company": "Danfoss A/S",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.dawnfoods.com",
    "company": "Dawn Food Products Inc",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.doehler.com",
    "company": "Döhler GmbH",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.edp.com",
    "company": "EDP Energias de Portugal S.A.",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.exolum.com",
    "company": "Exolum Corporation S.A.",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.kistler.com",
    "company": "Kistler Instrumente AG",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.koerber.com",
    "company": "Körber Group",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.kws.com",
    "company": "kwssaatse",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.lavazza.com",
    "company": "LavazzaLuigi",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.sicpa.com",
    "company": "sicpa",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobs.webasto.com",
    "company": "Webasto",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "successfactors",
    "token": "jobsearch.insight.com",
    "company": "Insight Enterprises, Inc.",
    "postings": 1,
-   "registered": false
+   "registered": true
   },
   {
    "ats": "workday",
