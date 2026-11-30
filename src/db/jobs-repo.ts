@@ -159,6 +159,21 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
  *  - rows their board has stopped returning for UNSEEN_RETENTION_DAYS, unjudged
  *  - rows older than the ingest floor, unjudged
  */
+/**
+ * Refresh `last_seen` for every row of the given companies. Used for boards that
+ * stopped at their own detail budget: they did not ask about most postings, so
+ * the absence of a row is not evidence that the board dropped it.
+ */
+export function touchBoards(companies: Iterable<string>, now = new Date().toISOString()): number {
+  const names = [...companies];
+  if (!names.length) return 0;
+  const db = getDb();
+  const update = db.prepare('UPDATE jobs SET last_seen = ? WHERE company = ?');
+  let touched = 0;
+  for (const name of names) touched += Number(update.run(now, name).changes ?? 0);
+  return touched;
+}
+
 export function purgeStaleAndOffMarket(): {
   removedStale: number;
   removedOffMarket: number;

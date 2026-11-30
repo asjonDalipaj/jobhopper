@@ -77,11 +77,12 @@ test('planDetails budgets the three markets round-robin, ISO-coded rows included
     ...listing('es', 5, 'Madrid, ES'),
     { externalPath: '/eu/0', locationsText: 'Remote - Germany' },
   ];
-  const planned = planDetails(listed);
+  const { planned, deferred } = planDetails(listed);
 
   // 20 primary details + 1 EU remote; every market is represented, so one
   // country's postings cannot starve the others.
   assert.equal(planned.length, 21);
+  assert.ok(deferred > 0, 'a board over budget must report itself capped');
   for (const location of ['Amsterdam, NL', 'Milan, IT', 'Madrid, ES']) {
     assert.ok(planned.some((p) => p.locationsText === location), location);
   }
@@ -95,6 +96,7 @@ test('planDetails fetches each posting once and drops none silently', () => {
     { externalPath: '/a', locationsText: 'Milan, IT' },
     { externalPath: '/b', locationsText: 'Berlin, Germany' },
   ];
-  const planned = planDetails(listed);
+  const { planned, deferred } = planDetails(listed);
   assert.deepEqual(planned.map((p) => p.externalPath), ['/a']);
+  assert.equal(deferred, 0);
 });

@@ -47,6 +47,12 @@ export interface WorkdayListPage {
   jobPostings?: ListPosting[];
 }
 
+/** A board whose detail budget ran out before its candidates did. */
+export interface CappedBoard {
+  jobs: SourceJob[];
+  capped: boolean;
+}
+
 /** Which budget a list posting is worth spending a detail request on. */
 export type WorkdayLane = 'primary' | 'vague' | 'eu';
 
@@ -164,7 +170,7 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
  * primary posting whose location named no English country was classified and
  * then dropped between the search buckets.
  */
-export function planDetails(listed: ListPosting[]): ListPosting[] {
+export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; deferred: number } {
   const byCountry = new Map<TargetCountry, ListPosting[]>();
   const vague: ListPosting[] = [];
   const eu: ListPosting[] = [];
@@ -207,11 +213,15 @@ export function planDetails(listed: ListPosting[]): ListPosting[] {
   // so they must not be what the budget drops first.
   ordered.unshift(...unattributed);
 
-  return [
+  const planned = [
     ...ordered.slice(0, PRIMARY_DETAILS),
     ...vague.slice(0, VAGUE_DETAILS),
     ...eu.slice(0, EU_DETAILS),
   ];
+  // Candidates the budget could not cover. Non-zero means this board stopped
+  // short, so the caller must not read "not returned" as "delisted".
+  const deferred = ordered.length + vague.length + eu.length - planned.length;
+  return { planned, deferred };
 }
 
 /**
@@ -282,7 +292,7 @@ export const workday: JobSource = {
       }
     }
 
-    const planned = planDetails(listed);
+    const { planned, deferred } = planDetails(listed);
 
     const jobs: SourceJob[] = [];
     for (const posting of planned) {
@@ -295,6 +305,6 @@ export const workday: JobSource = {
         // One unreadable detail must not drop the board.
       }
     }
-    return jobs;
+    return { jobs, capped: deferred > 0 };
   },
 };

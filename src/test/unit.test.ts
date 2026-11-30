@@ -6,6 +6,7 @@ import { guessWorkplace, guessEmployment } from '../sources/types.js';
 import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
 import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
+import { judgeLimit } from '../sources/scan.js';
 import { mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
 import { metadataFromRow } from '../db/seed.js';
@@ -575,4 +576,14 @@ test('purgeReason keeps an undated row, and liveness still closes it', () => {
     purgeReason({ location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-10', judged: false }, now),
     'unseen',
   );
+});
+
+test('judgeLimit is small by default and honours the env override', () => {
+  const before = process.env['JOBHOPPER_JUDGE_LIMIT'];
+  delete process.env['JOBHOPPER_JUDGE_LIMIT'];
+  assert.equal(judgeLimit(), 20);
+  process.env['JOBHOPPER_JUDGE_LIMIT'] = '3';
+  assert.equal(judgeLimit(), 3);
+  if (before === undefined) delete process.env['JOBHOPPER_JUDGE_LIMIT'];
+  else process.env['JOBHOPPER_JUDGE_LIMIT'] = before;
 });
