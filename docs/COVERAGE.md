@@ -442,11 +442,21 @@ Same method as Join: probe first, build second. 12 randomly picked tenants from 
 | postings across them | **7,269** (mean 606/board, largest 2,000) |
 | software in the first 20 of each | 47 |
 
-Boards are ~200x the size of a Join board, so the scan cost is the problem, not the reach — and the
-platform solves it: **`Location_Country` is a server-side facet.** `appliedFacets:
-{"Location_Country": ["<guid>"]}` on Abbott's board returns **60** Netherlands postings instead of
-2,000. The GUIDs are per-tenant and must be read from the board's own facet payload (descriptors are
-`Netherlands`, `Italy`, `Spain`, ...), which is one extra request per board.
+Boards are ~200x the size of a Join board, so the scan cost is the problem, not the reach.
+
+**Two platform quirks decide how it has to be fetched** (both measured on Abbott, 2026-11-30):
+
+- **`appliedFacets` cannot be paginated.** `Location_Country` does narrow page 1 (2,000 -> 270 EU
+  postings), but from `offset: 20` the board comes back *unfiltered* — England, the UK, "3 Locations" —
+  and `total` turns 0, so any client that trusts `total` stops after two pages. The filter is real; the
+  pagination under it is not.
+- **`searchText` matches the location field and does paginate.** `searchText: "Netherlands"` reports
+  total 62 and page 2 is still the Netherlands; `searchText: "remote"` returns postings whose
+  `locationsText` literally reads "Germany - Remote" / "Portugal - Remote", which is exactly the EU
+  remote signal needed.
+
+So the adapter searches per country on big boards instead of walking them, and walks small ones whole
+(under 200 postings), which is the only way to see "3 Locations" rows whose country the list hides.
 
 **The defect.** `src/sources/workday.ts` sends `appliedFacets: {}` and stops at `MAX_LISTED = 300`
 postings per board. On Abbott — 2,000 postings — that window contains **13** target-country postings
@@ -454,3 +464,19 @@ while the board holds **60 for the Netherlands alone** (plus Italy and Spain). S
 adapter silently misses ~78% of the roles the candidate could take, and `MAX_DETAILS = 25` then caps the
 detail fetches on what remains. This affects the single Workday board already registered, too: it is not
 a new-coverage issue, it is a live accuracy issue.
+
+**Fixed and measured (local, 2026-11-30).** `src/sources/workday.ts` now searches IT/ES/NL plus
+`remote` on big boards, walks small ones, interleaves the three country searches so one shared detail
+budget is not spent in query order, and treats a failed page after the first as the end of the walk
+(Workday dropped an HTTP/2 stream mid-probe and took a whole board with it).
+
+| Abbott, same board | before | after |
+|---|---|---|
+| jobs returned | 12 (10 NL, 2 ES) | **34** (9 IT, 8 ES, 8 NL, 5 remote, DE 1, PT 1, PL 2) |
+| target-country postings seen | 13 in the first 300 | 62 NL + 18 IT + 12 ES are all reachable |
+| wall clock | 15 s | 44 s |
+
+The remaining cap is deliberate: `MAX_DETAILS = 25` per board (plus 15 for the EU-remote lane), because a
+detail request is the only way to turn a listing into a row and 176 tenants x 25 is already ~4,400
+requests. Abbott has 62 Netherlands roles and the budget fetches 8 of them — coverage per board is now
+spread across the three markets instead of exhausted on whichever search ran first.

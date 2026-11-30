@@ -137,6 +137,18 @@ export function isMarketEligible(
 }
 
 /**
+ * True when a free-text location names an EU/EEA country (or the UK,
+ * Switzerland, Europe/EMEA). Unlike {@link isRemoteEligible} this says nothing
+ * about remote work: adapters use it to decide whether a posting is worth a
+ * detail request at all, then let the market gate make the real decision.
+ */
+export function isEuPlaceText(location: string | null | undefined): boolean {
+  if (!location) return false;
+  const lower = location.toLowerCase();
+  return REMOTE_EU_MATCHERS.some((re) => re.test(lower));
+}
+
+/**
  * True if `postedAt` is parseable and newer than the ingest floor
  * (MAX_JOB_AGE_DAYS). A missing or unparsable date is treated as stale — we'd
  * rather drop an ambiguous posting than keep a possibly-ancient one.

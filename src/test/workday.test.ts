@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseWorkdayToken, workdayJob, workdayPostedAt } from '../sources/workday.js';
+import { parseWorkdayToken, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
 
 const company = { name: 'Matthey', token: 'matthey|wd3|Ext_Career_Site' };
 
@@ -45,4 +45,24 @@ test('workdayJob maps a list posting plus detail into a normalized job', () => {
   assert.equal(job.description, 'Build things');
   assert.match(job.url!, /myworkdayjobs\.com/);
   assert.equal(workdayJob(company, { title: 'no path' }, {}), null);
+});
+
+test('workdayLane puts IT/ES/NL first, and only remote jobs from elsewhere', () => {
+  assert.equal(workdayLane('Netherlands - Breda'), 'primary');
+  assert.equal(workdayLane('Milan, Italy'), 'primary');
+  assert.equal(workdayLane('Spain'), 'primary');
+  // Country hidden by the list: the detail is the only way to find out.
+  assert.equal(workdayLane('25 Locations'), 'vague');
+  assert.equal(workdayLane('2 Locations'), 'vague');
+  // Elsewhere in the EU, but remote: worth a detail.
+  assert.equal(workdayLane('Remote - Germany'), 'eu');
+  assert.equal(workdayLane('Remote, Poland'), 'eu');
+  assert.equal(workdayLane('Work from home - Portugal'), 'eu');
+  // Elsewhere and on-site: not something the candidate could take, so no detail.
+  assert.equal(workdayLane('Berlin, Germany'), null);
+  assert.equal(workdayLane('Croatia - Slavonski Brod'), null);
+  // Remote outside the EU is not eligible either.
+  assert.equal(workdayLane('Remote - United States'), null);
+  assert.equal(workdayLane(''), null);
+  assert.equal(workdayLane(null), null);
 });
