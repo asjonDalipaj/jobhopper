@@ -327,3 +327,76 @@ Workday, the feed host for SuccessFactors, the path slug for the other four). Th
 scanner (605 boards × a request each inside a 45-minute job) and to the judge (a 4× larger snapshot).
 
 
+
+## Discovering the universe without a company list (2026-11-30)
+
+The question: Vinted is one example — how do you find *every* company career page in the EU, startups
+included, without maintaining a list to probe? Research, plus the probes run from this machine.
+
+### Two families of answer, and they compose
+
+**1. ATS-native enumeration** — ask the platform for its tenants. Free, exact, no fingerprinting.
+
+| Source | What it gives | Status |
+|---|---|---|
+| `join.com/companies/sitemap.xml` | **6,376 companies** (one 1 MB XML, verified 200) | verified live |
+| Workable "all customers" XML feed | every Workable customer's postings, no list needed | claimed by the reference project; the URL I tried (`apply.workable.com/workable.xml`) serves the app shell, so **unverified** |
+| `jobs.workable.com/sitemap.xml` | 2,158 *search pages* (country × category), not companies | verified, not a tenant list |
+| `api.smartrecruiters.com/v1/companies` | — | **404**, not public |
+| Greenhouse / Lever / Ashby / Workday / SuccessFactors | no public directory at all | must come from family 2 |
+
+**2. Domain-first discovery + ATS fingerprinting** — find domains that exist, then ask what is behind
+them.
+
+- **Common Crawl CDX is the proven method at this scale.** The reference implementation
+  ([Riley-Dorrington/job-board-aggregator](https://github.com/Riley-Dorrington/job-board-aggregator),
+  code MIT, data CC BY-NC) harvests *"CDX archives for URLs matching 20+ ATS domain patterns, extracts
+  company slugs via regex, and deduplicates across multiple crawl snapshots"* and reports **~95,000
+  unique company identifiers**. It then scrapes nine ATSs (Greenhouse, Lever, Ashby, BambooHR, iCIMS,
+  Paylocity, Workday, Join, Workable) into 1M+ positions from 20,000+ companies. That is the closest
+  published answer to "all of them".
+- **Certificate Transparency** lists subdomains that were ever issued a certificate:
+  `crt.sh/?q=careers.vinted.com&output=json` answers 200. Useful for `careers.` / `jobs.` hosts on a
+  known company domain, one HTTP request per company, no crawl.
+- **Wikidata** (property `P856`, official website) and Tranco/Majestic domain ranks give a *country-
+  filtered company universe with domains* for free — the input family 2 needs, so it does not depend on
+  Common Crawl having visited the right page.
+- **Fingerprinting the careers page** is the cheap step that follows any domain: one GET, then look for
+  `gh_jid` / `jobs.lever.co` / `ashbyhq.com` / `myworkdayjobs` / `successfactors` / `smartrecruiters` /
+  `join.com` / `personio` in the HTML or `__NEXT_DATA__`. Vinted is exactly this case: a custom Next.js
+  front end whose embedded payload is Greenhouse's own.
+
+### The EU-specific correction
+
+Our nine ATSs are **US-startup-shaped**. The ATSs that dominate EU mid-market hiring are mostly absent
+from this repo: **Personio, Join, Recruitee, Teamtailor, Softgarden, concludis, rexx, HR-Manager,
+arbeitsagentur**. The [freehire ingest conventions](https://github.com/strelov1/freehire) document
+live-verified adapters and traps for all of those (plus `infojobs` for Spain, `jobs.ch`, `xing`,
+`welcometothejungle`-class boards), which is strong evidence that each has a public API, RSS or
+`__INIT__`/`__REACT_QUERY_STATE__` payload — i.e. reachable without a browser and without a company
+list.
+
+So "all companies in the EU" is not one query. It is:
+
+```
+universe (Common Crawl CDX + Wikidata/Tranco + ATS directories)
+   -> careers URL per company (crt.sh / homepage links / sitemap)
+   -> fingerprint -> ATS + tenant token
+   -> one adapter from the per-ATS family (US ATSs already exist; EU ones to add)
+   -> yield + 429 accounting decides who stays in the rotation
+```
+
+### What the published projects say about cost
+
+From freehire's conventions, all measured on their fleet:
+
+- A **429 must hold back the whole host**, not the request: the per-request `Retry-After` handling let
+  ~1,500 Workable boards fail inside three minutes (18,520 refusals in two days) once the budget
+  tripped.
+- Per-platform concurrency is wildly uneven: Workday 50, Greenhouse/Lever/iCIMS 30, BambooHR 10,
+  Ashby/Paylocity 5, Join 4 behind one 10 rps limiter.
+- **"Board gone" is not a status code.** BambooHR redirects, Paycom serves a 200 with "Job board does
+  not exist.", ApplicantPro serves a 200 with a disabled notice. A crawler that reads status codes
+  records these as adapter bugs for months (92 boards sat gone for two months in their case).
+- Most boards are **not full catalogues**: an adapter that caps pages must fail when it hits the cap
+  rather than report success, or a sweep mass-closes live postings.
