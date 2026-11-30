@@ -138,6 +138,13 @@ test('isTargetMarket reads ISO country codes, but only in country position', () 
   assert.equal(isTargetMarket('DES MOINES'), false);
   assert.equal(isTargetMarket('NLA Tower, Croydon'), false);
   assert.equal(isTargetMarket('Dublin, IE'), false);
+  // A department after a comma is not a country: "IT, London" is a UK role.
+  assert.equal(isTargetMarket('IT, London'), false);
+  assert.equal(isTargetMarket('IT, Sales'), false);
+  // Deliberately not matched: "Remote (IT)" and "Customer Support (IT)" are the
+  // same shape, and keeping a UK department out of the Italy market is worth
+  // more than catching the rare bracketed code.
+  assert.equal(isTargetMarket('Remote (IT)'), false);
 });
 
 test('targetCountryOf attributes ISO-coded locations to a market', () => {
@@ -546,10 +553,22 @@ test('apiJobRow hands the UI arrays where the DB stores JSON strings', () => {
 
 test('purgeReason keeps an undated row, and liveness still closes it', () => {
   const now = new Date('2026-01-31T00:00:00Z');
-  // SuccessFactors carries no posted_at: age cannot be judged, so not stale.
+  // An undated source carries no posted_at: age cannot be judged, so not stale.
   assert.equal(
-    purgeReason({ location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-30', judged: false }, now),
+    purgeReason(
+      { location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-30', judged: false, undated: true },
+      now,
+    ),
     null,
+  );
+  // The same row from a dated source is still stale - the exemption is not a
+  // licence for any NULL posted_at to live forever.
+  assert.equal(
+    purgeReason(
+      { location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-30', judged: false, undated: false },
+      now,
+    ),
+    'stale',
   );
   // The board-stopped-listing rule is still the clock.
   assert.equal(

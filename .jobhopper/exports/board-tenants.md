@@ -1,19 +1,19 @@
 # Board tenant candidates
 
-Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software titles only).
+Generated 2026-11-30T16:22:37Z from the JobHive slices for IT, ES, NL (software titles only).
 
 | ATS | rows | software rows | tenants | already registered | new |
 |---|---|---|---|---|---|
-| workday | 4195 | 693 | 159 | 0 | 159 |
+| workday | 4195 | 693 | 159 | 20 | 139 |
 | successfactors | 12633 | 882 | 100 | 8 | 92 |
-| smartrecruiters | 7993 | 810 | 116 | 12 | 104 |
-| greenhouse | 2412 | 524 | 175 | 30 | 145 |
-| lever | 763 | 146 | 29 | 6 | 23 |
-| ashby | 513 | 180 | 39 | 14 | 25 |
+| smartrecruiters | 7993 | 810 | 116 | 32 | 84 |
+| greenhouse | 2412 | 524 | 175 | 45 | 130 |
+| lever | 763 | 146 | 29 | 13 | 16 |
+| ashby | 513 | 180 | 39 | 21 | 18 |
 
-**548 new tenants** (of 618 seen).
+**479 new tenants** (of 618 seen).
 
-## ashby (25 new)
+## ashby (18 new)
 
 | company | token | postings |
 |---|---|---|
@@ -22,61 +22,39 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | bunch | `bunch` | 3 |
 | coachhub careers | `coachhub careers` | 2 |
 | labhouse | `labhouse` | 2 |
-| lilt-production | `lilt-production` | 2 |
 | pragmatike | `pragmatike` | 2 |
 | share | `share` | 2 |
 | stack-ai | `stack-ai` | 2 |
-| zuru | `zuru` | 2 |
 | 3commas | `3commas` | 1 |
 | camunda | `camunda` | 1 |
 | checkatrade | `checkatrade` | 1 |
 | clipbook | `clipbook` | 1 |
-| docplanner | `docplanner` | 1 |
 | ekumenlabs | `ekumenlabs` | 1 |
-| horizon3ai | `horizon3ai` | 1 |
-| neurons-lab.com | `neurons-lab.com` | 1 |
 | plane | `plane` | 1 |
 | rnrs.solutions | `rnrs.solutions` | 1 |
 | sentry | `sentry` | 1 |
-| snowflake | `snowflake` | 1 |
 | stellarentertainment | `stellarentertainment` | 1 |
-| the-exploration-company | `the-exploration-company` | 1 |
 | vic.ai | `vic.ai` | 1 |
 
-## greenhouse (145 new)
+## greenhouse (130 new)
 
 | company | token | postings |
 |---|---|---|
-| celonis | `celonis` | 21 |
-| feverup | `feverup` | 20 |
-| scopely | `scopely` | 19 |
 | teampicnic | `nl` | 12 |
 | referralsuseonly | `referralsuseonly` | 9 |
-| jensenhughes | `jensenhughes` | 6 |
 | datadog | `detail` | 5 |
-| lighthouse | `lighthouse` | 5 |
 | bvnk | `bvnk` | 4 |
-| catawiki | `catawiki` | 4 |
 | commercetools | `commercetools` | 4 |
 | duettoresearch | `duettoresearch` | 4 |
-| spcareers | `spcareers` | 4 |
-| moniepoint | `moniepoint` | 3 |
-| northpointtechnology | `northpointtechnology` | 3 |
-| onetrust | `onetrust` | 3 |
 | asm | `open-vacancies` | 3 |
 | phiture2 | `phiture2` | 3 |
 | testendouble | `v` | 3 |
-| zyngacareers | `zyngacareers` | 3 |
-| andurilindustries | `andurilindustries` | 2 |
-| bitpanda | `bitpanda` | 2 |
 | clevr | `clevr` | 2 |
 | hunterdouglas | `division` | 2 |
-| doitintl | `doitintl` | 2 |
 | suitsupply | `en-us` | 2 |
 | project44 | `project44` | 2 |
 | rondoenergy | `rondoenergy` | 2 |
 | sezzle | `sezzle` | 2 |
-| sonyinteractiveentertainmentglobal | `sonyinteractiveentertainmentglobal` | 2 |
 | nebius | `?gh_jid=4377696101` | 1 |
 | nebius | `?gh_jid=4377797101` | 1 |
 | nebius | `?gh_jid=4383058101` | 1 |
@@ -127,121 +105,129 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | imcsandbox33 | `imcsandbox33` | 1 |
 | incode | `incode` | 1 |
 | infuse | `infuse` | 1 |
-| … | *65 more in the JSON* | |
+| dominodatalab | `job-board` | 1 |
+| cribl | `job-detail` | 1 |
+| lokalise | `job?gh_jid=8078426003` | 1 |
+| spektrum | `jobs?gh_jid=4988761101` | 1 |
+| spektrum | `jobs?gh_jid=5010157101` | 1 |
+| spektrum | `jobs?gh_jid=5010234101` | 1 |
+| riverlane | `jobs?gh_jid=5019307101#vacancies` | 1 |
+| elastic | `jobs?gh_jid=8001192&gh_jid=8001192` | 1 |
+| elastic | `jobs?gh_jid=8002562&gh_jid=8002562` | 1 |
+| elastic | `jobs?gh_jid=8028261&gh_jid=8028261` | 1 |
+| elastic | `jobs?gh_jid=8074855&gh_jid=8074855` | 1 |
+| elastic | `jobs?gh_jid=8075239&gh_jid=8075239` | 1 |
+| elastic | `jobs?gh_jid=8088013&gh_jid=8088013` | 1 |
+| elastic | `jobs?gh_jid=8105634&gh_jid=8105634` | 1 |
+| elastic | `jobs?gh_jid=8119456&gh_jid=8119456` | 1 |
+| … | *50 more in the JSON* | |
 
-## lever (23 new)
+## lever (16 new)
 
 | company | token | postings |
 |---|---|---|
 | veeva | `veeva` | 8 |
-| diamondfoundry | `diamondfoundry` | 6 |
 | zeeco | `zeeco` | 4 |
 | cagents | `cagents` | 3 |
 | mujininc | `mujininc` | 3 |
 | 360learning | `360learning` | 2 |
-| aleph | `aleph` | 2 |
 | lodgify | `lodgify` | 2 |
-| storiogroup | `storiogroup` | 2 |
 | watchguard | `watchguard` | 2 |
-| Coda | `Coda` | 1 |
 | airalo | `airalo` | 1 |
 | appen | `appen` | 1 |
 | apryse | `apryse` | 1 |
 | biocatch | `biocatch` | 1 |
-| caseware | `caseware` | 1 |
+| Coda | `coda` | 1 |
 | edpuzzle | `edpuzzle` | 1 |
 | emburse | `emburse` | 1 |
-| ircagroup | `ircagroup` | 1 |
 | miteksystems-2 | `miteksystems-2` | 1 |
-| octoenergy | `octoenergy` | 1 |
-| provectus | `provectus` | 1 |
 | xsolla | `xsolla` | 1 |
 
-## smartrecruiters (104 new)
+## smartrecruiters (84 new)
 
 | company | token | postings |
 |---|---|---|
-| deloittenetherlands | `deloittenetherlands` | 45 |
-| aecom2 | `aecom2` | 43 |
-| BoschGroup | `BoschGroup` | 27 |
-| sgs | `sgs` | 24 |
 | dev2 | `dev2` | 22 |
-| tomra | `tomra` | 16 |
-| renesaselectronics | `renesaselectronics` | 15 |
-| talan | `talan` | 14 |
-| Artelia | `Artelia` | 12 |
-| BEUMERGroup1 | `BEUMERGroup1` | 11 |
-| ATEXIS | `ATEXIS` | 10 |
-| DeltaElectronics | `DeltaElectronics` | 10 |
-| eurofins | `eurofins` | 9 |
-| AntonPaar1 | `AntonPaar1` | 8 |
-| applusidiada1 | `applusidiada1` | 8 |
-| rotork1 | `rotork1` | 8 |
-| ColliersInternationalEMEA | `ColliersInternationalEMEA` | 7 |
-| deliveryhero | `deliveryhero` | 7 |
-| mirantis | `mirantis` | 7 |
-| sqli1 | `sqli1` | 7 |
-| AlterSolutions | `AlterSolutions` | 6 |
-| SYNTEGON | `SYNTEGON` | 6 |
-| Vattenfall | `Vattenfall` | 6 |
+| AlterSolutions | `altersolutions` | 6 |
 | boskalis | `boskalis` | 6 |
 | securitas | `securitas` | 6 |
+| Vattenfall | `vattenfall` | 6 |
 | wabtec | `wabtec` | 6 |
-| StruktonNederland | `StruktonNederland` | 5 |
-| VeoliaEnvironnementSA | `VeoliaEnvironnementSA` | 5 |
 | auto1 | `auto1` | 5 |
 | bosch-homecomfort | `bosch-homecomfort` | 5 |
 | smithsgroup2 | `smithsgroup2` | 5 |
-| Ayming | `Ayming` | 4 |
-| RedBull | `RedBull` | 4 |
-| SyngentaGroup | `SyngentaGroup` | 4 |
+| StruktonNederland | `struktonnederland` | 5 |
+| VeoliaEnvironnementSA | `veoliaenvironnementsa` | 5 |
 | afry | `afry` | 4 |
+| Ayming | `ayming` | 4 |
 | liftedanupworkcompany | `liftedanupworkcompany` | 4 |
 | msxinternational | `msxinternational` | 4 |
 | nielseniq | `nielseniq` | 4 |
+| RedBull | `redbull` | 4 |
 | servicenow | `servicenow` | 4 |
+| SyngentaGroup | `syngentagroup` | 4 |
 | turnertownsend | `turnertownsend` | 4 |
 | utac | `utac` | 4 |
-| AccorHotel | `AccorHotel` | 3 |
-| DreesSommerSE | `DreesSommerSE` | 3 |
-| Eurofiber1 | `Eurofiber1` | 3 |
-| Gameloft | `Gameloft` | 3 |
-| InPost | `InPost` | 3 |
+| AccorHotel | `accorhotel` | 3 |
 | besix | `besix` | 3 |
+| DreesSommerSE | `dreessommerse` | 3 |
+| Eurofiber1 | `eurofiber1` | 3 |
+| Gameloft | `gameloft` | 3 |
+| InPost | `inpost` | 3 |
 | nexthink | `nexthink` | 3 |
 | redcare-pharmacy | `redcare-pharmacy` | 3 |
-| BDO4 | `BDO4` | 2 |
-| DeBrauwBlackstoneWestbroek1 | `DeBrauwBlackstoneWestbroek1` | 2 |
-| Hastee | `Hastee` | 2 |
-| JACOBSDOUWEEGBERTS | `JACOBSDOUWEEGBERTS` | 2 |
-| Kenz-Figee | `Kenz-Figee` | 2 |
-| Konecranes | `Konecranes` | 2 |
-| Pirsonal | `Pirsonal` | 2 |
-| Septeo | `Septeo` | 2 |
-| VONQ | `VONQ` | 2 |
 | arhs | `arhs` | 2 |
+| BDO4 | `bdo4` | 2 |
+| DeBrauwBlackstoneWestbroek1 | `debrauwblackstonewestbroek1` | 2 |
 | ecovadis | `ecovadis` | 2 |
 | fusionconsulting | `fusionconsulting` | 2 |
+| Hastee | `hastee` | 2 |
 | intuitive | `intuitive` | 2 |
+| JACOBSDOUWEEGBERTS | `jacobsdouweegberts` | 2 |
 | keenfinity | `keenfinity` | 2 |
+| Kenz-Figee | `kenz-figee` | 2 |
 | kimohatechnologies | `kimohatechnologies` | 2 |
+| Konecranes | `konecranes` | 2 |
 | metgroup | `metgroup` | 2 |
 | netcompany1 | `netcompany1` | 2 |
+| Pirsonal | `pirsonal` | 2 |
 | qima | `qima` | 2 |
 | santen | `santen` | 2 |
+| Septeo | `septeo` | 2 |
 | ubisoft2 | `ubisoft2` | 2 |
+| VONQ | `vonq` | 2 |
 | vusiongroupsa | `vusiongroupsa` | 2 |
-| ADVENS | `ADVENS` | 1 |
-| BePeConstructionBv | `BePeConstructionBv` | 1 |
-| EgisGroup | `EgisGroup` | 1 |
-| Entain | `Entain` | 1 |
-| HaufeGroup | `HaufeGroup` | 1 |
-| Hiflylabs | `Hiflylabs` | 1 |
-| O-I | `O-I` | 1 |
-| PalRobotics | `PalRobotics` | 1 |
-| SWARCO | `SWARCO` | 1 |
-| Socotec | `Socotec` | 1 |
-| … | *24 more in the JSON* | |
+| abbvie | `abbvie` | 1 |
+| ADVENS | `advens` | 1 |
+| aristanetworks | `aristanetworks` | 1 |
+| bectondickinson2 | `bectondickinson2` | 1 |
+| BePeConstructionBv | `bepeconstructionbv` | 1 |
+| blackapplesolutionsltd1 | `blackapplesolutionsltd1` | 1 |
+| caravelo | `caravelo` | 1 |
+| citrusgloballtd | `citrusgloballtd` | 1 |
+| duelit | `duelit` | 1 |
+| EgisGroup | `egisgroup` | 1 |
+| Entain | `entain` | 1 |
+| experian | `experian` | 1 |
+| flywire1 | `flywire1` | 1 |
+| HaufeGroup | `haufegroup` | 1 |
+| Hiflylabs | `hiflylabs` | 1 |
+| jobsforhumanity | `jobsforhumanity` | 1 |
+| joveosandbox | `joveosandbox` | 1 |
+| metromakro | `metromakro` | 1 |
+| multiplicatalent | `multiplicatalent` | 1 |
+| nagarro1 | `nagarro1` | 1 |
+| O-I | `o-i` | 1 |
+| paconsulting | `paconsulting` | 1 |
+| PalRobotics | `palrobotics` | 1 |
+| rexel1 | `rexel1` | 1 |
+| sanacommerce | `sanacommerce` | 1 |
+| shijigroup | `shijigroup` | 1 |
+| smitlamnalco | `smitlamnalco` | 1 |
+| Socotec | `socotec` | 1 |
+| somfygroup | `somfygroup` | 1 |
+| stowgroup | `stowgroup` | 1 |
+| … | *4 more in the JSON* | |
 
 ## successfactors (92 new)
 
@@ -329,33 +315,13 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | Chart Industries | `jobs.chartindustries.com` | 1 |
 | … | *12 more in the JSON* | |
 
-## workday (159 new)
+## workday (139 new)
 
 | company | token | postings |
 |---|---|---|
-| Hitachi | `hitachi|wd1|hitachi` | 52 |
 | Kyndryl | `kyndryl|wd5|kyndrylprofessionalcareers` | 46 |
-| Kiongroup | `kiongroup|wd3|kiongroup` | 35 |
-| Abb | `abb|wd3|External_Career_Page` | 23 |
-| Salesforce | `salesforce|wd12|external_career_site` | 21 |
-| Abbott | `abbott|wd5|abbottcareers` | 17 |
-| Thermofisher | `thermofisher|wd5|thermofishercareers` | 15 |
-| Hp (Exteu Ac Careersite) | `hp|wd5|exteu-ac-careersite` | 13 |
-| Novanta | `novanta|wd5|novanta-careers` | 13 |
 | Stoneridge | `stoneridge|wd5|careers` | 13 |
-| Synnex | `synnex|wd5|tdsynnexcareers` | 12 |
-| Chubbfiresecurity | `chubbfiresecurity|wd3|chubbfs` | 11 |
-| Micron | `micron|wd1|external` | 11 |
 | Fugro | `fugro|wd3|careers` | 10 |
-| Generac | `generac|wd5|externalcareers` | 10 |
-| Analogdevices | `analogdevices|wd1|external` | 9 |
-| Carrier | `carrier|wd5|jobs` | 9 |
-| Dowjones | `dowjones|wd1|dow_jones_career` | 9 |
-| Hp | `hp|wd5|externalcareersite` | 9 |
-| Kion Scs | `kiongroup|wd3|kion_scs` | 9 |
-| Vanderlande | `vanderlande|wd3|careers` | 9 |
-| AstraZeneca | `astrazeneca|wd3|careers` | 8 |
-| Jci | `jci|wd5|jci` | 8 |
 | Power the World | `monolithicpower|wd12|mps_careers` | 8 |
 | Flir | `flir|wd1|flircareers` | 7 |
 | Applied | `flowserve|wd1|applied` | 7 |
@@ -370,7 +336,7 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | Nttlimited | `nttlimited|wd3|ntt_careers` | 6 |
 | Dentsuaegis | `dentsuaegis|wd3|dan_global` | 5 |
 | Expedia | `expedia|wd108|search` | 5 |
-| Frenckengroup | `frenckengroup|wd103|External` | 5 |
+| Frenckengroup | `frenckengroup|wd103|external` | 5 |
 | ING | `ing|wd3|icsgblcor` | 5 |
 | APM Terminals | `maersk|wd3|apmt_careers` | 5 |
 | Medtronic | `medtronic|wd1|medtroniccareers` | 5 |
@@ -393,10 +359,10 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | Cisco | `cisco|wd5|cisco_careers` | 3 |
 | Dexcom | `dexcom|wd1|dexcom` | 3 |
 | IQVIA | `iqvia|wd1|iqvia` | 3 |
-| Jci (JCI Confidential) | `jci|wd5|JCI_Confidential` | 3 |
+| Jci (JCI Confidential) | `jci|wd5|jci_confidential` | 3 |
 | Jj | `jj|wd5|displacedemployees` | 3 |
 | Marvell | `marvell|wd1|marvellcareers` | 3 |
-| Rhe (R1111) | `rhe|wd3|R1111` | 3 |
+| Rhe (R1111) | `rhe|wd3|r1111` | 3 |
 | Sandvik (Sandvik Jobs) | `sandvik|wd3|sandvik-jobs` | 3 |
 | Allegion | `allegion|wd5|careers` | 2 |
 | Barrywehmiller | `barrywehmiller|wd1|bwcareers` | 2 |
@@ -413,4 +379,24 @@ Generated 2026-11-30T14:39:44Z from the JobHive slices for IT, ES, NL (software 
 | Gilead Sciences, Inc (Kitepharmacareers) | `gilead|wd1|kitepharmacareers` | 2 |
 | Globalfoundries | `globalfoundries|wd1|external` | 2 |
 | Gsk | `gsk|wd5|gskcareers` | 2 |
-| … | *79 more in the JSON* | |
+| Henryschein | `henryschein|wd1|external_careers` | 2 |
+| ICF | `icf|wd5|icfexternal_career_site` | 2 |
+| Magna | `magna|wd3|magna` | 2 |
+| Moog | `moog|wd5|moog_external_career_site` | 2 |
+| Munters | `munters|wd3|external_careers` | 2 |
+| Ncr (Ext Non Us) | `ncr|wd1|ext_non_us` | 2 |
+| Plug Power | `plugpower|wd5|plug_power_inc` | 2 |
+| PUMA (Work at stichd) | `puma|wd502|work_at_stichd` | 2 |
+| Rakuten (Rakutentv) | `rakuten|wd1|rakutentv` | 2 |
+| Robeco | `robeco|wd3|robecoexternalcareers` | 2 |
+| Rockwellautomation | `rockwellautomation|wd1|external_rockwell_automation` | 2 |
+| Sandvik | `sandvik|wd3|seco-jobs` | 2 |
+| SEL | `selinc|wd1|sel` | 2 |
+| Semrush | `semrush|wd5|semrushcareers` | 2 |
+| SWBC | `swbc|wd1|swbccareers` | 2 |
+| Tencent | `tencent|wd1|tencent_careers` | 2 |
+| Tmobile | `tmobile|wd1|external` | 2 |
+| Trane Technologies | `tranetechnologies|wd12|trane_technologies_careers` | 2 |
+| Adient (Broadbean External) | `adient|wd3|broadbean_external` | 1 |
+| Alantra | `alantra|wd3|alantra` | 1 |
+| … | *59 more in the JSON* | |

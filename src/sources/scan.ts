@@ -65,9 +65,9 @@ function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket:
     skipped.offMarket++;
     return false;
   }
-  // A feed with no dates at all (SuccessFactors) cannot be judged on age; only
-  // its dateless rows are exempt, and liveness closes them instead.
-  const undated = SOURCES[job.source]?.undated === true || UNDATED_SOURCES.has(job.source);
+  // A feed with no dates at all (see UNDATED_SOURCES) cannot be judged on age;
+  // only its dateless rows are exempt, and liveness closes them instead.
+  const undated = UNDATED_SOURCES.has(job.source);
   if (!(undated && !job.postedAt) && !isFresh(job.postedAt)) {
     skipped.stale++;
     return false;

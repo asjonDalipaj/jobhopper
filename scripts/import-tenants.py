@@ -141,19 +141,18 @@ def main() -> int:
                 # Aggregators can hide in a host ("jobs.jobrapido.com"), so match
                 # any label, not the whole token.
                 labels = set(re.split(r"[.|]", bare))
-                if labels & AGGREGATORS:
+                if labels & AGGREGATORS or any(bare.endswith("." + a) for a in AGGREGATORS):
                     continue
-                if ats != "successfactors" and bare in GENERIC_SEGMENTS:
+                if bare in GENERIC_SEGMENTS:
                     continue
             if not token:
                 unknown_shape += 1
                 continue
-            folded = token.lower()
-            if folded in seen_here:
-                tenants[folded]["postings"] += 1
+            token = token.lower()
+            if token in seen_here:
+                tenants[token]["postings"] += 1
                 continue
-            seen_here.add(folded)
-            token = folded
+            seen_here.add(token)
             tenants[token] = {
                 "ats": ats,
                 "token": token,
