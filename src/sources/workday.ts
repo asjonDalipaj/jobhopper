@@ -1,6 +1,6 @@
 import { type JobSource, type SourceJob, guessWorkplace } from './types.js';
 import { fetchWithTimeout, stripHtml } from './html.js';
-import { isEuPlaceText, isMarketEligible, isRemoteEligible, isTargetMarket } from '../market.js';
+import { isMarketEligible, isRemoteEligible, isTargetMarket } from '../market.js';
 
 /** Workday tokens are `tenant|shard|site`, e.g. `matthey|wd3|Ext_Career_Site`. */
 export interface WorkdayToken {
