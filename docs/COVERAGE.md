@@ -575,8 +575,8 @@ fingerprint reusable, then prove it. Nothing pushed — the numbers below are lo
 | rows in DB | 1,074 | **1,378** |
 | rows in snapshot | 1,073 | **1,377** |
 | SuccessFactors rows | 30 | **289** |
-| fair | 351 | **360** |
-| weak | 414 | **438** |
+| fair | 351 | **359** |
+| weak | 414 | **439** |
 | no | 307 | **314** |
 | unjudged | 1 | **265** |
 
@@ -585,14 +585,16 @@ Verdicts by market, after the location rule change and the SuccessFactors batch:
 | market | rows | fair | weak | no | unjudged |
 |---|---|---|---|---|---|
 | Italy | 152 | **67** | 32 | 50 | 3 |
-| Spain | 629 | **224** | 219 | 91 | 95 |
+| Spain | 629 | **223** | 220 | 91 | 95 |
 | Netherlands | 412 | **76** | 166 | 115 | 55 |
 | other EU (remote only) | 131 | 34 | 30 | 67 | 0 |
 
-**The judging was deliberately capped.** 305 rows arrived unjudged; a sample of 40 cost 40 calls and
-measured the mix at 9 fair / 24 weak / 7 no (22.5% fair). Extrapolated over the remaining 265 that is
-about 60 more fair for 265 calls and ~22 minutes — so the rest were left for `backfill`, which is the
-whole point of the budget. Every scan now judges at most `JOBHOPPER_JUDGE_LIMIT` (default 20) rows and
+**The judging was deliberately capped.** 305 rows arrived unjudged; a sample of 40 measured the mix at
+roughly 9 fair / 24 weak / 7 no (~22% fair). Extrapolated over the remaining 265 that is about 60 more
+fair for 265 calls and ~22 minutes — so the rest were left for `backfill`, which is the whole point of
+the budget. (The sample was judged twice: the first run's verdicts lived only in the snapshot JSON, and a
+`git checkout` before committing them discarded them. Re-running cost the same 40 calls and moved two
+verdicts, which is the judge's own non-determinism showing.) Every scan now judges at most `JOBHOPPER_JUDGE_LIMIT` (default 20) rows and
 says how many it deferred.
 
 **What the fingerprint bought.** `src/discovery/fingerprint.ts` names the board behind a careers page —
