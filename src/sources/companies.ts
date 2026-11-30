@@ -436,4 +436,21 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   sf('SchwarzIT Sourcing GmbH & Co. KG', 'schwarz.jobs.schwarz'),
   sf('SANTA LUCIA, S.A.', 'trabajo.santalucia.es'),
   sf('Vitens', 'werkenbijvitens.nl'),
+
+  // Screened by yield, 2026-11-30 --------------------------------------------------
+  // scripts/screen-boards.mjs ranked 323 unregistered candidates by fresh, in-market
+  // postings: 4 tier A, 26 tier B, 271 tier C. These 20 are the ones that both
+  // answered and pay for their scan (<=50 postings per reachable row).
+  as('bunch', 'bunch'),
+  as('labhouse', 'labhouse'),
+  as('seqera.io', 'seqera.io'),
+  gh('bvnk', 'bvnk'),
+  gh('rti', 'rti'),
+  gh('wrike', 'wrike'),
+  lv('airalo', 'airalo'),
+  lv('emburse', 'emburse'),
+  sr('HaufeGroup', 'HaufeGroup'),
+  sr('nexthink', 'nexthink'),
+  wd('Gilead Sciences, Inc (Kitepharmacareers)', 'gilead', 'wd1', 'kitepharmacareers'),
+  wd('Rocket', 'rocket', 'wd5', 'rocket_careers'),
 ];

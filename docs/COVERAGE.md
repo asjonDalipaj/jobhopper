@@ -696,3 +696,38 @@ So the order of work is: **screen, then register.** One public API call per boar
 postings, how fresh, how many in-market" for the 4,307 tokens we can already name — roughly 25 minutes of
 polite requests — and only the top tier earns a registry line. Careers-page fingerprinting is the
 complement for companies the slices miss entirely (Vinted), not the main road.
+
+### Screening the tenant universe by yield (2026-11-30)
+
+`scripts/screen-boards.mjs` asks one cheap listing question per candidate — how many postings are live,
+fresh, and in a market the candidate can take — and tiers the answer:
+
+| tier | rule | boards |
+|---|---|---|
+| A | ≥3 fresh, in-market postings | 1 |
+| B | 1–2 | 18 |
+| C | 0 — silent, stale, or off-market | **281** |
+
+323 unregistered candidates screened, 300 answered. **281 of 300 produce nothing reachable today.** That
+is the coverage-vs-quantity answer in one line: the dataset names boards, it does not tell you which have
+a job worth reading.
+
+**A bug in the screen, caught by the data.** The first run used Greenhouse's `updated_at` and reported 4
+tier-A and 26 tier-B boards. The adapter's own comment says `updated_at` is **not** a posting date — a
+bulk edit rewrites a whole board to one timestamp — and it reads `first_published` instead. Sezzle is the
+clean example: updated `2026-11-12`, first published `2026-10-02`. Re-screening on the right field moved
+eight boards from "≥1 fresh" to zero, and they were removed from the registry again. A screen that reads a
+different field than the adapter is not a screen, it is a guess with a table around it.
+
+**What was registered.** 12 boards that survived both the corrected screen and a cost rule — no more than
+50 postings scanned per reachable row, which excludes ING (605 postings for 1 row) and Envista (280 for 1)
+while keeping `bvnk` (43 postings, 3 rows) and `seqera.io` (13 postings, 2 rows). Two candidates were
+excluded by name for being referral/consulting shops rather than employers.
+
+| | before | after |
+|---|---|---|
+| registry entries | 353 | **365** |
+| DB rows | 1,378 | **1,397** |
+
+The scan that followed fetched 96,046 postings for **19 new rows** — the eight dead boards contributed
+zero, which is exactly the cost the screen exists to avoid.
