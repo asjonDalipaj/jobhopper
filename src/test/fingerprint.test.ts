@@ -64,10 +64,26 @@ test('boardsFromRequestUrls names the board from the requests a page makes', () 
     'workday:abbott|wd5|abbottcareers',
     'ashby:bvnk',
   ]);
-  assert.ok(found.every((c) => c.direct), 'a request the page made is evidence');
+  assert.ok(found.every((c) => c.direct), 'an ATS API call is evidence');
 });
 
-test('boardsFromRequestUrls ignores the ATS product host', () => {
-  // app.teamtailor.com is Teamtailor's own app, not a customer board.
-  assert.deepEqual(boardsFromRequestUrls(['https://app.teamtailor.com/x.js']), []);
+test('boardsFromRequestUrls ignores infrastructure hosts', () => {
+  // These are the ATS's own hosts, not customer boards (measured false positives).
+  assert.deepEqual(
+    boardsFromRequestUrls([
+      'https://app.teamtailor.com/x.js',
+      'https://cdn.teamtailor.com/x.css',
+      'https://dashboard.recruitee.com/x.js',
+    ]),
+    [],
+  );
+  // A real tenant still resolves, but a host label is not proof, only a guess.
+  const [tenant] = boardsFromRequestUrls(['https://acme.teamtailor.com/']);
+  assert.equal(tenant.token, 'acme');
+  assert.equal(tenant.direct, false);
+});
+
+test('static fingerprint does not read a CXS route as a Workday site', () => {
+  const html = '<script>fetch("https://abbott.wd5.myworkdayjobs.com/wday/cxs/abbott/abbottcareers/jobs")</script>';
+  assert.deepEqual(fingerprintCareersPage(html), []);
 });

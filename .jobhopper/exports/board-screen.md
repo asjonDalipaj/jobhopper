@@ -1,20 +1,20 @@
 # Board screening
 
-Screened 323 unregistered candidates: 300 answered, 23 did not.
+Screened 323 unregistered candidates: 301 answered, 22 did not.
 
 | tier | boards | meaning |
 |---|---|---|
 | A | 1 | ≥3 fresh, in-market postings |
-| B | 18 | 1–2 |
-| C | 281 | 0 — silent or stale |
+| B | 31 | 1–2 |
+| C | 269 | 0 — silent or stale |
 
 | ATS | A | B | C |
 |---|---|---|---|
-| smartrecruiters | 0 | 7 | 77 |
 | greenhouse | 1 | 2 | 42 |
-| workday | 0 | 4 | 135 |
+| smartrecruiters | 0 | 11 | 73 |
+| workday | 0 | 13 | 125 |
 | ashby | 0 | 3 | 15 |
-| lever | 0 | 2 | 12 |
+| lever | 0 | 2 | 14 |
 
 ## Tier A
 

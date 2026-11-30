@@ -23,7 +23,12 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const hostsFile = flag('hosts', '.jobhopper/tmp/wd-hosts.json');
-const limit = Number(flag('limit', 40));
+const parsedLimit = Number(flag('limit', 40));
+if (!Number.isFinite(parsedLimit) || parsedLimit <= 0) {
+  console.error('--limit must be a positive number');
+  process.exit(2);
+}
+const limit = parsedLimit;
 const useBrowser = args.includes('--browser');
 const browserBudget = Number(flag('browser-limit', 8));
 const OUT = '.jobhopper/exports/careers-probe.json';
@@ -31,12 +36,21 @@ const OUT = '.jobhopper/exports/careers-probe.json';
 const hosts = JSON.parse(readFileSync(hostsFile, 'utf8')).slice(0, limit);
 const PATHS = ['/careers', '/jobs', '/career', '/jobs/all'];
 
+/** A soft 404, a login wall and a homepage redirect all answer 200 HTML. */
+const CAREERS_BODY = /vacanc|open positions|job openings|we.re hiring|join (us|our team)|career opportunities/i;
+const CAREERS_PATH = /career|job|vacanc|position/i;
+
 async function probeHost(host) {
   for (const candidate of [`https://careers.${host}/`, ...PATHS.map((p) => `https://${host}${p}`)]) {
     try {
       const res = await fetch(candidate, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(12000) });
       const type = res.headers.get('content-type') ?? '';
-      if (res.ok && /text\/html/i.test(type)) return candidate;
+      if (!res.ok || !/text\/html/i.test(type)) continue;
+      // `res.url` is where we ended up: a redirect to the homepage is not a careers page.
+      if (!CAREERS_PATH.test(new URL(res.url).pathname)) continue;
+      const body = (await res.text()).slice(0, 200_000);
+      if (body.length < 1000 || !CAREERS_BODY.test(body)) continue;
+      return res.url;
     } catch {
       // A dead guess is the normal case, not an error.
     }
@@ -60,8 +74,9 @@ console.log(`probed ${hosts.length} domains, found ${found.length} careers pages
 let boardScanner = null;
 if (useBrowser) {
   const { chromium } = await import('playwright-core');
-  const exe = `${process.env['HOME']}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-  boardScanner = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+  // Playwright resolves its own browser, and an unsandboxed renderer of
+  // untrusted pages in this network namespace is not a trade worth making.
+  boardScanner = await chromium.launch();
 }
 
 const results = [...found];
