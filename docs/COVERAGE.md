@@ -429,3 +429,28 @@ requests, with no server-side country filter (`PublicJobsQueryInput` accepts onl
 target-country postings do not justify 12,752 paced requests per refresh. Keep the sitemap as a
 once-a-quarter cross-check for German/Swiss roles if the market ever widens. This is the cheap
 experiment doing its job: two hours of probing instead of two days of adapter work.
+
+### Workday tenants measured, and a defect the probe exposed (2026-11-30)
+
+Same method as Join: probe first, build second. 12 randomly picked tenants from the 176 in
+`.jobhopper/tmp/tenants.json` (the tenant list derived from NL/IT/ES software postings).
+
+| measure | result |
+|---|---|
+| tenants probed | 12 |
+| live | **12 (100%)** |
+| postings across them | **7,269** (mean 606/board, largest 2,000) |
+| software in the first 20 of each | 47 |
+
+Boards are ~200x the size of a Join board, so the scan cost is the problem, not the reach — and the
+platform solves it: **`Location_Country` is a server-side facet.** `appliedFacets:
+{"Location_Country": ["<guid>"]}` on Abbott's board returns **60** Netherlands postings instead of
+2,000. The GUIDs are per-tenant and must be read from the board's own facet payload (descriptors are
+`Netherlands`, `Italy`, `Spain`, ...), which is one extra request per board.
+
+**The defect.** `src/sources/workday.ts` sends `appliedFacets: {}` and stops at `MAX_LISTED = 300`
+postings per board. On Abbott — 2,000 postings — that window contains **13** target-country postings
+while the board holds **60 for the Netherlands alone** (plus Italy and Spain). So on any large tenant the
+adapter silently misses ~78% of the roles the candidate could take, and `MAX_DETAILS = 25` then caps the
+detail fetches on what remains. This affects the single Workday board already registered, too: it is not
+a new-coverage issue, it is a live accuracy issue.
