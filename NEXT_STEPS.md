@@ -1818,6 +1818,8 @@ Left deliberately undone, in priority order:
   sampled pages, the browser 3 of 7: Adyen 236 jobs, JetBrains 2 and Sysdig 33 — the last two matching
   tokens the dataset already gave us, so the extraction is proven, not just novel. Elastic, Grafana and
   Kraken contact no ATS at all.
-- **Stage D (careers-URL source)** — then. Cheapest credible seed is Wikidata P856 (company domain),
-  with Common Crawl's DuckDB-queryable columnar index for `/careers` paths and crt.sh for `careers.`
-  subdomains. Measure new, live, in-market boards the slices do not name.
+- **Stage D (careers-URL source)** — done. Wikidata `P856` + `P31=Q4830453` gives 467 IT/ES/NL employer
+  domains (the country-only query returns governments; `P279*` and multi-kind `VALUES` return 504).
+  `scripts/probe-careers.mjs`: 60 domains -> 31 careers pages -> 8 fingerprinted -> **1 usable new board**
+  (Airbus, 2 rows). One board per eight pages: a real channel, not a firehose. Common Crawl and crt.sh
+  remain untried alternatives if this needs to scale.

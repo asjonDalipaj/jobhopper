@@ -453,4 +453,9 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   sr('nexthink', 'nexthink'),
   wd('Gilead Sciences, Inc (Kitepharmacareers)', 'gilead', 'wd1', 'kitepharmacareers'),
   wd('Rocket', 'rocket', 'wd5', 'rocket_careers'),
+
+  // Found by the Stage D careers probe, 2026-11-30 -----------------------------------------
+  // Wikidata P856 -> airbus.com -> /careers -> browser fingerprint -> Workday CXS request
+  // in the network traffic (static HTML: nothing). 2,000 postings; 499 Spain, 7 Italy, 1 NL.
+  wd('Airbus', 'ag', 'wd3', 'Airbus'),
 ];

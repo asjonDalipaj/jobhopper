@@ -39,7 +39,7 @@ const URL_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
 /** Values that look like a token but are URL furniture. */
 const NOT_A_TOKEN = new Set([
   'embed', 'job', 'jobs', 'boards', 'www', 'api', 'assets', 'static',
-  'en', 'careers', 'home', 'apply',
+  'en', 'careers', 'home', 'apply', 'app',
 ]);
 
 /**
