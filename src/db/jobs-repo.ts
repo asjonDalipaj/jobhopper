@@ -151,19 +151,6 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
     );
 }
 
-/**
- * Delete stored noise, never history. Rows that were judged or marked applied
- * are always kept — they are the scan/application history the user tracks and
- * graphs — so only these are removed:
- *  - rows outside the target market or with irrelevant titles (junk), unless applied
- *  - rows their board has stopped returning for UNSEEN_RETENTION_DAYS, unjudged
- *  - rows older than the ingest floor, unjudged
- */
-/**
- * Refresh `last_seen` for the rows of a board that stopped at its own budget.
- * Keyed by (company, source) because a company name is not unique across
- * sources, and monotonic like {@link upsertJob}: liveness never rewinds.
- */
 export function touchBoards(boards: Iterable<{ company: string; source: string }>, now = new Date().toISOString()): void {
   const rows = [...boards];
   if (!rows.length) return;

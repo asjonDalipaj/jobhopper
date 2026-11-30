@@ -54,6 +54,8 @@ export interface ScanResult {
   judgeDeferred: number;
   /** Judge calls that failed; they are neither judged nor deferred. */
   judgeFailed: number;
+  /** Why the capped-board liveness refresh failed, when it did. */
+  touchError: string | null;
   errors: Array<{ company: string; message: string }>;
   stats: ScraperStats[];
   deadBoards: string[];
@@ -106,12 +108,12 @@ async function ingest(
 async function judgeAndPrune(
   insertedHere: Set<number>,
   concurrency = 4,
-): Promise<{ judged: number; rejected: number; failed: number }> {
+): Promise<{ judged: number; rejectedIds: Set<number>; failed: number }> {
   const config = loadConfig();
-  if (!hasApiKey(config)) return { judged: 0, rejected: 0, failed: 0 };
+  if (!hasApiKey(config)) return { judged: 0, rejectedIds: new Set(), failed: 0 };
 
   let judged = 0;
-  let rejected = 0;
+  const rejectedIds = new Set<number>();
   let failed = 0;
   const queue = [...insertedHere];
   const worker = async () => {
@@ -133,8 +135,7 @@ async function judgeAndPrune(
           });
         if (drop) {
           removeJob(id);
-          insertedHere.delete(id);
-          rejected++;
+          rejectedIds.add(id);
         } else {
           storeJudgment({ jobId: id, verdict: result.verdict, reasoning: result.reasoning, model: result.model, quick: true });
         }
@@ -146,7 +147,7 @@ async function judgeAndPrune(
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  return { judged, rejected, failed };
+  return { judged, rejectedIds, failed };
 }
 
 /** How many postings one scan may judge. Env override, small by default. */
@@ -283,6 +284,7 @@ export async function scanCompanies(
   let judged = 0;
   let rejected = 0;
   let judgeFailed = 0;
+  let touchError: string | null = null;
   // Both enrichment and judging cost a provider call per row, so both are
   // bounded by the same budget; `backfill` covers the rest when asked for.
   const limit = options.judgeLimit ?? judgeLimit();
@@ -292,14 +294,22 @@ export async function scanCompanies(
     await extractMetadata(toJudge);
     const result = await judgeAndPrune(toJudge);
     judged = result.judged;
-    rejected = result.rejected;
+    rejected = result.rejectedIds.size;
     judgeFailed = result.failed;
+    // The judged slice is a copy: carry the deletions back so `inserted` stays
+    // net of what the judge threw away.
+    for (const id of result.rejectedIds) insertedHere.delete(id);
   }
 
   // A capped board never asked about most of its postings, so refresh their
   // liveness: otherwise `cleanup` reads the cap as "delisted" and deletes them
   // after UNSEEN_RETENTION_DAYS while they are still live.
-  touchBoards(cappedBoards);
+  try {
+    touchBoards(cappedBoards);
+  } catch (err) {
+    // The scan's rows are committed; failing here must not discard the result.
+    touchError = err instanceof Error ? err.message : String(err);
+  }
 
   return {
     companies: companies.length,
@@ -316,6 +326,7 @@ export async function scanCompanies(
     stats,
     deadBoards,
     cappedBoards: cappedBoards.map((b) => b.company),
+    touchError,
   };
 }
 

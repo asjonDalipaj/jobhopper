@@ -21,7 +21,7 @@ import argparse
 import json
 import re
 import time
-from urllib.parse import parse_qs, unquote
+from urllib.parse import parse_qs, unquote, urlsplit
 from collections import defaultdict
 from pathlib import Path
 
@@ -56,7 +56,7 @@ AGGREGATORS = {
 # A Greenhouse/Ashby board served from a custom domain puts a generic path
 # segment where the token should be ("job-boards.greenhouse.io/careers/...").
 # Those need the careers-URL fingerprint pass, not a registry entry.
-GENERIC_SEGMENTS = {"careers", "company", "jobs", "job", "apply", "en", "home", "openings"}
+GENERIC_SEGMENTS = {"careers", "company", "jobs", "job", "apply", "en", "home", "openings", "embed"}
 
 HELPERS = {"gh": "greenhouse", "lv": "lever", "as": "ashby", "sr": "smartrecruiters",
            "sf": "successfactors", "wd": "workday", "wk": "workable", "tt": "teamtailor",
@@ -83,10 +83,13 @@ def tenant_of(ats: str, url: str) -> str | None:
     """Registry token implied by a posting URL, or None when the shape is unknown."""
     if not url or "://" not in url:
         return None
-    rest = url.split("://", 1)[1]
-    host, _, path = rest.partition("/")
-    host = host.lower()
-    parts = [p for p in path.split("/") if p]
+    split = urlsplit(url)
+    host = split.netloc.lower()
+    rest = f"{split.path}?{split.query}" if split.query else split.path
+    parts = [p for p in split.path.split("/") if p]
+    # Workday puts a locale before the site: /en-US/abbottcareers/job/...
+    if ats == "workday" and len(parts) > 1 and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
+        parts = parts[1:]
 
     if ats == "workday":
         m = re.match(r"([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com", host)
@@ -123,7 +126,7 @@ def main() -> int:
     placeholders = ",".join(["?"] * len(countries))
     registered = registry_tokens()
 
-    tenants: dict[str, dict] = {}
+    tenants: dict[tuple[str, str], dict] = {}
     per_ats: dict[str, dict] = {}
     for ats in [a.strip() for a in args.ats.split(",") if a.strip()]:
         path = next((c / f"{ats}.parquet" for c in CACHES if (c / f"{ats}.parquet").exists()), None)
@@ -158,24 +161,28 @@ def main() -> int:
             if not token:
                 unknown_shape += 1
                 continue
-            token = token.lower()
-            if token in seen_here:
-                tenants[token]["postings"] += 1
+            # Case matters in a token: a Workday site id can be
+            # `External_Career_Page`, and lowercasing it 404s the board. The
+            # registry lookup is case-folded, the emitted token is not.
+            key = (ats, token)
+            if key in tenants:
+                tenants[key]["postings"] += 1
                 continue
-            seen_here.add(token)
-            tenants[token] = {
+            is_registered = token.lower() in registered.get(ats, set())
+            tenants[key] = {
                 "ats": ats,
                 "token": token,
                 "company": company,
                 "postings": 1,
-                "registered": token.lower() in registered.get(ats, set()),
+                "registered": is_registered,
             }
+            seen_here.add(token)
         per_ats[ats] = {
             "rows": len(rows),
             "software_rows": software_rows,
             "tenants": len(seen_here),
             "unknown_url_shape": unknown_shape,
-            "registered": sum(1 for t in seen_here if tenants[t]["registered"]),
+            "registered": sum(1 for k, v in tenants.items() if k[0] == ats and v["registered"]),
         }
         print(f"  {ats}: {len(rows)} rows, {software_rows} software, {len(seen_here)} tenants", flush=True)
 

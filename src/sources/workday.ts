@@ -15,8 +15,12 @@ const PAGE = 20;
 const FULL_WALK_POSTINGS = 200;
 /** Pages per server-side search lane on a big board (10 x 20 = 200 postings). */
 const SEARCH_PAGES = 10;
-/** Added to the country names when a board is searched rather than walked. */
-const REMOTE_TERM = 'remote';
+/**
+ * Added to the country names when a board is searched rather than walked. The
+ * remote aliases matter because `planDetails` has an EU lane for locations like
+ * "Work from home - Portugal", which no country search would ever return.
+ */
+const SEARCH_TERMS = ['remote', 'work from home', 'home office'];
 /** Detail requests for IT/ES/NL per board. */
 const PRIMARY_DETAILS = 20;
 /** Detail requests for "2 Locations" postings, whose country the list hides. */
@@ -250,7 +254,10 @@ export const workday: JobSource = {
       searchText: '',
     });
     if (!probe) throw new Error('workday: first page failed');
-    const total = probe.total ?? 0;
+    const probed = probe.jobPostings?.length ?? 0;
+    // `total` is missing on some tenants; treating that as 0 would read a real
+    // board as empty and walk only its first page.
+    const total = Math.max(probe.total ?? 0, probed);
 
     if (total <= FULL_WALK_POSTINGS) {
       listed.push(...(probe.jobPostings ?? []));
@@ -263,13 +270,16 @@ export const workday: JobSource = {
         });
         if (!page) truncated = true;
         const postings = page?.jobPostings ?? [];
-        if (!postings.length) break;
+        if (!postings.length) {
+          if (listed.length < total) truncated = true;
+          break;
+        }
         listed.push(...postings);
         offset += postings.length;
       }
     } else {
       // Each term reports its own total on its first page only.
-      for (const term of [...TARGET_COUNTRIES, REMOTE_TERM]) {
+      for (const term of [...TARGET_COUNTRIES, ...SEARCH_TERMS]) {
         let termTotal = Number.POSITIVE_INFINITY;
         let seen = 0;
         for (let page = 0; page < SEARCH_PAGES; page += 1) {
@@ -285,7 +295,10 @@ export const workday: JobSource = {
           }
           if (page === 0) termTotal = batch.total ?? 0;
           const postings = batch.jobPostings ?? [];
-          if (!postings.length) break;
+          if (!postings.length) {
+            if (seen < termTotal) truncated = true;
+            break;
+          }
           listed.push(...postings);
           seen += postings.length;
           if (seen >= termTotal) break;

@@ -10,7 +10,7 @@
  * usable. That is how Vinted was found: `vinteden` looked like a locale and
  * answered 206 jobs.
  */
-import { fingerprintCareersPage, isDirectEvidence } from '../dist/discovery/fingerprint.js';
+import { fingerprintCareersPage } from '../dist/discovery/fingerprint.js';
 
 const UA = { 'User-Agent': 'jobhopper/0.1' };
 
@@ -51,7 +51,12 @@ for (const url of urls) {
       console.log(`${url}\n  HTTP ${res.status}`);
       continue;
     }
-    html = await res.text();
+    const declared = Number(res.headers.get('content-length') ?? 0);
+    if (declared > 12 * 1024 * 1024) {
+      console.log(`${url}\n  skipped: ${(declared / 1e6).toFixed(1)} MB page`);
+      continue;
+    }
+    html = (await res.text()).slice(0, 12 * 1024 * 1024);
   } catch (err) {
     console.log(`${url}\n  fetch failed: ${String(err.message).slice(0, 60)}`);
     continue;
@@ -62,7 +67,7 @@ for (const url of urls) {
   for (const candidate of candidates) {
     const jobs = await probe(candidate.ats, candidate.token);
     const verdict = jobs === null ? 'not verified' : `${jobs} jobs LIVE`;
-    const trust = isDirectEvidence(candidate) ? '' : ' (guess: verify before registering)';
+    const trust = candidate.direct ? '' : ' (guess: verify before registering)';
     console.log(`    ${candidate.ats.padEnd(14)} ${candidate.token.padEnd(28)} ${verdict}${trust}`);
   }
 }
