@@ -1,6 +1,6 @@
 import type { AtsKind, CompanyEntry } from './companies.js';
 import type { SourceJob } from './types.js';
-import { isTargetMarket } from '../market.js';
+import { isMarketEligible } from '../market.js';
 
 /** One row of the public careers-page tracker sheet (only the columns we use). */
 export interface TrackerRow {
@@ -48,11 +48,11 @@ export function parseAtsUrl(url: string): { ats: AtsKind; token: string } | null
 }
 
 /**
- * Keep a board only if at least one of its live postings is located in a
- * target market (checked via the same isTargetMarket filter scan uses).
+ * Keep a board only if at least one of its live postings is one the scan would
+ * keep: in a target market, or remote for an EU employer.
  */
-export function boardHasTargetMarketJobs(jobs: Array<Pick<SourceJob, 'location'>>): boolean {
-  return jobs.some((j) => isTargetMarket(j.location));
+export function boardHasTargetMarketJobs(jobs: Array<Pick<SourceJob, 'location' | 'workplaceType'>>): boolean {
+  return jobs.some((j) => isMarketEligible(j.location, j.workplaceType));
 }
 
 /** True if the row's status means the board is worth scraping. */

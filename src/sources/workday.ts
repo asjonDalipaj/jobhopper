@@ -1,6 +1,6 @@
 import { type JobSource, type SourceJob, guessWorkplace } from './types.js';
 import { fetchWithTimeout, stripHtml } from './html.js';
-import { isTargetMarket } from '../market.js';
+import { isMarketEligible } from '../market.js';
 
 /** Workday tokens are `tenant|shard|site`, e.g. `matthey|wd3|Ext_Career_Site`. */
 export interface WorkdayToken {
@@ -138,12 +138,12 @@ export const workday: JobSource = {
         // "2 Locations" hides the country in the list; pay for the detail and
         // re-check the resolved location before dropping it.
         const vague = /^\d+\s+locations?$/i.test(posting.locationsText ?? '');
-        if (!posting.externalPath || (!vague && !isTargetMarket(posting.locationsText))) continue;
+        if (!posting.externalPath || (!vague && !isMarketEligible(posting.locationsText))) continue;
         attempts += 1;
         try {
           const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
           const job = workdayJob(company, posting, detail);
-          if (!job || !isTargetMarket(job.location)) continue;
+          if (!job || !isMarketEligible(job.location, job.workplaceType)) continue;
           jobs.push(job);
           details += 1;
         } catch {

@@ -166,13 +166,16 @@ export function purgeStaleAndOffMarket(): {
 } {
   const db = getDb();
   const rows = db.prepare(
-    `SELECT jobs.id, jobs.title, jobs.location, jobs.posted_at, jobs.last_seen, jobs.applied_at,
+    `SELECT jobs.id, jobs.title, jobs.location, jobs.workplace_type, jobs.extracted_workplace_type,
+       jobs.posted_at, jobs.last_seen, jobs.applied_at,
        EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged
      FROM jobs`,
   ).all() as Array<{
     id: number;
     title: string;
     location: string;
+    workplace_type: string | null;
+    extracted_workplace_type: string | null;
     posted_at: string | null;
     last_seen: string | null;
     applied_at: string | null;
@@ -187,6 +190,8 @@ export function purgeStaleAndOffMarket(): {
         {
           title: row.title,
           location: row.location,
+          // The extractor's label is the better one when the board had none.
+          workplaceType: row.workplace_type ?? row.extracted_workplace_type,
           postedAt: row.posted_at,
           lastSeen: row.last_seen,
           appliedAt: row.applied_at,

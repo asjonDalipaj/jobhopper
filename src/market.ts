@@ -80,6 +80,63 @@ export function isTargetMarket(location: string | null | undefined): boolean {
 }
 
 /**
+ * A remote role is doable from Italy when its employer sits anywhere in the
+ * EU/EEA (plus the UK and Switzerland, which are one timezone away and hire
+ * across borders routinely). These are *not* added to TARGET_COUNTRIES: nobody
+ * commutes to Warsaw, so they only count when the posting says remote.
+ */
+const REMOTE_EU_TERMS = [
+  // EU + EEA names, as boards write them.
+  'austria', 'belgium', 'bulgaria', 'croatia', 'cyprus', 'czech republic', 'czechia',
+  'denmark', 'estonia', 'finland', 'france', 'germany', 'greece', 'hungary', 'iceland',
+  'ireland', 'italy', 'latvia', 'liechtenstein', 'lithuania', 'luxembourg', 'malta',
+  'netherlands', 'norway', 'poland', 'portugal', 'romania', 'slovakia', 'slovenia',
+  'spain', 'sweden', 'switzerland', 'united kingdom', 'great britain',
+  // Region-wide wording: "Remote - Europe", "EMEA, remote".
+  'europe', 'emea',
+  // Hubs that appear without their country ("Berlin (Remote)", "Remote - Warsaw").
+  'amsterdam', 'athens', 'barcelona', 'berlin', 'bratislava', 'brno', 'brussels',
+  'bucharest', 'budapest', 'copenhagen', 'dublin', 'düsseldorf', 'frankfurt', 'geneva',
+  'hamburg', 'helsinki', 'krakow', 'kraków', 'lisbon', 'lisboa', 'ljubljana', 'london',
+  'luxembourg city', 'lyon', 'madrid', 'milan', 'milano', 'munich', 'münchen', 'nicosia',
+  'oslo', 'paris', 'porto', 'prague', 'praha', 'riga', 'rome', 'roma', 'sofia',
+  'stockholm', 'tallinn', 'valletta', 'vienna', 'vilnius', 'warsaw', 'warszawa',
+  'wroclaw', 'wrocław', 'zagreb', 'zurich', 'zürich',
+];
+
+const REMOTE_EU_MATCHERS = REMOTE_EU_TERMS.map((term) => wholeWord(term));
+
+/** "remote", "work from home", "anywhere", "distributed" — how boards say remote. */
+const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|telecommut\w*|anywhere|distributed)\b/i;
+
+/**
+ * True when a posting is remote AND based somewhere in the EU/EEA (see
+ * REMOTE_EU_TERMS), i.e. a role a candidate living in Italy can actually take.
+ * A bare "Remote" with no geography is not enough: it is as likely to mean
+ * US-only, and the judge is a costly way to find out.
+ */
+export function isRemoteEligible(
+  location: string | null | undefined,
+  workplaceType?: string | null,
+): boolean {
+  const text = `${location ?? ''} ${workplaceType ?? ''}`;
+  if (!REMOTE_MARKER.test(text)) return false;
+  const lower = text.toLowerCase();
+  return REMOTE_EU_MATCHERS.some((re) => re.test(lower));
+}
+
+/**
+ * The scan/purge boundary: on-site in a target country, or remote for an EU
+ * employer. Everything else is not something the candidate can say yes to.
+ */
+export function isMarketEligible(
+  location: string | null | undefined,
+  workplaceType?: string | null,
+): boolean {
+  return isTargetMarket(location) || isRemoteEligible(location, workplaceType);
+}
+
+/**
  * True if `postedAt` is parseable and newer than the ingest floor
  * (MAX_JOB_AGE_DAYS). A missing or unparsable date is treated as stale — we'd
  * rather drop an ambiguous posting than keep a possibly-ancient one.
@@ -94,6 +151,8 @@ export function isFresh(postedAt: string | null | undefined, now: Date = new Dat
 
 export interface RetentionState {
   location?: string | null;
+  /** The board's own workplace label, when it had one. */
+  workplaceType?: string | null;
   title?: string | null;
   appliedAt?: string | null;
   postedAt?: string | null;
@@ -114,7 +173,10 @@ export function purgeReason(
   row: RetentionState,
   now: Date = new Date(),
 ): 'off-market' | 'unseen' | 'stale' | null {
-  if (!row.appliedAt && (!isTargetMarket(row.location) || !isRelevantRole(row.title))) {
+  if (
+    !row.appliedAt &&
+    (!isMarketEligible(row.location, row.workplaceType) || !isRelevantRole(row.title))
+  ) {
     return 'off-market';
   }
   if (row.judged || row.appliedAt) return null;
@@ -169,10 +231,17 @@ export function isRelevantRole(title: string | null | undefined): boolean {
 }
 
 /**
- * The full scan-time quality gate in one predicate: target market, above the
+ * The full scan-time quality gate in one predicate: eligible market, above the
  * ingest floor, relevant role. scan.ts and adapters share this so the gate
  * can't drift between call sites.
  */
-export function passesMarketGate(job: { location?: string | null; postedAt?: string | null; title?: string | null }): boolean {
-  return isTargetMarket(job.location) && isFresh(job.postedAt) && isRelevantRole(job.title);
+export function passesMarketGate(job: {
+  location?: string | null;
+  workplaceType?: string | null;
+  postedAt?: string | null;
+  title?: string | null;
+}): boolean {
+  return (
+    isMarketEligible(job.location, job.workplaceType) && isFresh(job.postedAt) && isRelevantRole(job.title)
+  );
 }

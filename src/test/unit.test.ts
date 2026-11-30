@@ -5,7 +5,7 @@ import { stripHtml, htmlToPlainText } from '../sources/html.js';
 import { guessWorkplace, guessEmployment } from '../sources/types.js';
 import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
-import { isTargetMarket, isFresh, isRelevantRole, purgeReason, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
+import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, purgeReason, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
 import { metadataFromRow } from '../db/seed.js';
@@ -125,6 +125,43 @@ test('isTargetMarket matches whole words only (no substring false positives)', (
   assert.equal(isTargetMarket('Barcelona, España'), true);
 });
 
+test('isRemoteEligible admits remote roles based anywhere in the EU/EEA', () => {
+  assert.equal(isRemoteEligible('Remote - Germany', null), true);
+  assert.equal(isRemoteEligible('Remote, Poland', null), true);
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Remote'), true);
+  assert.equal(isRemoteEligible('Remote; Europe; Switzerland; Poland; United Kingdom', null), true);
+  assert.equal(isRemoteEligible('Work from Home - Portugal', null), true);
+  assert.equal(isRemoteEligible('EMEA, remote', null), true);
+  assert.equal(isRemoteEligible('Warsaw (Remote)', null), true);
+});
+
+test('isRemoteEligible rejects non-remote and non-EU postings', () => {
+  // No remote marker: an on-site German role is not doable from Italy.
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Onsite'), false);
+  assert.equal(isRemoteEligible('Berlin, Germany', null), false);
+  // Remote, but outside the EU.
+  assert.equal(isRemoteEligible('Remote - United States', null), false);
+  assert.equal(isRemoteEligible('Remote (India)', null), false);
+  // A bare "Remote" names no geography, so it is not enough on its own.
+  assert.equal(isRemoteEligible('Remote', 'Remote'), false);
+  assert.equal(isRemoteEligible('', 'Remote'), false);
+  assert.equal(isRemoteEligible(null, null), false);
+});
+
+test('isMarketEligible = target market OR remote in the EU', () => {
+  assert.equal(isMarketEligible('Milano', 'Onsite'), true);
+  assert.equal(isMarketEligible('Remote - Germany', null), true);
+  assert.equal(isMarketEligible('Berlin, Germany', 'Onsite'), false);
+  assert.equal(isMarketEligible('Manufacturing & Distribution', 'Onsite'), false);
+});
+
+test('purgeReason keeps a remote EU row instead of calling it off-market', () => {
+  const now = new Date('2026-01-31T00:00:00Z');
+  const row = { title: 'Backend Engineer', postedAt: '2026-01-30', lastSeen: '2026-01-30', judged: false };
+  assert.equal(purgeReason({ ...row, location: 'Remote - Germany' }, now), null);
+  assert.equal(purgeReason({ ...row, location: 'Berlin, Germany', workplaceType: 'Onsite' }, now), 'off-market');
+});
+
 test('isFresh accepts dates within the ingest floor and rejects stale/missing/invalid dates', () => {
   const now = new Date('2026-01-31T00:00:00Z');
   assert.equal(isFresh(new Date('2026-01-30T00:00:00Z').toISOString(), now), true);
@@ -223,6 +260,23 @@ test('inSnapshotScope keeps current-gate roles and applied rows only', () => {
   assert.equal(inSnapshotScope({ location: 'Berlin', title: 'Backend Engineer', applied_at: null }), false);
   assert.equal(inSnapshotScope({ location: 'Berlin', title: 'Mechanical Engineer', applied_at: '2026-01-01' }), true);
   assert.equal(inSnapshotScope({ location: 'Milan, Italy; [object Object]', title: 'Backend Engineer', applied_at: null }), false);
+});
+
+test('inSnapshotScope keeps the remote-EU roles the scan now admits', () => {
+  assert.equal(inSnapshotScope({ location: 'Remote - Germany', title: 'Backend Engineer', applied_at: null }), true);
+  assert.equal(
+    inSnapshotScope({ location: 'Berlin, Germany', workplace_type: 'Remote', title: 'Backend Engineer', applied_at: null }),
+    true,
+  );
+  assert.equal(
+    inSnapshotScope({ location: 'Berlin, Germany', workplace_type: 'Onsite', title: 'Backend Engineer', applied_at: null }),
+    false,
+  );
+  // The extractor's label is the fallback when the board had none.
+  assert.equal(
+    inSnapshotScope({ location: 'Porto, Portugal', extracted_workplace_type: 'Remote', title: 'Backend Engineer', applied_at: null }),
+    true,
+  );
 });
 
 test('mergeSnapshotRows dedupes on source+external_id and prefers a fresh verdict', () => {

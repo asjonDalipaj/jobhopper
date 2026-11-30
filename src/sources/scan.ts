@@ -16,7 +16,7 @@ import { careerjet } from './careerjet.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isTargetMarket, isFresh, isRelevantRole } from '../market.js';
+import { isMarketEligible, isFresh, isRelevantRole } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -61,7 +61,7 @@ export interface ScanResult {
  * live role stays posted for weeks, and age is handled by retention + ranking.
  */
 function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket: number; offRole: number }): boolean {
-  if (!isTargetMarket(job.location)) {
+  if (!isMarketEligible(job.location, job.workplaceType)) {
     skipped.offMarket++;
     return false;
   }
