@@ -63,13 +63,27 @@ export function isTargetCountry(country: string | null | undefined): country is 
 }
 
 /**
+ * ISO codes in a country-code position. Feeds write "Amersfoort, NL, 3818 LN"
+ * far more often than "Netherlands", and a plain whole-word match on "it"/"nl"
+ * would fire on English prose ("IT Support"). The code must be delimited by
+ * punctuation, end the string, or be followed by a postcode.
+ */
+const COUNTRY_CODES: Record<TargetCountry, RegExp> = {
+  Italy: /(?:^|[,;(/]\s*)it(?=\s*[,;)/]|\s*$|\s+\d)/i,
+  Spain: /(?:^|[,;(/]\s*)es(?=\s*[,;)/]|\s*$|\s+\d)/i,
+  Netherlands: /(?:^|[,;(/]\s*)nl(?=\s*[,;)/]|\s*$|\s+\d)/i,
+};
+
+/**
  * True if `location` is in `country`, matching its city/region aliases with
- * whole words ("Manufacturing" is not Turin, "Bolognaise" is not Bologna).
+ * whole words ("Manufacturing" is not Turin, "Bolognaise" is not Bologna) or an
+ * ISO country code in country position.
  */
 export function matchesCountry(location: string | null | undefined, country: string): boolean {
   if (!location || !country) return false;
   const lower = location.toLowerCase();
   const target = TARGET_COUNTRIES.find((c) => c.toLowerCase() === country.trim().toLowerCase());
+  if (target && COUNTRY_CODES[target].test(lower)) return true;
   const matchers = target ? COUNTRY_MATCHERS[target] : [wholeWord(country.trim().toLowerCase())];
   return matchers.some((re) => re.test(lower));
 }
@@ -136,17 +150,6 @@ export function isMarketEligible(
   return isTargetMarket(location) || isRemoteEligible(location, workplaceType);
 }
 
-/**
- * True when a free-text location names an EU/EEA country (or the UK,
- * Switzerland, Europe/EMEA). Unlike {@link isRemoteEligible} this says nothing
- * about remote work: adapters use it to decide whether a posting is worth a
- * detail request at all, then let the market gate make the real decision.
- */
-export function isEuPlaceText(location: string | null | undefined): boolean {
-  if (!location) return false;
-  const lower = location.toLowerCase();
-  return REMOTE_EU_MATCHERS.some((re) => re.test(lower));
-}
 
 /**
  * True if `postedAt` is parseable and newer than the ingest floor
