@@ -1,17 +1,17 @@
 # Board tenant candidates
 
-Generated 2026-11-30T16:22:37Z from the JobHive slices for IT, ES, NL (software titles only).
+Generated 2026-11-30T18:30:40Z from the JobHive slices for IT, ES, NL (software titles only).
 
 | ATS | rows | software rows | tenants | already registered | new |
 |---|---|---|---|---|---|
 | workday | 4195 | 693 | 159 | 20 | 139 |
-| successfactors | 12633 | 882 | 100 | 8 | 92 |
+| successfactors | 12633 | 882 | 104 | 96 | 8 |
 | smartrecruiters | 7993 | 810 | 116 | 32 | 84 |
 | greenhouse | 2412 | 524 | 175 | 45 | 130 |
 | lever | 763 | 146 | 29 | 13 | 16 |
 | ashby | 513 | 180 | 39 | 21 | 18 |
 
-**479 new tenants** (of 618 seen).
+**395 new tenants** (of 622 seen).
 
 ## ashby (18 new)
 
@@ -229,91 +229,18 @@ Generated 2026-11-30T16:22:37Z from the JobHive slices for IT, ES, NL (software 
 | stowgroup | `stowgroup` | 1 |
 | … | *4 more in the JSON* | |
 
-## successfactors (92 new)
+## successfactors (8 new)
 
 | company | token | postings |
 |---|---|---|
-| WenS | `jobs.werkenvoornederland.nl` | 94 |
-| Atlas Copco Group | `career5.successfactors.eu` | 47 |
-| PM&S RECURSOS SL | `empleo.es.deloitte.com` | 44 |
-| SuperMicroComputer | `jobs.supermicro.com` | 36 |
-| Alstom Transport | `jobsearch.alstom.com` | 33 |
-| EssilorLuxottica Group | `careers.essilorluxottica.com` | 30 |
-| SchwarzIT Sourcing GmbH & Co. KG | `schwarz.jobs.schwarz` | 29 |
-| ATOS International | `jobs.atos.net` | 25 |
-| Liebherr-International S.A. | `careers.liebherr.com` | 24 |
-| MAPFRE | `jobs.mapfre.com` | 21 |
-| GKN Aerospace Careers | `careers.gknaerospace.com` | 20 |
-| ESA | `jobs.esa.int` | 19 |
-| BASF SE | `basf.jobs` | 18 |
-| TELEFÓNICA GLOBAL TECHNOLOGY, S.A. | `jobs.telefonica.com` | 17 |
-| Bureau Veritas UK | `careers.bureauveritas.com` | 14 |
-| Swiss Reinsurance Company Ltd. | `careers.swissre.com` | 12 |
-| Westinghouse Electric Company, LLC | `careers.westinghousenuclear.com` | 10 |
-| CRH Jobs | `jobs.crh.com` | 10 |
-| SBM Offshore Group | `careers.sbmoffshore.com` | 9 |
-| CMA-CGM | `jobs.cmacgm-group.com` | 9 |
-| GRIFOLS, S.A. | `jobsearch.grifols.com` | 9 |
-| Action Service Distributie BV | `apply.action.com` | 8 |
-| Chiesi Farmaceutici S.p.A. | `careers.chiesi.com` | 8 |
-| Vodafone Procurement Company S.a.r.l. | `opportunities.vodafone.com` | 8 |
-| Serco | `career2.successfactors.eu` | 7 |
-| PowerCo - Careers | `careers.powerco.de` | 7 |
-| Voith GmbH | `jobs.voith.com` | 7 |
-| AGCO | `careers.agcocorp.com` | 6 |
-| Bridgestone Europe NV/SA | `careers.bridgestone-emea.com` | 6 |
-| Daikin Europe NV | `careers.daikin.eu` | 6 |
-| Getinge Holding B.V. & Co. KG | `careers.getinge.com` | 6 |
-| B. Braun Melsungen AG | `jobs.bbraun.com` | 6 |
-| Cargill, Inc. | `jobs.cargill.com` | 6 |
-| dormakaba International Holding GmbH | `jobs.dormakaba.com` | 6 |
-| Oberalp S.p.A. | `jobs.oberalp.com` | 6 |
-| Teradyne Inc | `jobs.teradyne.com` | 5 |
-| SANTA LUCIA, S.A. | `trabajo.santalucia.es` | 5 |
-| Dufry International AG | `careers.avoltaworld.com` | 4 |
-| Wärtsilä Oyj Abp. | `careers.wartsila.com` | 4 |
-| Corbion Career Site | `jobs.corbion.com` | 4 |
-| Yara International ASA | `jobs.yara.com` | 4 |
-| Levio | `jobsearch.createyourowncareer.com` | 4 |
-| Vitens | `werkenbijvitens.nl` | 4 |
-| SPX FLOW | `career8.successfactors.com` | 3 |
-| Black & Veatch Corporation | `careers.bv.com` | 3 |
-| Celestica Jobs | `careers.celestica.com` | 3 |
-| Digicel | `careers.digicelgroup.com` | 3 |
-| Universiteit Leiden | `careers.universiteitleiden.nl` | 3 |
-| nestleHRprdRMK | `jobdetails.nestle.com` | 3 |
-| Ferrero International S.A | `jobs.ferrero.com` | 3 |
-| BERTRANDT AG | `bertrandt.jobs.hr.cloud.sap` | 2 |
-| Burberry | `burberrycareers.com` | 2 |
-| allnex | `careers.allnex.com` | 2 |
-| Bonfiglioli Riduttori S.p.A. | `careers.bonfiglioli.com` | 2 |
-| Melia Hotels International | `careers.melia.com` | 2 |
-| Mondi AG | `careers.mondigroup.com` | 2 |
-| OTB S.p.A. | `careers.otb.net` | 2 |
-| Suntory Global Spirits | `careers.suntoryglobalspirits.com` | 2 |
-| Schindler Group | `job.schindler.com` | 2 |
-| Colgate-Palmolive | `jobs.colgate.com` | 2 |
-| Prada S.p.A. | `jobs.pradagroup.com` | 2 |
-| Sonova AG | `jobs.sonova.com` | 2 |
-| Terna S.p.A. | `jobs.terna.it` | 2 |
-| Tetra Pak | `jobs.tetrapak.com` | 2 |
-| Valentino | `jobs.valentino.com` | 2 |
-| Volkswagen AG | `jobs.volkswagen-group.com` | 2 |
-| Mindray | `mindray.jobs.hr.cloud.sap` | 2 |
+| Atlas Copco Group | `https://career5.successfactors.eu/career?company=atlascopcop` | 33 |
+| Boehringer Ingelheim | `https://career5.successfactors.eu/career?company=boehringerprd` | 8 |
+| Terma | `https://career5.successfactors.eu/career?company=termaas` | 5 |
+| Serco | `https://career2.successfactors.eu/career?company=sercogroup` | 4 |
+| Ericsson | `https://career2.successfactors.eu/career?company=ericsson` | 3 |
+| SPX FLOW | `https://career8.successfactors.com/career?company=spxflowp` | 3 |
 | Dynatrace | `career41.sapsf.com` | 1 |
-| AGFA NV | `careers.agfa.com` | 1 |
-| Agrifirm Group B.V. | `careers.agrifirm.com` | 1 |
-| European Medicines Agency | `careers.ema.europa.eu` | 1 |
-| Grünenthal GmbH | `careers.grunenthal.com` | 1 |
-| Hero Group | `careers.hero-group.ch` | 1 |
-| OLAM INTERNATIONAL LTD | `careers.ofi.com` | 1 |
-| ROCA SANITARIO, S.A. | `careers.rocagroup.com` | 1 |
-| ASH | `jobs.aebi-schmidt.com` | 1 |
-| Alter Domus Participations SARL | `jobs.alterdomus.com` | 1 |
-| Arkema | `jobs.arkema.com` | 1 |
-| Bolton | `jobs.boltongroup.net` | 1 |
-| Chart Industries | `jobs.chartindustries.com` | 1 |
-| … | *12 more in the JSON* | |
+| Kerry | `https://career5.successfactors.eu/career?company=kerryluxemp` | 1 |
 
 ## workday (139 new)
 

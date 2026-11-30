@@ -536,3 +536,29 @@ that land are exactly the right shape — *Lead Site Reliability Engineer, Objec
 Engineer, Buyer*, *Senior Site Reliability Engineer, Persistence* — all Amsterdam.
 
 Also found: `Doctolib` (a pre-existing board) now answers 404 and should be retired.
+
+### SuccessFactors, registered and measured (2026-11-30)
+
+92 tenants were proposed from the slices; **88 served a feed** (4 returned 404) and are now registered.
+Together they list **47,643 postings**. A 5-board sample measured the post-gate yield at **1.1%**
+(12,899 fetched -> 142 kept): on a country-specific board the market gate is satisfied by almost
+everything, and the role gate is what cuts.
+
+| measure | before | after |
+|---|---|---|
+| boards | 267 | **354** |
+| postings fetched per scan | 48,102 | **95,263** |
+| DB rows | 1,074 | **1,378** |
+| snapshot rows | 1,073 | **1,377** |
+| SuccessFactors rows | 30 | **289** (Italy 46, Spain 108, Netherlands 132, other 3) |
+
+**The 7 legacy tenants are unreachable, not mis-parsed.** Legacy Recruiting Management URLs carry the
+tenant in `company=` (`career5.successfactors.eu/...&company=atlascopcop`), and the importer now folds that
+back into a canonical career URL — but the endpoint answers **`text/html`** (a JavaScript portal shell),
+not the XML the adapter expects. `atlascopco`, `boehringer`, `ericsson`, `serco`, `termaas` and two others
+are therefore out until someone drives them through a browser. The token derivation is still the correct
+one; the feed is what disappeared.
+
+Also: the "145 custom-domain Greenhouse boards" I claimed earlier was wrong. Checking the slice, the
+generic-path tokens (`careers`, `company`) were **2 rows**, not 145 — the other 143 are ordinary boards
+whose tokens the dataset gives directly.

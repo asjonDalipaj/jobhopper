@@ -21,7 +21,7 @@ import argparse
 import json
 import re
 import time
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 from collections import defaultdict
 from pathlib import Path
 
@@ -49,6 +49,9 @@ AGGREGATORS = {
     "jobgether", "jooble", "careerjet", "adzuna", "whatjobs", "talent.com",
     "jobrapido", "neuvoo", "glassdoor", "indeed", "linkedin", "welcometothejungle",
 }
+
+# A bare SuccessFactors host served 404 until the legacy `company=` tenant is
+# folded back into the token (see tenant_of).
 
 # A Greenhouse/Ashby board served from a custom domain puts a generic path
 # segment where the token should be ("job-boards.greenhouse.io/careers/...").
@@ -89,6 +92,13 @@ def tenant_of(ats: str, url: str) -> str | None:
         m = re.match(r"([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com", host)
         return f"{m.group(1)}|{m.group(2)}|{parts[0]}" if m and parts else None
     if ats == "successfactors":
+        # Legacy Recruiting Management URLs carry the tenant in `company=`, and the
+        # bare host answers 404 without it. The adapter accepts a full career URL.
+        if "company=" in rest and re.search(r"successfactors\.(com|eu)$", host):
+            query = parse_qs(rest.split("?", 1)[1] if "?" in rest else "")
+            tenant = (query.get("company") or [""])[0]
+            if tenant:
+                return f"https://{host}/career?company={tenant}"
         # `<tenant>.jobs`, `<tenant>.successfactors.eu`, or a custom host.
         return host
     if ats in ("greenhouse", "lever", "ashby", "smartrecruiters", "workable", "teamtailor", "recruitee"):
