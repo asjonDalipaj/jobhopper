@@ -860,10 +860,18 @@ program
     // web UI can show the same data via a committed file when no local DB exists.
     if (opts.json !== undefined) {
       const jsonPath = opts.json && opts.json !== 'true' ? opts.json : join(getPaths().exportsDir, 'jobs.json');
-      // Newest postings first. A judged posting must never be dropped just
-      // because it falls outside the newest-1000 cutoff, so merge the judged
-      // rows in too — this keeps every verdict visible on the React board.
-      const newest = listJobs({ limit: 1000 });
+      // Newest postings first, capped so the committed file stays sane. Undated
+      // rows (SuccessFactors) sort last, so a tight cap silently truncates them;
+      // the warning below makes that visible instead.
+      const SNAPSHOT_LIMIT = 2000;
+      const newest = listJobs({ limit: SNAPSHOT_LIMIT });
+      if (newest.length >= SNAPSHOT_LIMIT) {
+        console.log(
+          dim(`-> snapshot hit its ${SNAPSHOT_LIMIT}-row cap; the oldest and undated rows are not exported`),
+        );
+      }
+      // A judged posting must never be dropped just because it falls outside the
+      // cutoff, so merge the judged rows in too.
       const withJudgments = listJudgedJobs(5000);
       const byId = new Map<number, (typeof newest)[number]>();
       newest.forEach((j) => byId.set(j.id, j));

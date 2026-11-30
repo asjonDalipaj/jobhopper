@@ -203,6 +203,9 @@ export function purgeReason(
       return 'unseen';
     }
   }
+  // Undated rows (SuccessFactors) have no posted_at to age out: liveness was
+  // their only clock, and it just passed.
+  if (!row.postedAt) return null;
   return isFresh(row.postedAt, now) ? null : 'stale';
 }
 

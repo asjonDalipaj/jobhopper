@@ -534,3 +534,17 @@ test('apiJobRow hands the UI arrays where the DB stores JSON strings', () => {
   assert.ok(String(out['description']).includes('Build things'));
   assert.equal(out['employer_type'], 'Internal');
 });
+
+test('purgeReason keeps an undated row, and liveness still closes it', () => {
+  const now = new Date('2026-01-31T00:00:00Z');
+  // SuccessFactors carries no posted_at: age cannot be judged, so not stale.
+  assert.equal(
+    purgeReason({ location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-30', judged: false }, now),
+    null,
+  );
+  // The board-stopped-listing rule is still the clock.
+  assert.equal(
+    purgeReason({ location: 'Amsterdam, NL', title: 'Backend Engineer', lastSeen: '2026-01-10', judged: false }, now),
+    'unseen',
+  );
+});

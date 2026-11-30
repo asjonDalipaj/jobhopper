@@ -65,7 +65,10 @@ function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket:
     skipped.offMarket++;
     return false;
   }
-  if (!isFresh(job.postedAt)) {
+  // A feed with no dates at all (SuccessFactors) cannot be judged on age; its
+  // rows are kept and closed by the board-stopped-listing rule instead.
+  const undated = SOURCES[job.source]?.undated === true;
+  if (!undated && !isFresh(job.postedAt)) {
     skipped.stale++;
     return false;
   }

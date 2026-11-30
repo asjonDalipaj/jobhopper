@@ -153,6 +153,9 @@ export function parseLegacyFeed(xml: string, host: string, companyId: string, fa
 
 export const successfactors: JobSource = {
   name: 'successfactors',
+  // The public feeds (sitemal.xml RSS / legacy career XML) carry no date element,
+  // so every row is undated. Treating that as "stale" dropped all 100 tenants.
+  undated: true,
   async fetchCompany(company) {
     const feedUrl = successFactorsFeedUrl(company.token);
     const res = await fetchWithTimeout(

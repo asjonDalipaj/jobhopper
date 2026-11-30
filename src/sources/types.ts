@@ -29,6 +29,12 @@ export interface JobSource {
   readonly name: string;
   /** True for whole-market aggregators that implement `fetchAll`. */
   readonly aggregator?: boolean;
+  /**
+   * True when the feed carries no posting date at all (SuccessFactors RSS).
+   * Such a source is judged on liveness (`last_seen`) instead of age, because
+   * "missing date means stale" would drop every one of its rows.
+   */
+  readonly undated?: boolean;
   /** Fetch all postings for a company board (ATS sources only). */
   fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[]>;
   /** Fetch all postings from the whole market (aggregator sources only). */
