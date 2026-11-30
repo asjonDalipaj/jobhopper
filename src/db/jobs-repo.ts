@@ -160,18 +160,27 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
  *  - rows older than the ingest floor, unjudged
  */
 /**
- * Refresh `last_seen` for every row of the given companies. Used for boards that
- * stopped at their own detail budget: they did not ask about most postings, so
- * the absence of a row is not evidence that the board dropped it.
+ * Refresh `last_seen` for the rows of a board that stopped at its own budget.
+ * Keyed by (company, source) because a company name is not unique across
+ * sources, and monotonic like {@link upsertJob}: liveness never rewinds.
  */
-export function touchBoards(companies: Iterable<string>, now = new Date().toISOString()): number {
-  const names = [...companies];
-  if (!names.length) return 0;
+export function touchBoards(boards: Iterable<{ company: string; source: string }>, now = new Date().toISOString()): void {
+  const rows = [...boards];
+  if (!rows.length) return;
   const db = getDb();
-  const update = db.prepare('UPDATE jobs SET last_seen = ? WHERE company = ?');
-  let touched = 0;
-  for (const name of names) touched += Number(update.run(now, name).changes ?? 0);
-  return touched;
+  const update = db.prepare(
+    `UPDATE jobs SET last_seen =
+       CASE WHEN last_seen IS NULL OR ? > last_seen THEN ? ELSE last_seen END
+     WHERE company = ? AND source = ?`,
+  );
+  db.exec('BEGIN');
+  try {
+    for (const board of rows) update.run(now, now, board.company, board.source);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 
 export function purgeStaleAndOffMarket(): {

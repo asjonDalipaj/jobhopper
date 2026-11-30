@@ -47,12 +47,6 @@ export interface WorkdayListPage {
   jobPostings?: ListPosting[];
 }
 
-/** A board whose detail budget ran out before its candidates did. */
-export interface CappedBoard {
-  jobs: SourceJob[];
-  capped: boolean;
-}
-
 /** Which budget a list posting is worth spending a detail request on. */
 export type WorkdayLane = 'primary' | 'vague' | 'eu';
 
@@ -245,6 +239,9 @@ export const workday: JobSource = {
     const token = parseWorkdayToken(company.token);
     const cxs = workdayCxs(token);
     const listed: ListPosting[] = [];
+    // True when a page failed or the walk stopped before the board was read out;
+    // the board then stopped short for reasons other than its detail budget.
+    let truncated = false;
 
     const probe = await listPage(`${cxs}/jobs`, {
       appliedFacets: {},
@@ -264,6 +261,7 @@ export const workday: JobSource = {
           offset,
           searchText: '',
         });
+        if (!page) truncated = true;
         const postings = page?.jobPostings ?? [];
         if (!postings.length) break;
         listed.push(...postings);
@@ -281,13 +279,17 @@ export const workday: JobSource = {
             offset: seen,
             searchText: term,
           });
-          if (!batch) break;
+          if (!batch) {
+            truncated = true;
+            break;
+          }
           if (page === 0) termTotal = batch.total ?? 0;
           const postings = batch.jobPostings ?? [];
           if (!postings.length) break;
           listed.push(...postings);
           seen += postings.length;
           if (seen >= termTotal) break;
+          if (page + 1 === SEARCH_PAGES && seen < termTotal) truncated = true;
         }
       }
     }
@@ -295,6 +297,9 @@ export const workday: JobSource = {
     const { planned, deferred } = planDetails(listed);
 
     const jobs: SourceJob[] = [];
+    // A detail we could not read is a posting we never saw, so it counts toward
+    // "capped" exactly like a budget cut: its row must not be aged out.
+    let unread = 0;
     for (const posting of planned) {
       try {
         const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
@@ -303,8 +308,9 @@ export const workday: JobSource = {
         jobs.push(job);
       } catch {
         // One unreadable detail must not drop the board.
+        unread += 1;
       }
     }
-    return { jobs, capped: deferred > 0 };
+    return { jobs, capped: deferred > 0 || unread > 0 || truncated };
   },
 };

@@ -7,7 +7,7 @@ import { listJobs, searchJobs, countJobs, getJob, listJudgedJobs, purgeStaleAndO
 import { seedFromSnapshot } from '../db/seed.js';
 import { storeJudgment, listJudgments, getJudgment } from '../db/judgments-repo.js';
 import { createTab, listTabs, addToTab, getTabJobs, deleteTab, getTab } from '../db/tabs-repo.js';
-import { scanCompanies, judgeLimit } from '../sources/scan.js';
+import { scanCompanies } from '../sources/scan.js';
 import { DEFAULT_COMPANIES } from '../sources/companies.js';
 import { readFileSync, existsSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -405,13 +405,12 @@ program
     if (result.cappedBoards.length) {
       const shown = result.cappedBoards.slice(0, 4).join(', ');
       console.log(
-        dim(
-          `  ${result.cappedBoards.length} board(s) stopped at their detail budget, so unfetched rows were kept: ${shown}${result.cappedBoards.length > 4 ? '…' : ''}`,
-        ),
+        dim(`  ${result.cappedBoards.length} board(s) stopped short, unfetched rows kept: ${shown}${result.cappedBoards.length > 4 ? '…' : ''}`),
       );
     }
+    if (result.judgeFailed) console.log(dim(`  ${result.judgeFailed} judge call(s) failed; those rows are still unjudged.`));
     if (result.judgeDeferred > 0) {
-      console.log(dim(`  ${result.judgeDeferred} new row(s) left unjudged (budget ${judgeLimit()}); run backfill when you want them judged.`));
+      console.log(dim(`  ${result.judgeDeferred} new row(s) left unjudged; run backfill when you want them judged.`));
     }
     if (result.errors.length) {
       console.log(dim(`\n${result.errors.length} source(s) failed:`));

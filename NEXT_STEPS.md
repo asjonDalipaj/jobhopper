@@ -1761,14 +1761,14 @@ Tests: 117 passing; build green.
 
 Two correctness gaps the caveman review raised that need a design decision, not a patch:
 
-1. **A capped board looks like a dead board to the purge.** `fetchCompany` returns at most
-   `PRIMARY_DETAILS + VAGUE_DETAILS + EU_DETAILS` rows, but the scan treats "not returned" as "the board
-   stopped listing it", and `purgeReason` deletes after `UNSEEN_RETENTION_DAYS`. On a big Workday tenant a
-   row can still be live while rotating out of the detail budget, so it flaps and is eventually purged —
-   which is exactly the rule COVERAGE.md says adapters must not break. Fix: return `{ jobs, capped }` from
-   the adapter and skip `unseen` purging for a capped board.
-2. **No judge budget.** `undated: true` opened 8 full-catalogue SuccessFactors boards; the scan judges
-   every survivor with `extractJobMetadata` + `judgePosting` through an unbounded queue (concurrency 4).
-   The gates cut hard (Intesa: 238 fetched, 6 kept), so today it is bounded in practice, but a board with
-   thousands of in-market rows would spend thousands of LLM calls on one scan. Fix: a per-scan judge budget
-   that leaves the rest unjudged for `backfill`.
+1. ~~A capped board looks like a dead board to the purge.~~ **Done 2026-11-30.** Adapters return
+   `{ jobs, capped }` (true when the detail budget cut, a detail was unreadable, or the walk truncated),
+   and capped boards get their rows' `last_seen` refreshed by `touchBoards`, keyed on (company, source)
+   and monotonic like `upsertJob`. Tested in `src/test/boards.test.ts`.
+   Remaining: the guard rides on `last_seen`, so a capped row older than `MAX_JOB_AGE_DAYS` can still be
+   purged as `stale`. A `board_capped` flag consulted by `purgeReason` would be the honest fix.
+2. ~~No judge budget.~~ **Done 2026-11-30.** `judgeLimit()` (env `JOBHOPPER_JUDGE_LIMIT`, default 20)
+   bounds enrichment + judging to one slice per scan; the rest is reported as deferred for `backfill`.
+   Remaining: deferred rows are visible in `listJobs`/`searchJobs` with no verdict (nothing filters
+   `verdict <> 'no'`), and a `backfill`-produced "no" is stored but never pruned from SQLite, so the
+   auto-reject half of the gate does not apply to exactly the rows the budget deferred.
