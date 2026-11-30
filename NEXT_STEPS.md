@@ -165,6 +165,63 @@ findable. C is the slow coverage climb, and only worth starting once A stops thr
   to mirror; the 130K-page, 3×/day, residential-proxy loop is not reproducible for three countries and
   yields ~1% per random board.
 
+## Change — judge against "doable from Italy, >75k", not NL/IT/ES (added 2026-11-30)
+
+**The ask.** Judge for roles the candidate can do from Italy, either on-site/hybrid
+there or fully remote for an EU employer, with a yearly gross above **EUR 75,000**.
+
+**State of things.** Two of the three legs were text, one was structural:
+
+- `preferences.md` / `constraints.md` are passed to the judge verbatim
+  (`src/judge/openrouter.ts:136-138`), constraints under "HARD RULES".
+- There is **no salary logic anywhere in code**. Salary is only extracted
+  (`salary_min/max/currency/frequency`) for the cards; the judge never sees a
+  number. So the 75k floor can only be an instruction in `constraints.md` —
+  accurate but model-applied per row, not a deterministic filter.
+- The **EU-remote leg was thrown away before judging**: `isTargetMarket`
+  (`src/market.ts:78`) accepted only Italy/Spain/Netherlands, and off-market
+  postings are dropped at ingest (`src/sources/scan.ts:64`), at purge
+  (`purgeReason`) and from the committed snapshot (`inSnapshotScope`,
+  `src/export/html.ts:28`). A "Remote — Germany" posting never reached the
+  judge, so no wording could surface it.
+
+1. **Profile text.** `preferences.md` now says Italy + remote-EU (Netherlands
+   kept only as current residence, so `profile doctor`'s location comparison
+   stays green); `constraints.md` gains LOCATION and PAY hard rules, including
+   "judge against the bottom of a stated range" and "no stated pay is not a
+   rejection".
+2. **Gate.** `isRemoteEligible(location, workplaceType)` admits a posting that
+   says remote AND names an EU/EEA country, the UK, Switzerland, `Europe`/`EMEA`
+   or a known hub. A bare "Remote" with no geography is refused — it is as
+   likely US-only, and discovering that costs a judge call. `isMarketEligible`
+   = old target market OR that, and it is now the single boundary used by the
+   scan, the purge, the tracker's board probe, Workday's adapter pre-filter and
+   `inSnapshotScope`. `TARGET_COUNTRIES` is untouched: nobody commutes to Warsaw.
+3. **Snapshot scope.** Without this, the gate change was a no-op: the scan would
+   store a remote-German row and `run -j` would drop it as out-of-scope.
+4. **Auto-fill answers.** `applicant.json` salaryByCountry had IT at
+   €60,000–70,000, i.e. below the candidate's own floor; IT and ES are now
+   €75,000–85,000. Residence fields (country/city/preferredLocation) are
+   deliberately unchanged: `country` drives the residence dropdown and `city`
+   is where they live today.
+5. **Re-judge.** All 890 existing verdicts were produced under the old text and
+   were re-run with `backfill --rejudge --quick`.
+
+**Acceptance.** `npm test` green with boundary cases (bare "Remote", remote-US,
+on-site Germany, remote Germany, hub-only strings); `profile doctor` reports no
+location or preference drift; a re-judged snapshot whose verdict mix reflects
+the 75k floor and the Italy/EU-remote location rule; the next scheduled scan
+stores remote-EU postings that the old gate rejected.
+
+### Decision log
+
+- **2026-11-30 — the gate, not the prose, is what "find me EU remote jobs" means.**
+  Preferences only rank what the pipeline let through. Any future change to where
+  the candidate can work is `market.ts` first, `preferences.md` second.
+- **2026-11-30 — a missing salary is unknown, not a rejection.** Only ~16% of the
+  snapshot rows carry an extracted salary; rejecting on absent pay would empty
+  the board. The judge is told to list it as unverified instead.
+
 ## Fix — the filter panel scrolls itself, and the judge stops failing silently (added 2026-11-30, after main @ `7b57323`)
 
 Two reports, two different layers. Both were measured before touching code.

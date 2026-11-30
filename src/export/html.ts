@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { isTargetMarket, isRelevantRole } from '../market.js';
+import { isMarketEligible, isRelevantRole } from '../market.js';
 import { htmlToPlainText } from '../sources/html.js';
 
 export interface HtmlRow {
@@ -18,6 +18,8 @@ export interface HtmlRow {
 /** Rows the snapshot may keep: current market+role gate, plus anything applied to. */
 export function inSnapshotScope(row: {
   location?: string | null;
+  workplace_type?: string | null;
+  extracted_workplace_type?: string | null;
   title?: string | null;
   applied_at?: string | null;
 }): boolean {
@@ -25,7 +27,10 @@ export function inSnapshotScope(row: {
   // Malformed legacy locations ("Milan; [object Object]") cannot pass the
   // market gate and render badly; drop them like off-market rows.
   if (!row.location || row.location.includes('[object Object]')) return false;
-  return isTargetMarket(row.location) && isRelevantRole(row.title);
+  // Same boundary as the scan and the purge, or the snapshot would silently
+  // drop the remote-EU rows the scan just admitted.
+  const workplaceType = row.workplace_type ?? row.extracted_workplace_type;
+  return isMarketEligible(row.location, workplaceType) && isRelevantRole(row.title);
 }
 
 function esc(s: string | null | undefined): string {
