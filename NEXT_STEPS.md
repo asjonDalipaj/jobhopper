@@ -421,6 +421,11 @@ appear with real dates; and the board can filter `>=75k` and agree with the judg
 - **2026-11-30 — YC is worth an adapter, Wellfound is not worth a cron.** Public structured pages at
   1,500 companies versus a TLS-bound anti-bot wall that needs a real browser and a login to read a job
   detail. One is a day of work, the other is a maintenance tax with a legal edge.
+- **2026-11-30 (later) — the Wellfound wall is gone, and YC was never HTML.** Re-measured with plain
+  HTTP: `wellfound.com/jobs` and its detail pages answer 200 and carry real cards; `robots.txt` allows
+  both and forbids only the filter parameters. YC's page is an Inertia `data-page` payload with
+  `jobPostings` (20/page, paginated, `salaryRange`, `createdAt` as relative text). So YC is the cleaner
+  adapter and Wellfound is viable-but-flaky, not impossible. Both are `fetchAll()` whole-market sources.
 
 ## Change — judge against "doable from Italy, >75k", not NL/IT/ES (added 2026-11-30)
 

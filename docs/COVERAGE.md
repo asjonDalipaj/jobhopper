@@ -836,3 +836,32 @@ What each stage actually bought:
 **The number that matters is 269 of 323.** Four fifths of the boards the slices name produce nothing
 reachable today. Discovery is cheap; yield is not, and every stage above is now gated on measuring it
 before anything earns a registry line.
+
+### YC and Wellfound, re-measured (2026-11-30)
+
+Both notes above are **out of date**. Re-checked today with plain HTTP (no browser):
+
+| | recorded 2026-11-10/12 | measured today |
+|---|---|---|
+| `ycombinator.com/jobs` | public, 1,500 companies, 6,316 jobs | 200, and the whole page is an **Inertia `data-page` payload** |
+| `wellfound.com/jobs` | every non-browser request 403s, DataDome + Cloudflare | **200**, 250 KB, server-rendered job cards |
+| `wellfound.com/jobs/<id>-<slug>` | sign-in modal | **200**, 130 KB, description block, no sign-in |
+
+**YC is a clean adapter.** `data-page` carries `props.jobPostings` — 20 per page, `?page=N` paginates,
+and each posting has `id`, `title`, `url`, `location`, `type`, `prettyRole`, `roleSpecificType`,
+`salaryRange`, `equityRange`, `minExperience`, `visa`, `companyName`, `companyBatchName`,
+`companyOneLiner`, `createdAt`, `lastActive`. `createdAt` is **relative text** ("22 days", "over 1 year"),
+so it needs the same treatment as Workday's `postedOn`. Page 2 already shows "over 1 year", which matches
+the earlier finding that most YC postings are stale — the 30-day floor, not the crawl, is what keeps the
+volume sane.
+
+**Wellfound is readable but should be treated as listing-plus-detail with care.** `robots.txt` disallows
+filter parameters (`?role=`, `?location=`, `?jobId=`, `?jobSlug=`, `?preview=`) and `/_jobs/`, but allows
+`/jobs` and `/jobs/<id>-<slug>`. Three consecutive listing pages and a detail page all answered 200 at one
+request per second; the earlier 403 wall has lifted, at least for this egress, and DataDome can come back
+without notice. The honest reading: usable now, not something to put on a 3-hour cron without a fallback.
+
+**What that means for the plan.** Both are *whole-market* sources in the existing `fetchAll()` shape, not
+per-company boards. YC is the better first adapter: structured JSON, no HTML parsing, a date to filter on,
+and 1,500 hiring companies behind it. Wellfound adds volume but its stability is a live question, so it
+wants a probe-and-degrade wrapper rather than an unconditional fetch.
