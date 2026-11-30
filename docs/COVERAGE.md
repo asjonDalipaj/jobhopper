@@ -208,3 +208,80 @@ perfect; the judge remains the final quality gate.
    geo signal (the `country_iso` slices that already worked for Italy) must run *before* live probing.
 
 See `NEXT_STEPS.md` for dated plans and acceptance criteria; this file holds the measured findings.
+
+## Scale sources compared (2026-11-30)
+
+Four products were asked about. What each actually did, and what is reachable from here.
+
+### Hiring.cafe — employer career pages, crawled
+
+Already documented above; the parts worth repeating because they bound what is copyable:
+
+- Jobs come **only** from employer career pages, never user-posted; a 2026-09-28 profile puts the
+  crawler at **130,000+ company websites ~3×/day**, index at 5.9M jobs / 220K remote (Sep 2026).
+- The founders' own [scaling post](https://blog.hiring.cafe/p/scaling-hiringcafe-from-0-to-1m-users)
+  confirms the origin story — a spreadsheet of employer sites plus `site:greenhouse.io`-style searches
+  — and that the real priority became "scrape every real job". Growth came from Reddit, not from a
+  technical moat.
+- The moat that *is* copyable is the schema: the extraction prompt is public
+  (`gpt-4o-mini`, `json_schema` strict, `temperature: 0`) and JobHopper now fills all of it
+  (`skills`, `experience_min_years`, `salary`, `language`, `employer_type` are live snapshot fields).
+
+### Pinloop — a job board for coding agents, plus form inventory
+
+[npm `pinloop`](https://www.npmjs.com/package/pinloop) / [pinloop-cli](https://github.com/pinloop-ai/pinloop-cli)
+is an MIT **CLI** (Node 22+) that renders for a coding agent what a board renders for a human:
+"millions of postings a month, worldwide... **refreshed hourly** from company hiring systems and from
+job boards like LinkedIn", judged against the user's resume and preference files. The CLI is a thin
+client — everything except the guide needs an account and talks to their servers.
+
+The onboarding checklist the question mentions is the interesting half: they **inventory what each
+application form asks** so they can tell you whether they can autofill it. That is not a scraping trick,
+it is a per-ATS form schema — the same shape as this repo's `src/apply/` fillers, but catalogued and
+reported per site.
+
+### Y Combinator — public, no key, small
+
+`ycombinator.com/jobs` and `workatastartup.com` are the same board. As of 2026-11-10: **1,500 hiring
+companies, 6,316 open jobs**, all readable without login. Facts that shape an adapter:
+
+- Job pages live at `ycombinator.com/companies/<slug>/jobs/<jobId>-<slug>` and state `datePosted` to
+  the second; the cards only say "about 1 month". Job ids rise with posting order, so newest-first
+  paging works without reading everything.
+- **86% of open YC jobs are older than 30 days** — against this repo's 30-day ingest floor that leaves
+  roughly 870 rows, and a daily run only needs the new ones.
+- Reading is rate-limited per address (HTTP 429); one reference actor makes ~1,612 calls for a
+  100-job search because it opens each job page.
+- Pay is shown on ~4 of 5 jobs, as text and numbers, with currency and period.
+
+### Wellfound — browser-only, and hostile on purpose
+
+Field notes from a 2026-10 browser-harness skill, consistent with everything else published:
+
+- **Every** non-browser request 403s: `/jobs`, `/company/*`, `/sitemap.xml`, `/jobs.rss`, and
+  `POST /graphql`. The old `api.angel.co` API is gone (404).
+- Two anti-bot stacks at once: **DataDome** on page GETs, **Cloudflare bot management** on API POSTs,
+  both TLS-fingerprint-bound — no cookie replay, no header trick.
+- Rails + React + Apollo. `window.__APOLLO_STATE__`/`window.gon` instead of `__NEXT_DATA__`; GraphQL
+  works only from inside a real browser session with the page's CSRF token.
+- `robots.txt` disallows `?role=`, `?location=`, `?jobId=`, `?jobSlug=` — filtered search is a login
+  wall. Job **detail** pages hit a sign-in modal; company overview pages mostly do not.
+
+### Where this repo actually stands (measured 2026-11-30)
+
+- Registry: **197 boards across 9 ATS** — Greenhouse 93, Ashby 32, Lever 21, Workable 18,
+  SmartRecruiters 12, Teamtailor 9, SuccessFactors 8, Recruitee 3, **Workday 1**.
+- Last scan: 24,299 off-market + 2,440 stale + 965 off-role filtered at ingest, 19 boards skipped as
+  dead, 79 new identities.
+- The Italian slice already sits on the ATSs we support: of 168 software postings, SuccessFactors 51,
+  Workday 32, SmartRecruiters 27, Ashby 27, Greenhouse 17, Lever 14.
+
+**Conclusion, and it is the same one as 2026-11-13.** Hiring.cafe's number is not 130K hand-written
+scrapers, it is a *tenant universe* plus a geo filter. Three measurements say generic career-page
+crawling is the wrong lever here: 1.3% of random untracked boards had a single relevant NL/IT/ES role;
+132 non-ATS career pages produced **1** JSON-LD block and **0** software titles; and 112 of those 132
+were SuccessFactors shells whose real inventory is in the API, not the HTML. So the leverage is
+**more tenants of the ATSs already supported** — especially Workday and SuccessFactors, where 197
+registered boards contain exactly **9** — plus a new universe (YC) that the ATS-first approach cannot
+see at all.
+
