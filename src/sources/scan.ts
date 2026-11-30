@@ -52,6 +52,8 @@ export interface ScanResult {
   rejected: number;
   /** New rows left unjudged this run, because judging costs tokens per row. */
   judgeDeferred: number;
+  /** Judge calls that failed; they are neither judged nor deferred. */
+  judgeFailed: number;
   errors: Array<{ company: string; message: string }>;
   stats: ScraperStats[];
   deadBoards: string[];
@@ -104,17 +106,14 @@ async function ingest(
 async function judgeAndPrune(
   insertedHere: Set<number>,
   concurrency = 4,
-  limit = judgeLimit(),
-): Promise<{ judged: number; rejected: number; skipped: number }> {
+): Promise<{ judged: number; rejected: number; failed: number }> {
   const config = loadConfig();
-  if (!hasApiKey(config)) return { judged: 0, rejected: 0, skipped: 0 };
+  if (!hasApiKey(config)) return { judged: 0, rejected: 0, failed: 0 };
 
   let judged = 0;
   let rejected = 0;
-  // Judging costs provider tokens per row, so a scan judges a bounded slice and
-  // leaves the rest for `backfill`, which can be run deliberately.
-  const queue = [...insertedHere].slice(0, Math.max(0, limit));
-  const skipped = Math.max(0, insertedHere.size - queue.length);
+  let failed = 0;
+  const queue = [...insertedHere];
   const worker = async () => {
     while (queue.length) {
       const id = queue.shift();
@@ -140,18 +139,22 @@ async function judgeAndPrune(
           storeJudgment({ jobId: id, verdict: result.verdict, reasoning: result.reasoning, model: result.model, quick: true });
         }
       } catch {
-        // A single judging failure shouldn't abort the scan; leave the job unjudged.
+        // A single judging failure shouldn't abort the scan; count it so a run
+        // that judged nothing does not read as a clean one.
+        failed += 1;
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  return { judged, rejected, skipped };
+  return { judged, rejected, failed };
 }
 
 /** How many postings one scan may judge. Env override, small by default. */
 export function judgeLimit(): number {
-  const raw = Number(process.env['JOBHOPPER_JUDGE_LIMIT'] ?? Number.NaN);
-  return Number.isFinite(raw) && raw >= 0 ? raw : 20;
+  const raw = (process.env['JOBHOPPER_JUDGE_LIMIT'] ?? '').trim();
+  if (!raw) return 20;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : 20;
 }
 
 async function extractMetadata(insertedHere: Set<number>, concurrency = 4): Promise<void> {
@@ -181,7 +184,7 @@ async function fetchOne(
   stats: ScraperStats[],
   insertedHere: Set<number>,
   skipped: { stale: number; offMarket: number; offRole: number },
-  cappedBoards: Set<string>,
+  cappedBoards: Array<{ company: string; source: string }>,
 ): Promise<void> {
   const source = SOURCES[company.ats];
   if (!source?.fetchCompany) {
@@ -192,8 +195,8 @@ async function fetchOne(
     const result = await source.fetchCompany(company);
     // An adapter that hits its own detail budget reports `capped`: most of the
     // board was never asked about, so "not returned" must not read as "gone".
-    const jobs = Array.isArray(result) ? result : result.jobs;
-    if (!Array.isArray(result) && result.capped) cappedBoards.add(company.name);
+    const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    if (capped) cappedBoards.push({ company: company.name, source: source.name });
     stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
     await ingest(jobs, insertedHere, skipped);
   } catch (err) {
@@ -221,9 +224,9 @@ export async function scanCompanies(
   } = {},
 ): Promise<ScanResult> {
   const insertedHere: Set<number> = new Set();
-  // Boards that hit their own detail budget this run; their untouched rows must
-  // not age out as "unseen".
-  const cappedBoards = new Set<string>();
+  // Boards that stopped short this run (detail budget, unread detail, truncated
+  // walk); their untouched rows must not age out as "unseen".
+  const cappedBoards: Array<{ company: string; source: string }> = [];
   const skipped = { stale: 0, offMarket: 0, offRole: 0 };
   const errors: ScanResult['errors'] = [];
   const stats: ScraperStats[] = [];
@@ -279,23 +282,24 @@ export async function scanCompanies(
   // Runs after commit — network calls to the judge shouldn't hold the DB transaction open.
   let judged = 0;
   let rejected = 0;
-  let judgeDeferred = 0;
-  if (options.judge !== false) {
-    // Both enrichment and judging cost a provider call per row, so both are
-    // bounded by the same budget; `backfill` covers the rest when asked for.
-    const limit = options.judgeLimit ?? judgeLimit();
-    const toJudge = new Set([...insertedHere].slice(0, Math.max(0, limit)));
-    judgeDeferred = insertedHere.size - toJudge.size;
+  let judgeFailed = 0;
+  // Both enrichment and judging cost a provider call per row, so both are
+  // bounded by the same budget; `backfill` covers the rest when asked for.
+  const limit = options.judgeLimit ?? judgeLimit();
+  const toJudge = options.judge === false ? new Set<number>() : new Set([...insertedHere].slice(0, limit));
+  const judgeDeferred = insertedHere.size - toJudge.size;
+  if (toJudge.size) {
     await extractMetadata(toJudge);
-    const result = await judgeAndPrune(toJudge, 4, limit);
+    const result = await judgeAndPrune(toJudge);
     judged = result.judged;
     rejected = result.rejected;
+    judgeFailed = result.failed;
   }
 
   // A capped board never asked about most of its postings, so refresh their
   // liveness: otherwise `cleanup` reads the cap as "delisted" and deletes them
   // after UNSEEN_RETENTION_DAYS while they are still live.
-  if (cappedBoards.size) touchBoards(cappedBoards);
+  touchBoards(cappedBoards);
 
   return {
     companies: companies.length,
@@ -306,11 +310,12 @@ export async function scanCompanies(
     skippedOffRole: skipped.offRole,
     judged,
     rejected,
+    judgeFailed,
     judgeDeferred,
     errors,
     stats,
     deadBoards,
-    cappedBoards: [...cappedBoards],
+    cappedBoards: cappedBoards.map((b) => b.company),
   };
 }
 
