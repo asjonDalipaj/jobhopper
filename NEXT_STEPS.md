@@ -421,6 +421,12 @@ appear with real dates; and the board can filter `>=75k` and agree with the judg
 - **2026-11-30 — YC is worth an adapter, Wellfound is not worth a cron.** Public structured pages at
   1,500 companies versus a TLS-bound anti-bot wall that needs a real browser and a login to read a job
   detail. One is a day of work, the other is a maintenance tax with a legal edge.
+- **2026-12-02 — YC is not buildable, measured.** `ycombinator.com/jobs` serves the same 34 postings on
+  every page (200 raw on 10 pages, 34 unique by id, url *and* title+company+location; 1,600 raw on 80
+  pages, still 34), no cookie is issued, ordering is not by date, query filters are ignored, the company
+  directory is client-side, the JSON paths 404 and `workatastartup.com` answers 406. Of the 34, one is
+  in-market and a year old, two are fresh and outside the EU, none is both. Adapter cancelled; the note
+  claiming 6,316 readable jobs was wrong for an HTTP client.
 - **2026-11-30 (later) — the Wellfound wall is gone, and YC was never HTML.** Re-measured with plain
   HTTP: `wellfound.com/jobs` and its detail pages answer 200 and carry real cards; `robots.txt` allows
   both and forbids only the filter parameters. YC's page is an Inertia `data-page` payload with
