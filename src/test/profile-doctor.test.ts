@@ -7,7 +7,7 @@ import { analyzeProfile, type ProfileSnapshot } from '../profile/doctor.js';
 const doc: CvDocument = {
   name: 'Test Person',
   headline: 'Software Engineer',
-  location: 'Utrecht, Netherlands  ·  open to Netherlands, Italy, Spain and remote EU',
+  location: 'Utrecht, Netherlands  ·  open to remote across the EU; preference: Netherlands and Spain',
   contact: {
     email: 'test@example.com',
     phone: '+31 6 1234 5678',
@@ -25,7 +25,7 @@ const doc: CvDocument = {
 const cvText = [
   'TEST PERSON',
   'Software Engineer',
-  'Utrecht, Netherlands  ·  open to Netherlands, Italy, Spain and remote EU',
+  'Utrecht, Netherlands  ·  open to remote across the EU; preference: Netherlands and Spain',
   'test@example.com · +31 6 1234 5678 · linkedin.com/in/test · github.com/test',
 ].join('\n');
 
@@ -44,7 +44,7 @@ const base: ProfileSnapshot = {
   cvDoc: doc,
   cvErrors: [],
   cvText,
-  preferences: 'Senior roles in the Netherlands, Italy or Spain; remote EU.',
+  preferences: 'Senior roles remotely from the EU, with a preference for the Netherlands and Spain.',
   constraints: 'No US on-site.',
   background: 'Senior full-stack engineer.',
   applicant,
@@ -62,7 +62,7 @@ test('consistent profile has no warnings or errors', () => {
 });
 
 test('missing remote EU in cv.json is flagged against cv.txt and preferences', () => {
-  const drifted = { ...base, cvDoc: { ...doc, location: 'Utrecht, Netherlands  ·  open to Netherlands, Italy and Spain' } };
+  const drifted = { ...base, cvDoc: { ...doc, location: 'Utrecht, Netherlands  ·  open to the Netherlands and Spain' } };
   assert.deepEqual(codes(drifted), ['location-drift', 'preferences-drift']);
 });
 
