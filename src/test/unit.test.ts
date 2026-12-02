@@ -588,20 +588,26 @@ test('judgeLimit is small by default and honours the env override', () => {
   else process.env['JOBHOPPER_JUDGE_LIMIT'] = before;
 });
 
-test('US remote is eligible; on-site US is not', () => {
+test('US remote is eligible; on-site US and ISO look-alikes are not', () => {
   // The candidate is in the EU but will take a US employer's remote role when EU
   // citizens are eligible — the judge decides that from the description.
   assert.equal(isMarketEligible('Remote (US)'), true);
   assert.equal(isMarketEligible('US Remote'), true);
   assert.equal(isMarketEligible('Remote - United States'), true);
-  assert.equal(isMarketEligible('New York, NY (Remote)'), true);
-  assert.equal(isMarketEligible('Austin, TX', 'Remote'), true);
-  // On-site US stays out: the marker is what separates the two.
+  assert.equal(isMarketEligible('New York, NY, US (Remote)'), true);
+  // On-site US stays out: the remote marker is what separates the two.
   assert.equal(isMarketEligible('New York, NY'), false);
   assert.equal(isMarketEligible('Austin, TX', 'On-site'), false);
+  // A ", XX" suffix is an ISO collision, not a US signal: CA is Canada, IL Israel,
+  // ID Indonesia, CO Colombia (measured). Only an explicit US token counts.
+  assert.equal(isMarketEligible('Remote, CA'), false);
+  assert.equal(isMarketEligible('Remote - Tel Aviv, IL'), false);
+  assert.equal(isMarketEligible('Remote - Indonesia, ID'), false);
+  assert.equal(isMarketEligible('Austin, TX', 'Remote'), false);
+  // The pronoun must not read as the country.
+  assert.equal(isMarketEligible('Async; join us anywhere'), false);
   // India is not a stand-in for Indiana, and a bare "remote" is still ambiguous.
   assert.equal(isMarketEligible('IN / Remote (IN)'), false);
-  assert.equal(isMarketEligible('Bengaluru, IN', 'Remote'), false);
   assert.equal(isMarketEligible('Remote'), false);
   // The EU path is unchanged.
   assert.equal(isMarketEligible('Berlin, Germany', 'Remote'), true);
@@ -614,4 +620,16 @@ test('isFresh honours an explicit window, so a scan can ask for the last 2 days'
   assert.equal(isFresh('2026-11-29T12:00:00Z', now, 2), false);
   // The default stays the 30-day ingest floor.
   assert.equal(isFresh('2026-11-29T12:00:00Z', now), true);
+});
+
+test('a first-screen-only source is never purged for silence or age', () => {
+  const base = { judged: false, title: 'Software Engineer', location: 'Remote (US)', postedAt: '2026-01-01T00:00:00Z', lastSeen: null };
+  const now = new Date('2026-12-02T12:00:00Z');
+  // The same row from a normal board goes: stale by age, or unseen when a board
+  // that used to return it has gone quiet.
+  assert.equal(purgeReason({ ...base, source: 'greenhouse' }, now), 'stale');
+  assert.equal(purgeReason({ ...base, source: 'greenhouse', lastSeen: '2026-06-01T00:00:00Z' }, now), 'unseen');
+  // From YC or Wellfound, whose adapters only ever see the first screen, it stays.
+  assert.equal(purgeReason({ ...base, source: 'ycombinator' }, now), null);
+  assert.equal(purgeReason({ ...base, source: 'wellfound', lastSeen: '2026-01-01T00:00:00Z' }, now), null);
 });

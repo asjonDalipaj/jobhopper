@@ -218,6 +218,7 @@ export function purgeStaleAndOffMarket(): {
           postedAt: row.posted_at,
           lastSeen: row.last_seen,
           capped: row.capped === 1,
+          source: row.source,
           appliedAt: row.applied_at,
           judged: row.judged === 1,
         },
