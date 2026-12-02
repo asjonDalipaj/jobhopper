@@ -1830,3 +1830,15 @@ Left deliberately undone, in priority order:
   `scripts/probe-careers.mjs`: 60 domains -> 31 careers pages -> 8 fingerprinted -> **1 usable new board**
   (Airbus, 2 rows). One board per eight pages: a real channel, not a firehose. Common Crawl and crt.sh
   remain untried alternatives if this needs to scale.
+
+## Result — remote-EU profile policy + UI diagnosis (2026-12-02)
+
+- `cv.json`, `cv.txt`, `preferences.md` and `constraints.md` now say: remote across the EU, preference
+  Netherlands/Spain; Italy relocation language removed (Italy remains only in historical CV facts).
+- `applicant.json` consentRetention is false.
+- `profile doctor` reports **No drift found.**
+- Doctor now treats "remotely" as remote; fixtures updated.
+
+UI: the screenshot failure was `git pull` aborting the `&&` chain on divergent branches, so
+`npm run build && npm run ui` never ran. Current `main == origin/main` (`d02b14d`), `npm run ui` starts
+cleanly and `/api/status` returns `{ok:true, prep:true, display:true}` on port 3333.

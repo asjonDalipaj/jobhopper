@@ -38,7 +38,7 @@ const PLACES: Array<{ label: string; pattern: RegExp }> = [
   { label: 'Spain', pattern: /\b(spain|españa|espana|madrid|barcelona|valencia)\b/i },
   { label: 'Germany', pattern: /\b(germany|deutschland|berlin|munich|münchen)\b/i },
   { label: 'UK', pattern: /\b(uk|united kingdom|london)\b/i },
-  { label: 'Remote EU', pattern: /\bremote\b/i },
+  { label: 'Remote EU', pattern: /\bremote(?:ly)?\b/i },
 ];
 
 function placesIn(text: string): Set<string> {
