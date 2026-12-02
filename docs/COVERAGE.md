@@ -865,3 +865,40 @@ without notice. The honest reading: usable now, not something to put on a 3-hour
 per-company boards. YC is the better first adapter: structured JSON, no HTML parsing, a date to filter on,
 and 1,500 hiring companies behind it. Wellfound adds volume but its stability is a live question, so it
 wants a probe-and-degrade wrapper rather than an unconditional fetch.
+
+### Y Combinator is not a source a plain client can read (2026-12-02)
+
+The note above says "1,500 hiring companies, 6,316 open jobs, all readable without login". That is **not
+true for an HTTP client**, and the measurement is unambiguous.
+
+`ycombinator.com/jobs` renders an Inertia `data-page` payload with `props.jobPostings`, 20 per page — and
+**every page is a reshuffle of the same 34 postings**:
+
+| sample | raw postings | unique by id | unique by url | unique by title+company+location |
+|---|---|---|---|---|
+| 10 pages | 200 | **34** | **34** | **34** |
+| 80 pages | 1,600 | **34** | — | — |
+
+Uniqueness saturates by page 5 (20, 28, 33, 33, 34) and a session cookie changes nothing — no cookie is
+even issued. The ordering is not by date either: page 1 opens with a posting "almost 4 years" old, page 10
+with "3 months". So the earlier "newest-first paging works" assumption is false, and there is no cutoff to
+stop at.
+
+Of those 34 postings, against this repo's gates: **1 in-market** (`Barcelona, CT, ES`, marked "over 1
+year"), **2 fresh** (`IN / Remote (IN)`, `San Francisco / Remote (US)`), and **0 both**. There is no row
+here worth a registry entry, let alone a cron.
+
+The other doors are shut too:
+
+| route | result |
+|---|---|
+| `ycombinator.com/companies` | client-side search; payload carries only `env` and `currentBatch` |
+| `ycombinator.com/api/jobs`, `/jobs.json`, `/companies.json` | 404 |
+| `workatastartup.com/jobs`, `/companies` | **406 Not Acceptable**, 0 bytes |
+| query filters (`?locations=`, `?role=`) | ignored — the same 20 postings come back |
+
+**Decision: do not build the YC adapter.** It would be a request burner with a zero numerator, the same
+verdict Join earned. Doing YC meaningfully needs their private job API or a browser session that solves
+whatever `workatastartup.com` is refusing — a maintenance tax for a board whose EU-and-fresh intersection
+is empty. If YC companies matter later, the productive route is the *directory as a seed* (company
+domains) feeding the careers fingerprint, not their job listing.
