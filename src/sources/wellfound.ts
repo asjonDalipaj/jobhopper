@@ -1,7 +1,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessWorkplace } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
-import { isRelevantRole } from '../market.js';
+
 
 /**
  * Wellfound (ex-AngelList) job board.
@@ -17,6 +17,13 @@ import { isRelevantRole } from '../market.js';
  * posting date and the description live.
  */
 const LISTING = 'https://wellfound.com/jobs';
+/**
+ * A cheap pre-filter, not the role gate: it only exists to skip obvious
+ * non-engineering cards before a detail request. Using isRelevantRole here
+ * silently dropped `react-developer`, `swe` and `solutions-architect` before
+ * their details were ever fetched (measured). Ingest applies the real gate.
+ */
+const ROLE_HINT = /\b(engineer|engineering|developer|programmer|architect|swe|sre|sdet|devops|scientist|analyst|backend|frontend|full-?stack|software|ml|ai|data)\b/i;
 /** Detail requests are the cost; the listing only has ~49 cards. */
 const MAX_DETAILS = 25;
 const DETAIL_PAUSE_MS = 900;
@@ -97,7 +104,7 @@ export const wellfound: JobSource = {
     // Only the cards whose slug already reads like our kind of role earn a detail
     // request; the listing is 49 cards and the rest would be wasted fetches.
     const links = wellfoundLinks(await res.text())
-      .filter((link) => isRelevantRole(wellfoundSlugTitle(link)))
+      .filter((link) => ROLE_HINT.test(wellfoundSlugTitle(link)))
       .slice(0, MAX_DETAILS);
 
     const jobs: SourceJob[] = [];
@@ -105,7 +112,7 @@ export const wellfound: JobSource = {
       try {
         const detail = await fetchWithTimeout(`https://wellfound.com${link}`, {
           headers: { 'User-Agent': 'jobhopper/0.1' },
-        });
+        }, 10_000);
         if (!detail.ok) continue;
         const job = wellfoundJob(await detail.text(), link);
         if (job) jobs.push(job);

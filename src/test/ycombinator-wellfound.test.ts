@@ -118,3 +118,10 @@ test('wellfoundLocation falls back to the applicant requirement, then to nothing
   assert.equal(wellfoundLocation({ jobLocationType: 'TELECOMMUTE' }), 'Remote');
   assert.equal(wellfoundLocation({}), '');
 });
+
+test('ycPostedAt reads sub-day wording, which is what a 2-day window exists for', () => {
+  assert.equal(daysAgo(ycPostedAt('today', NOW)), 0);
+  assert.equal(daysAgo(ycPostedAt('yesterday', NOW)), 1);
+  assert.equal(daysAgo(ycPostedAt('5 hours', NOW)), 0);
+  assert.equal(daysAgo(ycPostedAt('2 hours ago', NOW)), 0);
+});

@@ -18,7 +18,7 @@ import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isMarketEligible, isFresh, isRelevantRole, UNDATED_SOURCES } from '../market.js';
+import { isMarketEligible, isFresh, isRelevantRole, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -241,7 +241,9 @@ export async function scanCompanies(
   // walk); their untouched rows must not age out as "unseen".
   const cappedBoards: Array<{ company: string; source: string }> = [];
   const skipped = { stale: 0, offMarket: 0, offRole: 0 };
-  const maxAgeDays = options.maxAgeDays ?? 30;
+  // A window wider than the ingest floor would write rows `cleanup` deletes as
+  // stale on its next run; a window narrower than a day is not a window.
+  const maxAgeDays = Math.min(Math.max(options.maxAgeDays ?? MAX_JOB_AGE_DAYS, 1), MAX_JOB_AGE_DAYS);
   const errors: ScanResult['errors'] = [];
   const stats: ScraperStats[] = [];
   let deadBoards: string[] = [];

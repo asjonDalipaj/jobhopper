@@ -954,3 +954,28 @@ description, per the profile's "if it is silent, keep it and put the ambiguity i
 So Wellfound earns its line, and YC does not yet: inside a 2-day window there is nothing fresh enough in a
 market the candidate can take. It stays wired because it costs ~3 requests and will catch a US-remote role
 the moment one appears.
+
+### What the review pair found in the US-remote gate (2026-12-02)
+
+Both reviewers ran on the feature and the first version was wrong in ways the happy path hid:
+
+| finding | consequence | fix |
+|---|---|---|
+| `US_STATE_CODE` matched `, CA`, `, IL`, `, ID`, `, CO`… | those are **Canada, Israel, Indonesia, Colombia** — remote rows from four continents were admitted as "US remote" | deleted; only an explicit `US` / `United States` / `USA` / `U.S.` token counts now |
+| the `US` token was case-insensitive | the pronoun matched: `"Async; join us anywhere"` → US | case-sensitive token |
+| Wellfound pre-filtered slugs through `isRelevantRole` | `react-developer`, `swe`, `solutions-architect`, `founding-engineer` were dropped **before** their detail was fetched — silently | a broad keyword pre-hint; ingest still applies the real gate |
+| `--days` wider than 30 wrote rows `cleanup` deletes as stale; narrower than 30 froze `last_seen` so `cleanup` later deleted live rows as `unseen` | a 45-day run could delete its own output, a 2-day run could delete rows it never looked at | window clamped to `[1, MAX_JOB_AGE_DAYS]`, and `PARTIAL_SOURCES` rows are never purged for silence |
+| YC's `createdAt` had no sub-day handling | `today`, `yesterday`, `5 hours` all parsed to `null` → the freshest postings were counted stale | parsed |
+| YC's entity decode ran one pass | a double-escaped payload threw and `fetchAll` returned `[]` with no error — a silent zero | decode to a fixpoint |
+| a failing page 2 threw away page 1's postings | partial loss on a flaky page | page 1 failing throws, later pages break and keep what was read |
+
+**Final 2-day run on the fixed code**: 94,861 postings fetched, 0 new (the first run had already inserted them), 74,245 off-market, 8,041 stale, 12,165 off-role, 4 quick-judged and 4 rejected. The board now carries **4 Wellfound rows**, all US remote:
+
+| company | role | location |
+|---|---|---|
+| QAtory | Senior QA Engineer, AI & Automation | Miami, Florida |
+| AG Coders | Lead Data Platform Engineer (Databricks) | Wyoming |
+| Ligatrix | Data Engineer (Contract, Remote US) | Sheridan, Wyoming |
+| RoomRounds | Independent Account Executive | New York |
+
+YC still contributes zero: inside a two-day window its only fresh postings were India-remote.

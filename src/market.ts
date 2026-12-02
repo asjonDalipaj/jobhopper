@@ -40,6 +40,12 @@ export const MAX_JOB_AGE_DAYS = 30;
  * applied rows are history and are never purged for age.
  */
 export const UNSEEN_RETENTION_DAYS = 7;
+/**
+ * Sources whose adapter can only ever read the first screen (measured 2026-12-02:
+ * YC serves the same 34 postings on every page, Wellfound the latest 49). Their
+ * silence is not evidence of delisting, so they are never purged as `unseen`.
+ */
+export const PARTIAL_SOURCES = new Set(['ycombinator', 'wellfound']);
 /** EURES' own request window (the EU feed republishes old vacancies in bulk). */
 export const TARGET_MARKET_MAX_AGE_DAYS = 3;
 
@@ -139,28 +145,18 @@ const REMOTE_EU_MATCHERS = REMOTE_EU_TERMS.map((term) => wholeWord(term));
  * from the description — this gate only has to stop *on-site* US rows, which it
  * does by requiring REMOTE_MARKER.
  *
- * "IN" is deliberately absent from the state list: it is India far more often
- * than Indiana in these feeds (measured on YC: "IN / Remote (IN)").
+ * Only an explicit US token counts. A `, CA`-style state suffix was tried and
+ * removed: `CA` is Canada, `IL` Israel, `ID` Indonesia, `CO` Colombia — the table
+ * was an ISO-code collision list (docs/COVERAGE.md).
  */
-const US_STATES = [
-  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IA',
-  'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH',
-  'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX',
-  'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
-];
-const REMOTE_US_TERMS = ['united states', 'usa', 'u.s.', 'u.s.a.', 'new york', 'san francisco', 'seattle', 'austin', 'boston', 'chicago', 'los angeles', 'denver', 'atlanta', 'miami', 'washington dc'];
+const REMOTE_US_TERMS = ['united states', 'united states of america', 'usa', 'u.s.', 'u.s.a.'];
 const REMOTE_US_MATCHERS = REMOTE_US_TERMS.map((term) => wholeWord(term));
-/** An uppercase US token ("Remote (US)") or a `, TX`-style state suffix. */
-const US_TOKEN = /(?:^|[,;(\/\s-])u\.?s\.?a?(?=$|[,;)\/\s-])/i;
-const US_STATE_CODE = new RegExp(`,\\s*(${US_STATES.join('|')})\\b`);
+/** An uppercase `US` token: "Remote (US)", "US Remote", "New York, US". */
+const US_TOKEN = /(?:^|[^\p{L}])US(?:$|[^\p{L}])/u;
 
 /** True when the text places the role in the US, in a form a feed actually uses. */
-export function mentionsUs(location: string | null | undefined, workplaceType?: string | null): boolean {
-  const raw = `${location ?? ''} ${workplaceType ?? ''}`;
-  const lower = raw.toLowerCase();
-  return (
-    REMOTE_US_MATCHERS.some((re) => re.test(lower)) || US_TOKEN.test(raw) || US_STATE_CODE.test(raw)
-  );
+export function mentionsUs(text: string): boolean {
+  return US_TOKEN.test(text) || REMOTE_US_MATCHERS.some((re) => re.test(text.toLowerCase()));
 }
 
 /** "remote", "work from home", "anywhere", "distributed" — how boards say remote. */
@@ -179,7 +175,7 @@ export function isRemoteEligible(
   const text = `${location ?? ''} ${workplaceType ?? ''}`;
   if (!REMOTE_MARKER.test(text)) return false;
   const lower = text.toLowerCase();
-  return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(location, workplaceType);
+  return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(text);
 }
 
 /**
@@ -228,6 +224,8 @@ export interface RetentionState {
    * the adapter, not about the posting, and neither may delete it.
    */
   capped?: boolean;
+  /** The row's source, for sources that never see their whole board. */
+  source?: string | null;
   judged: boolean;
 }
 
@@ -254,6 +252,8 @@ export function purgeReason(
   if (row.judged || row.appliedAt) return null;
   // The board never enumerated itself, so silence and age are not evidence.
   if (row.capped) return null;
+  // A first-screen-only source never saw the row's neighbours either.
+  if (row.source && PARTIAL_SOURCES.has(row.source)) return null;
   if (row.lastSeen) {
     const seen = new Date(row.lastSeen);
     // An unparsable last_seen is unknown, not old: keep and let the posted_at

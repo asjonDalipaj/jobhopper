@@ -40,13 +40,19 @@ export interface YcPosting {
 export function ycPayload(html: string): { jobPostings?: YcPosting[] } | null {
   const match = /data-page="([^"]+)"/s.exec(html);
   if (!match) return null;
-  // Inertia escapes the JSON twice: HTML entities, then the attribute quotes.
-  const decoded = match[1]
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
+  // Inertia escapes the JSON as HTML entities, and `&amp;` may itself be
+  // escaped, so decode to a fixpoint instead of in one pass.
+  let decoded = match[1];
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decoded
+      .replace(/&quot;/g, '"')
+      .replace(/&#0?39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+    if (next === decoded) break;
+    decoded = next;
+  }
   try {
     const parsed = JSON.parse(decoded) as { props?: { jobPostings?: YcPosting[] } };
     return parsed?.props ?? null;
@@ -68,10 +74,14 @@ const UNIT_DAYS: Record<string, number> = {
  */
 export function ycPostedAt(text: string | null | undefined, now = Date.now()): string | null {
   if (!text) return null;
-  const match = /(\d+|a|an|one)\s+(day|week|month|year)s?/i.exec(text);
+  // Sub-day wording matters: the freshest postings are the ones a 2-day window
+  // exists to catch, and they read "5 hours" / "today".
+  if (/^today$/i.test(text.trim())) return new Date(now).toISOString();
+  if (/^yesterday$/i.test(text.trim())) return new Date(now - 86_400_000).toISOString();
+  const match = /(\d+|a|an|one)\s+(hour|day|week|month|year)s?/i.exec(text);
   if (!match) return null;
   const amount = /^\d+$/.test(match[1]) ? Number(match[1]) : 1;
-  const unit = UNIT_DAYS[match[2].toLowerCase()];
+  const unit = match[2].toLowerCase() === 'hour' ? 1 / 24 : UNIT_DAYS[match[2].toLowerCase()];
   if (!unit) return null;
   return new Date(now - amount * unit * 86_400_000).toISOString();
 }
@@ -105,10 +115,17 @@ export const ycombinator: JobSource = {
   async fetchAll() {
     const byId = new Map<string, SourceJob>();
     for (let page = 1; page <= MAX_PAGES; page += 1) {
-      const res = await fetchWithTimeout(`https://www.ycombinator.com/jobs?page=${page}`, {
-        headers: { 'User-Agent': 'jobhopper/0.1' },
-      });
-      if (!res.ok) throw new Error(`ycombinator: HTTP ${res.status}`);
+      const res = await fetchWithTimeout(
+        `https://www.ycombinator.com/jobs?page=${page}`,
+        { headers: { 'User-Agent': 'jobhopper/0.1' } },
+        10_000,
+      );
+      // Page 1 failing means nothing was read and the run should say so; a later
+      // page failing must not throw away what the earlier pages already found.
+      if (!res.ok) {
+        if (page === 1) throw new Error(`ycombinator: HTTP ${res.status}`);
+        break;
+      }
       const postings = ycPayload(await res.text())?.jobPostings ?? [];
       if (!postings.length) break;
       const before = byId.size;
