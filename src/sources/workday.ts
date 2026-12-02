@@ -26,7 +26,7 @@ const PRIMARY_DETAILS = 20;
 /** Detail requests for "2 Locations" postings, whose country the list hides. */
 const VAGUE_DETAILS = 5;
 /** Extra detail requests for remote roles located in other EU countries. */
-const EU_DETAILS = 15;
+const REMOTE_DETAILS = 15;
 
 export function parseWorkdayToken(token: string): WorkdayToken {
   const parts = token.split('|');
@@ -52,7 +52,7 @@ export interface WorkdayListPage {
 }
 
 /** Which budget a list posting is worth spending a detail request on. */
-export type WorkdayLane = 'primary' | 'vague' | 'eu';
+export type WorkdayLane = 'primary' | 'vague' | 'remote';
 
 /**
  * Classify a list posting by its location text, without paying for the detail.
@@ -66,7 +66,7 @@ export function workdayLane(locationsText: string | null | undefined): WorkdayLa
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
-  if (isRemoteEligible(text)) return 'eu';
+  if (isRemoteEligible(text)) return 'remote';
   return null;
 }
 
@@ -162,7 +162,8 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
 /**
  * Turn a board's raw listing into the postings worth a detail request, in
  * priority order: IT/ES/NL round-robin first, then "2 Locations" (whose country
- * only the detail knows), then remote roles based in other EU countries.
+ * only the detail knows), then remote roles based elsewhere (EU, or US where the
+ * judge decides EU eligibility).
  *
  * Exported because the bug this replaced was invisible from the outside: a
  * primary posting whose location named no English country was classified and
@@ -171,7 +172,7 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
 export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; deferred: number } {
   const byCountry = new Map<TargetCountry, ListPosting[]>();
   const vague: ListPosting[] = [];
-  const eu: ListPosting[] = [];
+  const remote: ListPosting[] = [];
   const unattributed: ListPosting[] = [];
   const seen = new Set<string>();
 
@@ -180,7 +181,7 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
     seen.add(posting.externalPath);
     const lane = workdayLane(posting.locationsText);
     if (lane === 'vague') vague.push(posting);
-    else if (lane === 'eu') eu.push(posting);
+    else if (lane === 'remote') remote.push(posting);
     else if (lane === 'primary') {
       const country = targetCountryOf(posting.locationsText);
       if (!country) {
@@ -214,11 +215,11 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
   const planned = [
     ...ordered.slice(0, PRIMARY_DETAILS),
     ...vague.slice(0, VAGUE_DETAILS),
-    ...eu.slice(0, EU_DETAILS),
+    ...remote.slice(0, REMOTE_DETAILS),
   ];
   // Candidates the budget could not cover. Non-zero means this board stopped
   // short, so the caller must not read "not returned" as "delisted".
-  const deferred = ordered.length + vague.length + eu.length - planned.length;
+  const deferred = ordered.length + vague.length + remote.length - planned.length;
   return { planned, deferred };
 }
 

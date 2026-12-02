@@ -925,3 +925,32 @@ is not on the first page.
 Both would need a browser session to page past the first screen, and both are US-shaped. The honest
 conclusion after measuring three "obvious" sources (Join, YC, Wellfound) is that the productive road is the
 one already built: tenant slices → yield screen → careers fingerprint, not the famous directories.
+
+### YC and Wellfound are now sources (2026-12-02)
+
+Both were built despite the earlier "cancelled" verdict, because the candidate's scope changed: US remote
+roles open to EU citizens are now in scope, which is exactly what both boards carry. The adapters are
+honest about how little they can see.
+
+| | adapter | requests/run | what it can see |
+|---|---|---|---|
+| YC | `src/sources/ycombinator.ts` | ~3 (stops when a page adds nothing) | the same 34 unique postings |
+| Wellfound | `src/sources/wellfound.ts` | 1 + one per role-matching card (≤25) | the latest 49 cards, details via JSON-LD |
+
+**Gate change.** `isRemoteEligible` now accepts a remote posting placed in the US as well as in the EU —
+`mentionsUs()` reads an uppercase `US` token, `United States`/`USA`, major US hubs, or a `, TX`-style state
+code (with `IN` deliberately excluded: it is India more often than Indiana in these feeds). On-site US
+stays out, because the marker is what separates the two. The judge decides EU eligibility from the
+description, per the profile's "if it is silent, keep it and put the ambiguity in gaps".
+
+**Measured 2-day scan** (`scan -a --days 2`, the window added for this): 94,850 postings fetched,
+**1 new row**, 74,009 off-market, 8,152 stale, 12,262 off-role, 18 quick-judged of which 17 rejected.
+
+| source | rows |
+|---|---|
+| wellfound | **1** — Senior QA Engineer, AI & Automation · QAtory · Miami, Florida, US · Remote · posted today |
+| ycombinator | **0** — its two fresh postings were `IN / Remote (IN)` and a 30-day-old SF/US role |
+
+So Wellfound earns its line, and YC does not yet: inside a 2-day window there is nothing fresh enough in a
+market the candidate can take. It stays wired because it costs ~3 requests and will catch a US-remote role
+the moment one appears.

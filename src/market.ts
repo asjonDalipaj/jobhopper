@@ -133,14 +133,44 @@ const REMOTE_EU_TERMS = [
 
 const REMOTE_EU_MATCHERS = REMOTE_EU_TERMS.map((term) => wholeWord(term));
 
+/**
+ * US geography, for remote roles only. The candidate is in the EU but will take a
+ * US employer's remote job when EU citizens are eligible, which the judge decides
+ * from the description — this gate only has to stop *on-site* US rows, which it
+ * does by requiring REMOTE_MARKER.
+ *
+ * "IN" is deliberately absent from the state list: it is India far more often
+ * than Indiana in these feeds (measured on YC: "IN / Remote (IN)").
+ */
+const US_STATES = [
+  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IA',
+  'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH',
+  'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX',
+  'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+];
+const REMOTE_US_TERMS = ['united states', 'usa', 'u.s.', 'u.s.a.', 'new york', 'san francisco', 'seattle', 'austin', 'boston', 'chicago', 'los angeles', 'denver', 'atlanta', 'miami', 'washington dc'];
+const REMOTE_US_MATCHERS = REMOTE_US_TERMS.map((term) => wholeWord(term));
+/** An uppercase US token ("Remote (US)") or a `, TX`-style state suffix. */
+const US_TOKEN = /(?:^|[,;(\/\s-])u\.?s\.?a?(?=$|[,;)\/\s-])/i;
+const US_STATE_CODE = new RegExp(`,\\s*(${US_STATES.join('|')})\\b`);
+
+/** True when the text places the role in the US, in a form a feed actually uses. */
+export function mentionsUs(location: string | null | undefined, workplaceType?: string | null): boolean {
+  const raw = `${location ?? ''} ${workplaceType ?? ''}`;
+  const lower = raw.toLowerCase();
+  return (
+    REMOTE_US_MATCHERS.some((re) => re.test(lower)) || US_TOKEN.test(raw) || US_STATE_CODE.test(raw)
+  );
+}
+
 /** "remote", "work from home", "anywhere", "distributed" — how boards say remote. */
 const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|telecommut\w*|anywhere|distributed)\b/i;
 
 /**
- * True when a posting is remote AND based somewhere in the EU/EEA (see
- * REMOTE_EU_TERMS), i.e. a role a candidate living in Italy can actually take.
- * A bare "Remote" with no geography is not enough: it is as likely to mean
- * US-only, and the judge is a costly way to find out.
+ * True when a posting is remote AND based somewhere the candidate can work from:
+ * anywhere in the EU/EEA (REMOTE_EU_TERMS), or the US — where EU-eligibility is
+ * the judge's call, not the gate's. A bare "Remote" with no geography is still
+ * not enough: it is as likely to mean India-only.
  */
 export function isRemoteEligible(
   location: string | null | undefined,
@@ -149,7 +179,7 @@ export function isRemoteEligible(
   const text = `${location ?? ''} ${workplaceType ?? ''}`;
   if (!REMOTE_MARKER.test(text)) return false;
   const lower = text.toLowerCase();
-  return REMOTE_EU_MATCHERS.some((re) => re.test(lower));
+  return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(location, workplaceType);
 }
 
 /**
@@ -169,12 +199,16 @@ export function isMarketEligible(
  * (MAX_JOB_AGE_DAYS). A missing or unparsable date is treated as stale — we'd
  * rather drop an ambiguous posting than keep a possibly-ancient one.
  */
-export function isFresh(postedAt: string | null | undefined, now: Date = new Date()): boolean {
+export function isFresh(
+  postedAt: string | null | undefined,
+  now: Date = new Date(),
+  maxAgeDays = MAX_JOB_AGE_DAYS,
+): boolean {
   if (!postedAt) return false;
   const posted = new Date(postedAt);
   if (Number.isNaN(posted.getTime())) return false;
   const ageMs = now.getTime() - posted.getTime();
-  return ageMs <= MAX_JOB_AGE_DAYS * 24 * 60 * 60 * 1000;
+  return ageMs <= maxAgeDays * 24 * 60 * 60 * 1000;
 }
 
 export interface RetentionState {

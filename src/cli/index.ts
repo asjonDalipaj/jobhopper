@@ -361,7 +361,8 @@ program
   .option('-a, --aggregators', 'also pull whole-market remote aggregators (Remotive, RemoteOK)')
   .option('--verify', 'check board tokens first and skip dead ones')
   .option('--no-judge', 'skip the auto quick-judge/auto-reject pass on new postings')
-  .action(async (opts: { company?: string; aggregators?: boolean; verify?: boolean; judge?: boolean }) => {
+  .option('--days <n>', 'only ingest postings newer than n days (default: the 30-day floor)', Number)
+  .action(async (opts: { company?: string; aggregators?: boolean; verify?: boolean; judge?: boolean; days?: number }) => {
     ensureDirs();
     let list = DEFAULT_COMPANIES;
     if (opts.company) {
@@ -389,6 +390,7 @@ program
       verifyBoards: opts.verify,
       includeAggregators: opts.aggregators,
       judge: opts.judge,
+      maxAgeDays: opts.days && Number.isFinite(opts.days) && opts.days > 0 ? opts.days : undefined,
     });
     console.log(
       pc.green(`\nDone: ${result.fetched} postings fetched, ${result.inserted} new, total in DB: ${countJobs()}.`),
