@@ -421,6 +421,10 @@ appear with real dates; and the board can filter `>=75k` and agree with the judg
 - **2026-11-30 — YC is worth an adapter, Wellfound is not worth a cron.** Public structured pages at
   1,500 companies versus a TLS-bound anti-bot wall that needs a real browser and a login to read a job
   detail. One is a day of work, the other is a maintenance tax with a legal edge.
+- **2026-12-02 — Wellfound is reachable but US-shaped.** 49 unique postings behind an ignored `?page=`,
+  fresh dates (2 days–3 weeks), detail pages readable, robots allows both. But the cards carry no location
+  and 10 sampled detail pages were **0 in-market** (San Rafael, Chicago, Nashville, Sacramento, Atlanta,
+  stealth). Not worth an adapter for an EU search today.
 - **2026-12-02 — YC is not buildable, measured.** `ycombinator.com/jobs` serves the same 34 postings on
   every page (200 raw on 10 pages, 34 unique by id, url *and* title+company+location; 1,600 raw on 80
   pages, still 34), no cookie is issued, ordering is not by date, query filters are ignored, the company

@@ -902,3 +902,26 @@ verdict Join earned. Doing YC meaningfully needs their private job API or a brow
 whatever `workatastartup.com` is refusing — a maintenance tax for a board whose EU-and-fresh intersection
 is empty. If YC companies matter later, the productive route is the *directory as a seed* (company
 domains) feeding the careers fingerprint, not their job listing.
+
+### Wellfound, measured the same way (2026-12-02)
+
+The listing is reachable, but `?page=N` is ignored there too: three pages returned **48–49 links each and
+49 unique in total**, so a plain client sees one fixed page, not a catalogue. What that page does have is
+recency — the cards carry relative dates from "2 days ago" to "3 weeks ago" — and detail pages answer 200
+with a description and no sign-in wall.
+
+The fit is the problem. The listing cards carry **no location**, so it has to be read from the detail page,
+and a sample of ten detail pages returned **0 in-market**: San Rafael, Chicago, Nashville, Sacramento,
+Atlanta, and stealth startups with no stated location. Wellfound's audience is US-first, and its EU slice
+is not on the first page.
+
+**Verdict: neither YC nor Wellfound is worth an adapter for this market right now.**
+
+| | readable | postings a plain client can see | in-market |
+|---|---|---|---|
+| YC | yes | 34 unique, fixed | 1, a year old |
+| Wellfound | yes | 49 unique, fixed, fresh | 0 of 10 sampled |
+
+Both would need a browser session to page past the first screen, and both are US-shaped. The honest
+conclusion after measuring three "obvious" sources (Join, YC, Wellfound) is that the productive road is the
+one already built: tenant slices → yield screen → careers fingerprint, not the famous directories.
