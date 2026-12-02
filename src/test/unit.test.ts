@@ -172,7 +172,7 @@ test('isRemoteEligible rejects non-remote and non-EU postings', () => {
   assert.equal(isRemoteEligible('Berlin, Germany', 'Onsite'), false);
   assert.equal(isRemoteEligible('Berlin, Germany', null), false);
   // Remote, but outside the EU.
-  assert.equal(isRemoteEligible('Remote - United States', null), false);
+  assert.equal(isRemoteEligible('Remote - United States', null), true); // US remote is in scope now
   assert.equal(isRemoteEligible('Remote (India)', null), false);
   // A bare "Remote" names no geography, so it is not enough on its own.
   assert.equal(isRemoteEligible('Remote', 'Remote'), false);
@@ -586,4 +586,32 @@ test('judgeLimit is small by default and honours the env override', () => {
   assert.equal(judgeLimit(), 3);
   if (before === undefined) delete process.env['JOBHOPPER_JUDGE_LIMIT'];
   else process.env['JOBHOPPER_JUDGE_LIMIT'] = before;
+});
+
+test('US remote is eligible; on-site US is not', () => {
+  // The candidate is in the EU but will take a US employer's remote role when EU
+  // citizens are eligible — the judge decides that from the description.
+  assert.equal(isMarketEligible('Remote (US)'), true);
+  assert.equal(isMarketEligible('US Remote'), true);
+  assert.equal(isMarketEligible('Remote - United States'), true);
+  assert.equal(isMarketEligible('New York, NY (Remote)'), true);
+  assert.equal(isMarketEligible('Austin, TX', 'Remote'), true);
+  // On-site US stays out: the marker is what separates the two.
+  assert.equal(isMarketEligible('New York, NY'), false);
+  assert.equal(isMarketEligible('Austin, TX', 'On-site'), false);
+  // India is not a stand-in for Indiana, and a bare "remote" is still ambiguous.
+  assert.equal(isMarketEligible('IN / Remote (IN)'), false);
+  assert.equal(isMarketEligible('Bengaluru, IN', 'Remote'), false);
+  assert.equal(isMarketEligible('Remote'), false);
+  // The EU path is unchanged.
+  assert.equal(isMarketEligible('Berlin, Germany', 'Remote'), true);
+  assert.equal(isMarketEligible('Netherlands - Breda'), true);
+});
+
+test('isFresh honours an explicit window, so a scan can ask for the last 2 days', () => {
+  const now = new Date('2026-12-02T12:00:00Z');
+  assert.equal(isFresh('2026-12-01T12:00:00Z', now, 2), true);
+  assert.equal(isFresh('2026-11-29T12:00:00Z', now, 2), false);
+  // The default stays the 30-day ingest floor.
+  assert.equal(isFresh('2026-11-29T12:00:00Z', now), true);
 });

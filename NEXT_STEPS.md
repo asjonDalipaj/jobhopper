@@ -1852,3 +1852,23 @@ Left deliberately undone, in priority order:
 UI: the screenshot failure was `git pull` aborting the `&&` chain on divergent branches, so
 `npm run build && npm run ui` never ran. Current `main == origin/main` (`d02b14d`), `npm run ui` starts
 cleanly and `/api/status` returns `{ok:true, prep:true, display:true}` on port 3333.
+
+## US remote + YC/Wellfound sources (2026-12-02)
+
+**The ask.** Include US-remote roles open to EU citizens; put YC and Wellfound results on the board.
+
+**State of things.** Both boards are first-screen-only (measured 2026-12-02): YC serves the same 34
+postings on every page, Wellfound the latest 49 with `?page=` ignored. Both are US-shaped, which is fine
+now that US remote is in scope.
+
+**Done.**
+1. `constraints.md` — US remote for US employers, when EU citizens are eligible (judge decides; ambiguity
+   goes in "gaps").
+2. `src/market.ts` — `mentionsUs()` and the US branch of `isRemoteEligible`; on-site US still excluded.
+   The Workday `eu` lane renamed `remote`, since it now carries US rows too.
+3. `src/sources/ycombinator.ts`, `src/sources/wellfound.ts` — whole-market adapters, registered in the scan.
+4. `scan --days <n>` — an explicit freshness window for runs like this one.
+5. Two-day scan: 1 new row (Wellfound), YC 0, 167 tests green.
+
+**Next.** The 286 unjudged rows; `backfill`'s "no" is still never pruned from SQLite; Wellfound's
+`?page=` remains a browser-only problem if the latest-49 ever stops being enough.

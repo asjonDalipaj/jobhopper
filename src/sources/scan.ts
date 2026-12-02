@@ -13,6 +13,8 @@ import { successfactors } from './successfactors.js';
 import { remotive } from './remotive.js';
 import { remoteok } from './remoteok.js';
 import { careerjet } from './careerjet.js';
+import { ycombinator } from './ycombinator.js';
+import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
@@ -35,6 +37,8 @@ const SOURCES: Record<string, JobSource> = {
   [remotive.name]: remotive,
   [remoteok.name]: remoteok,
   [careerjet.name]: careerjet,
+  [ycombinator.name]: ycombinator,
+  [wellfound.name]: wellfound,
   [jooble.name]: jooble,
 };
 
@@ -68,7 +72,11 @@ export interface ScanResult {
  * Freshness here is the ingest floor (MAX_JOB_AGE_DAYS), not a 3-day window: a
  * live role stays posted for weeks, and age is handled by retention + ranking.
  */
-function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket: number; offRole: number }): boolean {
+function passesMarketFilter(
+  job: SourceJob,
+  skipped: { stale: number; offMarket: number; offRole: number },
+  maxAgeDays: number,
+): boolean {
   if (!isMarketEligible(job.location, job.workplaceType)) {
     skipped.offMarket++;
     return false;
@@ -76,7 +84,7 @@ function passesMarketFilter(job: SourceJob, skipped: { stale: number; offMarket:
   // A feed with no dates at all (see UNDATED_SOURCES) cannot be judged on age;
   // only its dateless rows are exempt, and liveness closes them instead.
   const undated = UNDATED_SOURCES.has(job.source);
-  if (!(undated && !job.postedAt) && !isFresh(job.postedAt)) {
+  if (!(undated && !job.postedAt) && !isFresh(job.postedAt, new Date(), maxAgeDays)) {
     skipped.stale++;
     return false;
   }
@@ -91,9 +99,10 @@ async function ingest(
   jobs: SourceJob[],
   insertedHere: Set<number>,
   skipped: { stale: number; offMarket: number; offRole: number },
+  maxAgeDays: number,
 ): Promise<void> {
   for (const job of jobs) {
-    if (!passesMarketFilter(job, skipped)) continue;
+    if (!passesMarketFilter(job, skipped, maxAgeDays)) continue;
     const result = upsertJob(normalize(job));
     if (result.created) insertedHere.add(result.id);
   }
@@ -186,6 +195,7 @@ async function fetchOne(
   insertedHere: Set<number>,
   skipped: { stale: number; offMarket: number; offRole: number },
   cappedBoards: Array<{ company: string; source: string }>,
+  maxAgeDays: number,
 ): Promise<void> {
   const source = SOURCES[company.ats];
   if (!source?.fetchCompany) {
@@ -199,7 +209,7 @@ async function fetchOne(
     const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
     if (capped) cappedBoards.push({ company: company.name, source: source.name });
     stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
-    await ingest(jobs, insertedHere, skipped);
+    await ingest(jobs, insertedHere, skipped, maxAgeDays);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     errors.push({ company: company.name, message });
@@ -222,6 +232,8 @@ export async function scanCompanies(
     judge?: boolean;
     /** How many new postings this run may judge (each costs provider tokens). */
     judgeLimit?: number;
+    /** Freshness window for this run; defaults to the 30-day ingest floor. */
+    maxAgeDays?: number;
   } = {},
 ): Promise<ScanResult> {
   const insertedHere: Set<number> = new Set();
@@ -229,6 +241,7 @@ export async function scanCompanies(
   // walk); their untouched rows must not age out as "unseen".
   const cappedBoards: Array<{ company: string; source: string }> = [];
   const skipped = { stale: 0, offMarket: 0, offRole: 0 };
+  const maxAgeDays = options.maxAgeDays ?? 30;
   const errors: ScanResult['errors'] = [];
   const stats: ScraperStats[] = [];
   let deadBoards: string[] = [];
@@ -252,7 +265,7 @@ export async function scanCompanies(
       while (queue.length) {
         const c = queue.shift();
         if (!c) return;
-        await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards);
+        await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays);
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
@@ -264,7 +277,7 @@ export async function scanCompanies(
         try {
           const jobs = await source.fetchAll();
           stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
-          await ingest(jobs, insertedHere, skipped);
+          await ingest(jobs, insertedHere, skipped, maxAgeDays);
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           errors.push({ company: source.name, message });

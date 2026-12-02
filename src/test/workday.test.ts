@@ -54,15 +54,15 @@ test('workdayLane puts IT/ES/NL first, and only remote jobs from elsewhere', () 
   // Country hidden by the list: the detail is the only way to find out.
   assert.equal(workdayLane('25 Locations'), 'vague');
   assert.equal(workdayLane('2 Locations'), 'vague');
-  // Elsewhere in the EU, but remote: worth a detail.
-  assert.equal(workdayLane('Remote - Germany'), 'eu');
-  assert.equal(workdayLane('Remote, Poland'), 'eu');
-  assert.equal(workdayLane('Work from home - Portugal'), 'eu');
+  // Remote and based elsewhere: worth a detail (EU, or US where the judge decides).
+  assert.equal(workdayLane('Remote - Germany'), 'remote');
+  assert.equal(workdayLane('Remote, Poland'), 'remote');
+  assert.equal(workdayLane('Work from home - Portugal'), 'remote');
   // Elsewhere and on-site: not something the candidate could take, so no detail.
   assert.equal(workdayLane('Berlin, Germany'), null);
   assert.equal(workdayLane('Croatia - Slavonski Brod'), null);
-  // Remote outside the EU is not eligible either.
-  assert.equal(workdayLane('Remote - United States'), null);
+  // Remote outside the EU/US is not eligible.
+  assert.equal(workdayLane('Remote - United States'), 'remote'); // US remote is in scope now
   assert.equal(workdayLane(''), null);
   assert.equal(workdayLane(null), null);
 });
