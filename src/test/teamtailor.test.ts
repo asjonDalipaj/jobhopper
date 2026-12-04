@@ -26,6 +26,7 @@ test('teamtailorJobsFromFeed maps JSON Feed items to SourceJob', () => {
         date_published: '2026-07-21T19:24:23+03:00',
         _jobposting: {
           description: '<p>We build tools.</p>',
+          baseSalary: { currency: 'EUR', value: { minValue: 60000, maxValue: 80000, unitText: 'YEAR' } },
           jobLocation: [{ address: { addressLocality: 'Barcelona', addressCountry: 'ES' } }],
         },
       },
@@ -42,7 +43,7 @@ test('teamtailorJobsFromFeed maps JSON Feed items to SourceJob', () => {
     workplaceType: null,
     employmentType: null,
     url: 'https://tradingview.teamtailor.com/jobs/8104980-data-architect',
-    description: 'We build tools.',
+    description: 'Salary: EUR 60,000-80,000 Yearly\n\nWe build tools.',
     postedAt: '2026-07-21T19:24:23+03:00',
   });
 });

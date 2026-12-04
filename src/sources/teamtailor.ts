@@ -1,6 +1,7 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
+import { formatMoney, withSalaryLine } from './salary.js';
 
 export interface TeamtailorPlace {
   '@type'?: string;
@@ -12,7 +13,11 @@ interface TeamtailorItem {
   title?: string;
   url?: string;
   date_published?: string;
-  _jobposting?: { description?: string; jobLocation?: TeamtailorPlace[] };
+  _jobposting?: {
+    description?: string;
+    jobLocation?: TeamtailorPlace[];
+    baseSalary?: { currency?: string; value?: { minValue?: number; maxValue?: number; value?: number; unitText?: string } };
+  };
 }
 
 /**
@@ -37,7 +42,15 @@ export function teamtailorJobsFromFeed(
     workplaceType: null,
     employmentType: null,
     url: item.url ?? null,
-    description: stripHtml(item._jobposting?.description ?? ''),
+    description: withSalaryLine(
+      stripHtml(item._jobposting?.description ?? ''),
+      formatMoney(
+        item._jobposting?.baseSalary?.value?.minValue ?? item._jobposting?.baseSalary?.value?.value,
+        item._jobposting?.baseSalary?.value?.maxValue,
+        item._jobposting?.baseSalary?.currency,
+        item._jobposting?.baseSalary?.value?.unitText,
+      ),
+    ),
     postedAt: item.date_published ?? null,
   }));
 }

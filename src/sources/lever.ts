@@ -11,12 +11,26 @@ interface LeverPosting {
   createdAt?: number | string;
   descriptionPlain?: string;
   description?: string;
+  descriptionBodyPlain?: string;
+  descriptionBody?: string;
+  additionalPlain?: string;
+  additional?: string;
   categories?: {
     commitment?: string;
     location?: string;
     team?: string;
     allLocations?: string | string[];
   };
+}
+
+/** Lever splits copy across intro, body and additional sections; keep all of it. */
+export function leverDescription(j: LeverPosting): string {
+  const sections = [
+    j.descriptionPlain ?? stripHtml(j.description ?? ''),
+    j.descriptionBodyPlain ?? stripHtml(j.descriptionBody ?? ''),
+    j.additionalPlain ?? stripHtml(j.additional ?? ''),
+  ];
+  return [...new Set(sections.map((section) => section.trim()).filter(Boolean))].join('\n\n');
 }
 
 /**
@@ -40,7 +54,7 @@ export const lever: JobSource = {
         j.categories?.location ??
         (Array.isArray(allLocations) ? allLocations.join('; ') : allLocations) ??
         '';
-      const desc = j.descriptionPlain ?? stripHtml(j.description ?? '');
+      const desc = leverDescription(j);
       return {
         externalId: String(j.id ?? `${company.token}-${title}`),
         source: 'lever',

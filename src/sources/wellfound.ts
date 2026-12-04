@@ -1,6 +1,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessWorkplace } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
+import { formatMoney, withSalaryLine } from './salary.js';
 
 
 /**
@@ -50,6 +51,7 @@ interface JsonLd {
   jobLocationType?: string;
   jobLocation?: Array<{ address?: { addressLocality?: string; addressRegion?: string; addressCountry?: string } }>;
   applicantLocationRequirements?: { name?: string } | string;
+  baseSalary?: { currency?: string; value?: { minValue?: number; maxValue?: number; value?: number; unitText?: string } };
 }
 
 /** The first JSON-LD block that describes a JobPosting. */
@@ -90,7 +92,15 @@ export function wellfoundJob(html: string, link: string): SourceJob | null {
     workplaceType: ld.jobLocationType === 'TELECOMMUTE' ? 'Remote' : guessWorkplace(location),
     employmentType: ld.employmentType ?? null,
     url: `https://wellfound.com${link}`,
-    description: stripHtml(ld.description ?? ''),
+    description: withSalaryLine(
+      stripHtml(ld.description ?? ''),
+      formatMoney(
+        ld.baseSalary?.value?.minValue ?? ld.baseSalary?.value?.value,
+        ld.baseSalary?.value?.maxValue,
+        ld.baseSalary?.currency,
+        ld.baseSalary?.value?.unitText,
+      ),
+    ),
     postedAt: datePosted,
   };
 }

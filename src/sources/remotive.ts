@@ -1,6 +1,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessWorkplace, guessEmployment } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
+import { withSalaryLine } from './salary.js';
 
 interface RemotiveJob {
   id?: number | string;
@@ -11,6 +12,7 @@ interface RemotiveJob {
   candidate_required_location?: string;
   publication_date?: string;
   description?: string;
+  salary?: string;
   tags?: string[];
 }
 
@@ -44,7 +46,7 @@ export const remotive: JobSource = {
           workplaceType: 'Remote',
           employmentType: guessEmployment(`${j.job_type ?? ''} ${desc.slice(0, 200)}`),
           url: j.url ?? undefined,
-          description: desc,
+          description: withSalaryLine(desc, j.salary),
           postedAt: j.publication_date ?? null,
         };
       });

@@ -1,6 +1,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessWorkplace, guessEmployment } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
+import { formatMoney, withSalaryLine } from './salary.js';
 
 interface RemoteOkJob {
   id?: string;
@@ -10,6 +11,8 @@ interface RemoteOkJob {
   location?: string;
   url?: string;
   description?: string;
+  salary_min?: number;
+  salary_max?: number;
   epoch?: number;
   tags?: string[];
 }
@@ -41,7 +44,10 @@ export const remoteok: JobSource = {
         workplaceType: 'Remote',
         employmentType: guessEmployment((j.tags ?? []).join(' ')),
         url: j.url ?? undefined,
-        description: stripHtml(j.description ?? ''),
+        description: withSalaryLine(
+          stripHtml(j.description ?? ''),
+          formatMoney(j.salary_min, j.salary_max, 'USD', 'Yearly'),
+        ),
         postedAt: j.epoch ? new Date(j.epoch * 1000).toISOString() : null,
       };
     });

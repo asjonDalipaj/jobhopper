@@ -1,6 +1,6 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
-import { fetchWithTimeout } from './html.js';
+import { fetchWithTimeout, stripHtml } from './html.js';
 
 export interface WorkableLocation {
   country?: string;
@@ -46,6 +46,20 @@ export function workableJobsFromResponse(
   }));
 }
 
+/** The legacy account feed carries the descriptions the v3 list omits. */
+interface WorkableDetailJob {
+  shortcode?: string;
+  description?: string;
+}
+
+export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<string, string> {
+  return new Map(
+    (body.jobs ?? [])
+      .filter((job): job is WorkableDetailJob & { shortcode: string; description: string } => Boolean(job.shortcode && job.description))
+      .map((job) => [job.shortcode, stripHtml(job.description)]),
+  );
+}
+
 /**
  * Fetch an employer's postings from Workable's public v3 endpoint:
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
@@ -63,6 +77,22 @@ export const workable: JobSource = {
     if (!res.ok) {
       throw new Error(`workable(${company.name}): HTTP ${res.status}`);
     }
-    return workableJobsFromResponse(company, (await res.json()) as { results?: WorkableJob[] });
+    const jobs = workableJobsFromResponse(company, (await res.json()) as { results?: WorkableJob[] });
+    try {
+      const detailRes = await fetchWithTimeout(
+        `https://www.workable.com/api/accounts/${encodeURIComponent(company.token)}?details=true`,
+        { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
+      );
+      if (detailRes.ok) {
+        const descriptions = workableDescriptions((await detailRes.json()) as { jobs?: WorkableDetailJob[] });
+        for (const job of jobs) {
+          const description = descriptions.get(job.externalId);
+          if (description) job.description = description;
+        }
+      }
+    } catch {
+      // The list is still usable; the details feed is an enrichment.
+    }
+    return jobs;
   },
 };

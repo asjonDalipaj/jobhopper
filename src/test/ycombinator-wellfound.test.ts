@@ -83,6 +83,7 @@ const DETAIL_HTML = `
     employmentType: 'FULL_TIME',
     hiringOrganization: { name: 'Acme' },
     description: '<p>Build things</p>',
+    baseSalary: { currency: 'USD', value: { minValue: 150000, maxValue: 180000, unitText: 'YEAR' } },
     datePosted: '2026-11-28T10:00:00Z',
     jobLocationType: 'TELECOMMUTE',
     jobLocation: [
@@ -109,6 +110,7 @@ test('wellfoundJob maps JSON-LD to a SourceJob', () => {
   assert.equal(job.location, 'New York, New York, United States');
   assert.equal(job.workplaceType, 'Remote');
   assert.equal(job.postedAt, '2026-11-28T10:00:00Z');
+  assert.match(job.description ?? '', /^Salary: USD 150,000-180,000 Yearly/);
   assert.match(job.description ?? '', /Build things/);
 });
 

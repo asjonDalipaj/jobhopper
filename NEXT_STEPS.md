@@ -1895,3 +1895,23 @@ the extractor fills them, but `buildUserPrompt` never includes them.
 - Live Hays judgment: **`no`** — "posted salary ... well below his hard constraint of above EUR 75,000"
   plus React/TypeScript vs Java stack gaps.
 - Existing rows with old fragments/salary null still need a re-scan/rejudge; new/refreshed rows use the fix.
+
+### Result — adapter salary audit (2026-12-04)
+
+| Adapter | Salary source | Result |
+|---|---|---|
+| Careerjet | separate `salary` + 2k fragment | fixed earlier |
+| Jooble | separate `salary` | fixed earlier |
+| RemoteOK | `salary_min/max` | now prefixed to description |
+| Remotive | `salary` | now prefixed |
+| Recruitee | `salary` object | now prefixed |
+| Lever | intro + body + additional | now keeps all three; was 96-char intro |
+| Workable | v3 list had no description | legacy `?details=true` feed now enriches descriptions (live 3,658 chars) |
+| Teamtailor | JSON-LD `baseSalary` | now prefixed |
+| Wellfound | JSON-LD `baseSalary` | now prefixed |
+| Greenhouse / Ashby | full content/description | salary visible when in body |
+| SmartRecruiters | detail `jobAd.sections` | salary visible when in body |
+| Workday / SuccessFactors / EURES | full description | salary visible when in body |
+| YC | `salaryRange` already included | no change |
+
+Tests: 174 passing. Existing rows still need a fresh scan/rejudge; the judge prompt now carries salary columns.
