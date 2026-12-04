@@ -1872,3 +1872,26 @@ now that US remote is in scope.
 
 **Next.** The 286 unjudged rows; `backfill`'s "no" is still never pruned from SQLite; Wellfound's
 `?page=` remains a browser-only problem if the latest-49 ever stops being enough.
+
+## Plan — make salary visible to the judge (2026-12-04)
+
+State: Careerjet returns `salary` plus `description`; the adapter requests the default 120-char fragment and
+drops `salary`, so the judge sees a thin fragment and says pay is unstated. The DB has salary columns and
+the extractor fills them, but `buildUserPrompt` never includes them.
+
+1. Careerjet: request a 2,000-char fragment and prepend the decoded salary string to the description.
+2. Judge: include `salary_min/max/currency/frequency` in the prompt; add a rule to compare stated pay to
+   the candidate's minimum.
+3. Snapshot/backfill target must carry salary fields; tests for salary formatting and Careerjet mapping.
+4. Live-check the Hays posting and a judge call so the verdict reflects 48k-60k vs the 75k floor.
+
+### Result — salary visible to the judge (2026-12-04)
+
+- Careerjet now requests a 2,000-char fragment and prepends the decoded salary field; the Hays posting maps
+  to a 2,004-char description starting `Salary: €48000 - 60000 per year`.
+- Jooble does the same with its `salary` field.
+- `buildUserPrompt` now emits `Salary: EUR 48,000-60,000 Yearly` from DB columns, and the prompt explicitly
+  tells the judge to compare stated pay against the candidate's pay floor.
+- Live Hays judgment: **`no`** — "posted salary ... well below his hard constraint of above EUR 75,000"
+  plus React/TypeScript vs Java stack gaps.
+- Existing rows with old fragments/salary null still need a re-scan/rejudge; new/refreshed rows use the fix.

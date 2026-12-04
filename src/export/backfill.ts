@@ -28,6 +28,10 @@ export function snapshotTarget(row: SnapshotRow): JudgeTarget {
     employmentType: row.employment_type ?? null,
     description: row.description ?? '',
     url: row.url ?? null,
+    salaryMin: row.salary_min ?? null,
+    salaryMax: row.salary_max ?? null,
+    salaryCurrency: row.salary_currency ?? null,
+    salaryFrequency: row.salary_frequency ?? null,
   };
 }
 
