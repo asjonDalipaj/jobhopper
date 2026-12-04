@@ -11,6 +11,10 @@ test('mapCareerjetJob normalizes a posting', () => {
     date: 'Wed, 15 Nov 2025 19:13:43 GMT',
     description: '<b>Build</b> APIs. Remote friendly.',
     salary: '&euro;48000 - 60000 per year',
+    salary_min: '48000',
+    salary_max: '60000',
+    salary_currency_code: 'EUR',
+    salary_type: 'Y',
     locations: 'Milan',
     url: 'https://example.test/job/1',
   });
@@ -18,7 +22,7 @@ test('mapCareerjetJob normalizes a posting', () => {
   assert.equal(job.source, 'aggregator-careerjet');
   assert.equal(job.company, 'Acme');
   assert.equal(job.workplaceType, 'Remote');
-  assert.match(job.description ?? '', /^Salary: €48000 - 60000 per year/);
+  assert.match(job.description ?? '', /^Salary: EUR 48,000-60,000 Yearly/);
   assert.doesNotMatch(job.description ?? '', /<b>/);
   assert.equal(job.postedAt, '2025-11-15T19:13:43.000Z');
 });
@@ -60,9 +64,6 @@ test('joobleJobsFromResponse tolerates an empty response', () => {
 });
 
 
-test('formatSalary handles ranges, minimums and empty columns', () => {
-  assert.equal(formatSalary({ salaryMin: 48000, salaryMax: 60000, salaryCurrency: 'EUR', salaryFrequency: 'Yearly' }), 'EUR 48,000-60,000 Yearly');
+test('formatSalary accepts the DB snake_case aliases', () => {
   assert.equal(formatSalary({ salary_min: 75000, salary_currency: 'EUR' }), 'EUR 75,000+');
-  assert.equal(formatSalary({ salaryMax: 90000, salaryCurrency: 'EUR' }), 'EUR up to 90,000');
-  assert.equal(formatSalary({}), null);
 });

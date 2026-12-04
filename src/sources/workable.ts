@@ -89,9 +89,12 @@ export const workable: JobSource = {
           const description = descriptions.get(job.externalId);
           if (description) job.description = description;
         }
+      } else {
+        console.warn(`workable(${company.name}): details HTTP ${detailRes.status}; keeping list descriptions`);
       }
-    } catch {
+    } catch (err) {
       // The list is still usable; the details feed is an enrichment.
+      console.warn(`workable(${company.name}): details failed; keeping list descriptions`, err);
     }
     return jobs;
   },

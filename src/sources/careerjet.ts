@@ -9,6 +9,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessEmployment, guessWorkplace } from './types.js';
 import { fetchWithTimeout, stripHtml } from './html.js';
+import { formatMoney, withSalaryLine } from './salary.js';
 import { loadConfig, resolveCareerjetAffid, resolveCareerjetApiKey } from '../config/config.js';
 import { aggregatorDue, markAggregator } from './throttle.js';
 
@@ -19,6 +20,10 @@ export interface CareerjetJob {
   description?: string;
   locations?: string;
   salary?: string;
+  salary_min?: string | number;
+  salary_max?: string | number;
+  salary_currency_code?: string;
+  salary_type?: string;
   url?: string;
 }
 
@@ -32,15 +37,6 @@ const LOCALES = ['it_IT', 'es_ES', 'nl_NL'];
 const KEYWORDS = ['software', 'developer', 'data engineer'];
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-function cleanText(value: string | undefined): string {
-  return stripHtml(value ?? '')
-    .replace(/&euro;/gi, '€')
-    .replace(/&pound;/gi, '£')
-    .replace(/&dollar;/gi, '$')
-    .replace(/&nbsp;/gi, ' ')
-    .trim();
-}
-
 function parseDate(value: string | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
@@ -51,9 +47,10 @@ export function mapCareerjetJob(job: CareerjetJob): SourceJob | null {
   const title = (job.title ?? '').trim();
   if (!title) return null;
   const company = (job.company ?? '').trim() || 'Unknown';
-  const salary = cleanText(job.salary);
-  const body = cleanText(job.description);
-  const description = [salary ? `Salary: ${salary}` : '', body].filter(Boolean).join('\n\n');
+  const structured = formatMoney(job.salary_min, job.salary_max, job.salary_currency_code, job.salary_type);
+  const salary = structured ?? stripHtml(job.salary ?? '');
+  const body = stripHtml(job.description ?? '');
+  const description = withSalaryLine(body, salary);
   const location = (job.locations ?? '').trim();
   const url = job.url?.trim() || undefined;
   return {

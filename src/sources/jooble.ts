@@ -7,6 +7,7 @@
 import type { JobSource, SourceJob } from './types.js';
 import { guessEmployment, guessWorkplace } from './types.js';
 import { fetchWithTimeout, stripHtml } from './html.js';
+import { withSalaryLine } from './salary.js';
 import { loadConfig, resolveJoobleKey } from '../config/config.js';
 import { aggregatorDue, markAggregator } from './throttle.js';
 
@@ -40,9 +41,9 @@ export function mapJoobleJob(job: JoobleJob): SourceJob | null {
   const title = (job.title ?? '').trim();
   if (!title) return null;
   const company = (job.company ?? '').trim() || 'Unknown';
-  const salary = (job.salary ?? '').trim();
+  const salary = stripHtml(job.salary ?? '');
   const body = stripHtml(job.snippet ?? '');
-  const description = [salary ? `Salary: ${salary}` : '', body].filter(Boolean).join('\n\n');
+  const description = withSalaryLine(body, salary);
   const location = (job.location ?? '').trim();
   const url = job.link?.trim() || undefined;
   return {
