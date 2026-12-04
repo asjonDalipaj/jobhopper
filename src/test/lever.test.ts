@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { leverAnswer } from '../apply/lever.js';
+import { leverDescription } from '../sources/lever.js';
 import type { ApplyContext } from '../apply/greenhouse.js';
 
 const ctx = {
@@ -26,4 +27,12 @@ test('leverAnswer maps Lever question labels to profile data', () => {
   assert.equal(leverAnswer('Salary expectations', ctx), 'EUR 80k');
   assert.equal(leverAnswer('Where are you currently based?', ctx), 'Utrecht, Netherlands');
   assert.equal(leverAnswer('Favourite colour?', ctx), null);
+});
+
+
+test('leverDescription keeps intro, body and additional sections', () => {
+  assert.equal(
+    leverDescription({ descriptionPlain: 'Intro', descriptionBody: '<p>Body</p>', additionalPlain: 'Additional' }),
+    'Intro\n\nBody\n\nAdditional',
+  );
 });

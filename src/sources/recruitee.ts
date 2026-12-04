@@ -1,6 +1,7 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
+import { formatMoney, withSalaryLine } from './salary.js';
 
 export interface RecruiteeOffer {
   id?: number | string;
@@ -10,6 +11,7 @@ export interface RecruiteeOffer {
   published_at?: string;
   careers_url?: string;
   description?: string;
+  salary?: { min?: number | null; max?: number | null; currency?: string | null; period?: string | null };
   locations?: Array<{ city?: string; country?: string; country_code?: string }>;
 }
 
@@ -39,7 +41,10 @@ export function recruiteeJobsFromResponse(
       workplaceType: null,
       employmentType: null,
       url: o.careers_url ?? (o.slug ? `https://${company.token}.recruitee.com/o/${o.slug}` : null),
-      description: stripHtml(o.description ?? ''),
+      description: withSalaryLine(
+        stripHtml(o.description ?? ''),
+        formatMoney(o.salary?.min, o.salary?.max, o.salary?.currency, o.salary?.period),
+      ),
       postedAt: o.published_at ?? null,
     }));
 }

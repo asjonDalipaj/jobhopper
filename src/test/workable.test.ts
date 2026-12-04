@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workableJobsFromResponse, workableLocation } from '../sources/workable.js';
+import { workableDescriptions, workableJobsFromResponse, workableLocation } from '../sources/workable.js';
 
 test('workableLocation joins every location as "City, Country" and keeps countryCode', () => {
   assert.equal(
@@ -58,4 +58,11 @@ test('workableJobsFromResponse tolerates missing optional fields and an empty bo
   assert.equal(job.location, '');
   assert.equal(job.url, 'https://apply.workable.com/x/j/AB12/');
   assert.equal(job.postedAt, null);
+});
+
+
+test('workableDescriptions enriches by shortcode and strips HTML', () => {
+  const map = workableDescriptions({ jobs: [{ shortcode: 'A1', description: '<p>Full body</p>' }, { shortcode: 'B2' }] });
+  assert.equal(map.get('A1'), 'Full body');
+  assert.equal(map.has('B2'), false);
 });
