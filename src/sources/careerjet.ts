@@ -8,7 +8,7 @@
  */
 import type { JobSource, SourceJob } from './types.js';
 import { guessEmployment, guessWorkplace } from './types.js';
-import { fetchWithTimeout } from './html.js';
+import { fetchWithTimeout, stripHtml } from './html.js';
 import { loadConfig, resolveCareerjetAffid, resolveCareerjetApiKey } from '../config/config.js';
 import { aggregatorDue, markAggregator } from './throttle.js';
 
@@ -32,6 +32,15 @@ const LOCALES = ['it_IT', 'es_ES', 'nl_NL'];
 const KEYWORDS = ['software', 'developer', 'data engineer'];
 const INTERVAL_MS = 6 * 60 * 60 * 1000;
 
+function cleanText(value: string | undefined): string {
+  return stripHtml(value ?? '')
+    .replace(/&euro;/gi, '€')
+    .replace(/&pound;/gi, '£')
+    .replace(/&dollar;/gi, '$')
+    .replace(/&nbsp;/gi, ' ')
+    .trim();
+}
+
 function parseDate(value: string | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
@@ -42,7 +51,9 @@ export function mapCareerjetJob(job: CareerjetJob): SourceJob | null {
   const title = (job.title ?? '').trim();
   if (!title) return null;
   const company = (job.company ?? '').trim() || 'Unknown';
-  const description = (job.description ?? '').trim();
+  const salary = cleanText(job.salary);
+  const body = cleanText(job.description);
+  const description = [salary ? `Salary: ${salary}` : '', body].filter(Boolean).join('\n\n');
   const location = (job.locations ?? '').trim();
   const url = job.url?.trim() || undefined;
   return {
@@ -74,6 +85,7 @@ async function query(
     locale_code: localeCode,
     keywords,
     page_size: '100',
+    fragment_size: '2000',
     sort: 'date',
     user_ip: process.env['CAREERJET_USER_IP'] ?? '127.0.0.1',
     user_agent: 'jobhopper/0.1',

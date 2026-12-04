@@ -17,6 +17,10 @@ test('snapshotTarget maps a snapshot row to the judge payload', () => {
     employment_type: 'Full-time',
     description: 'Build things',
     url: 'https://x.test/1',
+    salary_min: 48000,
+    salary_max: 60000,
+    salary_currency: 'EUR',
+    salary_frequency: 'Yearly',
   }));
   assert.deepEqual(target, {
     company: 'Acme',
@@ -26,6 +30,10 @@ test('snapshotTarget maps a snapshot row to the judge payload', () => {
     employmentType: 'Full-time',
     description: 'Build things',
     url: 'https://x.test/1',
+    salaryMin: 48000,
+    salaryMax: 60000,
+    salaryCurrency: 'EUR',
+    salaryFrequency: 'Yearly',
   });
   assert.equal(snapshotTarget(row()).workplaceType, null);
   assert.equal(snapshotTarget(row()).description, '');
