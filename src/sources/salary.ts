@@ -4,6 +4,8 @@ const PERIODS: Record<string, string> = {
   year: 'Yearly',
   yearly: 'Yearly',
   annual: 'Yearly',
+  annum: 'Yearly',
+  annually: 'Yearly',
   month: 'Monthly',
   monthly: 'Monthly',
   week: 'Weekly',
@@ -12,23 +14,42 @@ const PERIODS: Record<string, string> = {
   daily: 'Daily',
   hour: 'Hourly',
   hourly: 'Hourly',
+  biweekly: 'Bi-Weekly',
+  'bi-weekly': 'Bi-Weekly',
+  fortnightly: 'Bi-Weekly',
+  y: 'Yearly',
+  m: 'Monthly',
+  w: 'Weekly',
+  d: 'Daily',
+  h: 'Hourly',
 };
+
+type Amount = number | string | null | undefined;
+
+/** Zero and empty strings are "not stated" in these APIs; never format them. */
+function amount(value: Amount): number | null {
+  if (value == null) return null;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 /** Render a structured salary; null when both bounds are absent. */
 export function formatMoney(
-  min: number | null | undefined,
-  max: number | null | undefined,
+  min: Amount,
+  max: Amount,
   currency: string | null | undefined,
   period: string | null | undefined,
 ): string | null {
-  if (min == null && max == null) return null;
+  const low = amount(min);
+  const high = amount(max);
+  if (low == null && high == null) return null;
   const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
-  let amount: string;
-  if (min != null && max != null) amount = `${fmt(min)}-${fmt(max)}`;
-  else if (min != null) amount = `${fmt(min)}+`;
-  else amount = `up to ${fmt(max as number)}`;
-  const frequency = period ? PERIODS[period.toLowerCase()] ?? period : null;
-  return [currency?.trim(), amount, frequency].filter(Boolean).join(' ');
+  let bounds: string;
+  if (low != null && high != null) bounds = `${fmt(low)}-${fmt(high)}`;
+  else if (low != null) bounds = `${fmt(low)}+`;
+  else bounds = `up to ${fmt(high as number)}`;
+  const frequency = period ? PERIODS[period.toLowerCase()] ?? null : null;
+  return [currency?.trim(), bounds, frequency].filter(Boolean).join(' ');
 }
 
 /** Prefix a description with a salary line so the extractor/judge can see it. */

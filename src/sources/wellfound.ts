@@ -51,7 +51,12 @@ interface JsonLd {
   jobLocationType?: string;
   jobLocation?: Array<{ address?: { addressLocality?: string; addressRegion?: string; addressCountry?: string } }>;
   applicantLocationRequirements?: { name?: string } | string;
-  baseSalary?: { currency?: string; value?: { minValue?: number; maxValue?: number; value?: number; unitText?: string } };
+  baseSalary?: WellfoundBaseSalary | WellfoundBaseSalary[];
+}
+
+interface WellfoundBaseSalary {
+  currency?: string;
+  value?: number | { minValue?: number; maxValue?: number; value?: number; unitText?: string };
 }
 
 /** The first JSON-LD block that describes a JobPosting. */
@@ -83,6 +88,10 @@ export function wellfoundJob(html: string, link: string): SourceJob | null {
   const id = ld.identifier?.value ?? /\/jobs\/(\d+)/.exec(link)?.[1] ?? link;
   const location = wellfoundLocation(ld);
   const datePosted = ld.datePosted && Number.isFinite(Date.parse(ld.datePosted)) ? ld.datePosted : null;
+  const raw = ld.baseSalary;
+  const bs = Array.isArray(raw) ? raw[0] : raw;
+  const v = bs?.value;
+  const low = typeof v === 'number' ? v : v?.minValue ?? v?.value;
   return {
     externalId: `wf-${id}`,
     source: 'wellfound',
@@ -94,12 +103,7 @@ export function wellfoundJob(html: string, link: string): SourceJob | null {
     url: `https://wellfound.com${link}`,
     description: withSalaryLine(
       stripHtml(ld.description ?? ''),
-      formatMoney(
-        ld.baseSalary?.value?.minValue ?? ld.baseSalary?.value?.value,
-        ld.baseSalary?.value?.maxValue,
-        ld.baseSalary?.currency,
-        ld.baseSalary?.value?.unitText,
-      ),
+      formatMoney(low, typeof v === 'number' ? undefined : v?.maxValue, bs?.currency, typeof v === 'number' ? undefined : v?.unitText),
     ),
     postedAt: datePosted,
   };

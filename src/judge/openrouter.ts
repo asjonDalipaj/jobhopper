@@ -2,6 +2,7 @@ import type { Verdict } from '../db/types.js';
 import { chatJson } from './client.js';
 import { gatherProfile } from '../profile/cv.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
+import { formatMoney } from '../sources/salary.js';
 
 export interface JudgeResult {
   verdict: Verdict;
@@ -35,17 +36,12 @@ export interface JudgeTarget extends SalaryLike {
 
 /** Human-readable salary line for the judge; null when the columns are empty. */
 export function formatSalary(target: SalaryLike): string | null {
-  const min = target.salaryMin ?? target.salary_min ?? null;
-  const max = target.salaryMax ?? target.salary_max ?? null;
-  if (min === null && max === null) return null;
-  const currency = (target.salaryCurrency ?? target.salary_currency ?? '').trim();
-  const frequency = (target.salaryFrequency ?? target.salary_frequency ?? '').trim();
-  const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
-  let amount: string;
-  if (min !== null && max !== null) amount = `${fmt(min)}-${fmt(max)}`;
-  else if (min !== null) amount = `${fmt(min)}+`;
-  else amount = `up to ${fmt(max as number)}`;
-  return [currency, amount, frequency].filter(Boolean).join(' ');
+  return formatMoney(
+    target.salaryMin ?? target.salary_min ?? null,
+    target.salaryMax ?? target.salary_max ?? null,
+    target.salaryCurrency ?? target.salary_currency ?? null,
+    target.salaryFrequency ?? target.salary_frequency ?? null,
+  );
 }
 
 const EXTRACTION_PROMPT = `Extract structured fields from this job posting. Return only JSON:
@@ -153,7 +149,7 @@ Rules:
 - "fair": a realistic stretch — relevant but with meaningful gaps to address.
 - "weak": tangentially relevant; several required skills/experience missing.
 - "no": unrelated, mismatched seniority, or violates an explicit constraint (e.g., junior role, US on-site only when candidate wants NL, etc.).
-- If a Salary line is present, compare it against the candidate's pay constraint; never claim the salary is unstated.
+- If a Salary line is present, compare it against the candidate's pay constraint; never claim the salary is unstated. Annualize Hourly/Daily/Weekly/Monthly figures before comparing them to an annual floor.
 - Be honest and specific. Reference the candidate's actual background. Do not inflate.
 - Reply with ONLY the JSON object, no markdown fences, no commentary.`;
 
@@ -164,13 +160,14 @@ function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherP
   if (profile.preferences.trim()) sections.push(`=== CANDIDATE PREFERENCES ===\n${profile.preferences.trim()}`);
   if (profile.constraints.trim()) sections.push(`=== CANDIDATE CONSTRAINTS (HARD RULES) ===\n${profile.constraints.trim()}`);
 
+  const salary = formatSalary(target);
   const jobParts = [
     `Company: ${target.company}`,
     `Title: ${target.title}`,
     `Location: ${target.location || 'n/a'}`,
     `Workplace: ${target.workplaceType || 'n/a'}`,
     `Employment: ${target.employmentType || 'n/a'}`,
-    formatSalary(target) ? `Salary: ${formatSalary(target)}` : null,
+    salary ? `Salary: ${salary}` : null,
     target.url ? `Link: ${target.url}` : null,
   ]
     .filter(Boolean)

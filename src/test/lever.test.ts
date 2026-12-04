@@ -30,9 +30,15 @@ test('leverAnswer maps Lever question labels to profile data', () => {
 });
 
 
-test('leverDescription keeps intro, body and additional sections', () => {
+test('leverDescription keeps opening, body, lists and additional without duplicating the body', () => {
   assert.equal(
-    leverDescription({ descriptionPlain: 'Intro', descriptionBody: '<p>Body</p>', additionalPlain: 'Additional' }),
-    'Intro\n\nBody\n\nAdditional',
+    leverDescription({
+      openingPlain: 'Intro',
+      descriptionPlain: 'Intro plus the whole body',
+      descriptionBody: '<p>Body</p>',
+      lists: [{ text: 'Requirements', content: '<li>Ship</li>' }],
+      additionalPlain: 'Additional',
+    }),
+    'Intro\n\nBody\n\nShip\n\nAdditional',
   );
 });

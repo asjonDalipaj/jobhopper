@@ -13,8 +13,11 @@ interface LeverPosting {
   description?: string;
   descriptionBodyPlain?: string;
   descriptionBody?: string;
+  openingPlain?: string;
+  opening?: string;
   additionalPlain?: string;
   additional?: string;
+  lists?: Array<{ text?: string; content?: string }>;
   categories?: {
     commitment?: string;
     location?: string;
@@ -26,11 +29,14 @@ interface LeverPosting {
 /** Lever splits copy across intro, body and additional sections; keep all of it. */
 export function leverDescription(j: LeverPosting): string {
   const sections = [
-    j.descriptionPlain ?? stripHtml(j.description ?? ''),
+    j.openingPlain ?? stripHtml(j.opening ?? ''),
     j.descriptionBodyPlain ?? stripHtml(j.descriptionBody ?? ''),
+    ...(j.lists ?? []).map((list) => stripHtml(list.content ?? list.text ?? '')),
     j.additionalPlain ?? stripHtml(j.additional ?? ''),
   ];
-  return [...new Set(sections.map((section) => section.trim()).filter(Boolean))].join('\n\n');
+  const text = sections.map((section) => section.trim()).filter(Boolean).join('\n\n');
+  // Older payloads only had the combined description; use it when no split exists.
+  return text || (j.descriptionPlain ?? stripHtml(j.description ?? ''));
 }
 
 /**

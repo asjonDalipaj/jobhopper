@@ -3,7 +3,12 @@ import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
 import { formatMoney, withSalaryLine } from './salary.js';
 
-export interface TeamtailorPlace {
+export interface TeamtailorBaseSalary {
+  currency?: string;
+  value?: number | { minValue?: number; maxValue?: number; value?: number; unitText?: string };
+}
+
+interface TeamtailorPlace {
   '@type'?: string;
   address?: { addressLocality?: string; addressCountry?: string };
 }
@@ -16,7 +21,7 @@ interface TeamtailorItem {
   _jobposting?: {
     description?: string;
     jobLocation?: TeamtailorPlace[];
-    baseSalary?: { currency?: string; value?: { minValue?: number; maxValue?: number; value?: number; unitText?: string } };
+    baseSalary?: TeamtailorBaseSalary | TeamtailorBaseSalary[];
   };
 }
 
@@ -33,26 +38,27 @@ export function teamtailorJobsFromFeed(
   company: Pick<CompanyEntry, 'name' | 'token'>,
   feed: { items?: TeamtailorItem[] },
 ): SourceJob[] {
-  return (feed.items ?? []).map((item) => ({
-    externalId: item.id ?? item.url ?? `${company.token}-${item.title ?? 'untitled'}`,
-    source: 'teamtailor',
-    company: company.name,
-    title: item.title ?? 'Untitled',
-    location: teamtailorLocation(item._jobposting?.jobLocation),
-    workplaceType: null,
-    employmentType: null,
-    url: item.url ?? null,
-    description: withSalaryLine(
-      stripHtml(item._jobposting?.description ?? ''),
-      formatMoney(
-        item._jobposting?.baseSalary?.value?.minValue ?? item._jobposting?.baseSalary?.value?.value,
-        item._jobposting?.baseSalary?.value?.maxValue,
-        item._jobposting?.baseSalary?.currency,
-        item._jobposting?.baseSalary?.value?.unitText,
+  return (feed.items ?? []).map((item) => {
+    const raw = item._jobposting?.baseSalary;
+    const bs = Array.isArray(raw) ? raw[0] : raw;
+    const v = bs?.value;
+    const low = typeof v === 'number' ? v : v?.minValue ?? v?.value;
+    return {
+      externalId: item.id ?? item.url ?? `${company.token}-${item.title ?? 'untitled'}`,
+      source: 'teamtailor',
+      company: company.name,
+      title: item.title ?? 'Untitled',
+      location: teamtailorLocation(item._jobposting?.jobLocation),
+      workplaceType: null,
+      employmentType: null,
+      url: item.url ?? null,
+      description: withSalaryLine(
+        stripHtml(item._jobposting?.description ?? ''),
+        formatMoney(low, typeof v === 'number' ? undefined : v?.maxValue, bs?.currency, typeof v === 'number' ? undefined : v?.unitText),
       ),
-    ),
-    postedAt: item.date_published ?? null,
-  }));
+      postedAt: item.date_published ?? null,
+    };
+  });
 }
 
 /**

@@ -11,7 +11,7 @@ export interface RecruiteeOffer {
   published_at?: string;
   careers_url?: string;
   description?: string;
-  salary?: { min?: number | null; max?: number | null; currency?: string | null; period?: string | null };
+  salary?: { min?: number | string | null; max?: number | string | null; currency?: string | null; period?: string | null };
   locations?: Array<{ city?: string; country?: string; country_code?: string }>;
 }
 
