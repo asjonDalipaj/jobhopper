@@ -1915,3 +1915,58 @@ the extractor fills them, but `buildUserPrompt` never includes them.
 | YC | `salaryRange` already included | no change |
 
 Tests: 174 passing. Existing rows still need a fresh scan/rejudge; the judge prompt now carries salary columns.
+
+## Plan — Cloudflare challenge on aggregator links (2026-12-04)
+
+**Symptom.** Clicking Apply on a Careerjet-sourced Hays row opens `jobviewtrack.com`, which 302s to
+`www.opcionempleo.com/clk/...`; Cloudflare shows “Verificación requerida” and the user switches browsers
+to get through. The link is a plain `target=_blank rel=noopener noreferrer` anchor, so this is not a
+referrer or local-server bug. Default browser is Brave; Firefox is also installed. Brave Shields/cookies,
+an extension, or a VPN profile can make the challenge loop; another browser often has a valid
+`cf_clearance` cookie.
+
+**Non-goal.** Do not bypass, solve, or proxy the Cloudflare challenge. It is the site's anti-bot control.
+
+**Immediate workaround (no code).**
+1. In Brave, allow cookies/scripts for `opcionempleo.com` (Shields down for that site), clear its site
+   data, and retry. Check VPN/extensions if it still loops.
+2. Or use Firefox for these links. A global switch is reversible:
+   `xdg-settings set default-web-browser firefox.desktop`
+3. Copy the final URL from the address bar into the working browser.
+
+**Product plan (when approved).**
+1. Add `web/src/utils/linkPolicy.ts`: classify direct ATS links vs aggregator/Cloudflare hosts
+   (`jobviewtrack.com`, `opcionempleo.com`, known Careerjet redirects); return a label and notice.
+2. Add a small link-out notice for aggregator links: “This posting goes through an aggregator; Cloudflare
+   may ask you to verify. Read the details here or copy the link to another browser.” Actions: Copy link,
+   Open anyway, Details. Do not auto-open.
+3. Use the existing Details expansion as the primary in-app path; rename the aggregator CTA from “Apply” to
+   “Open posting”. Direct ATS links keep the current Apply behavior.
+4. Reuse the same policy in `PrepDialog`’s Posting link; add Copy link.
+5. Keep copy-only handoff; no server-side fetch or browser automation for Cloudflare.
+6. Longer term: prefer a direct employer URL when an adapter/API supplies one; never fabricate one from an
+   aggregator redirect.
+
+**Tests / acceptance.**
+- Unit-test the host classifier (direct, aggregator, null, case, query).
+- Playwright: aggregator card shows notice, copy works, Details remains readable, no external navigation
+  before “Open anyway”; direct ATS card unchanged.
+- `web npm run lint && npm run build`, `npm test`, `npm run build`.
+- The user can inspect salary/description without leaving the app; the challenge is acknowledged, not
+  bypassed.
+
+**Out of scope.** Guaranteeing a specific external site loads; changing the user's default browser from
+the web app; resolving Careerjet redirects server-side.
+
+### Result — salary review fixes (2026-12-04)
+
+Addressed the review pair findings:
+
+- `formatMoney` treats zero/empty salary bounds as absent; RemoteOK `0/0` no longer produces `USD 0-0` and no longer risks auto-pruning rows.
+- Recruitee string bounds are coerced; Teamtailor/Wellfound accept bare-number or array `baseSalary.value`.
+- Lever now uses `openingPlain` + `descriptionBodyPlain` + `lists` + `additionalPlain`, avoiding the duplicated body and recovering requirements.
+- Careerjet uses `salary_min/max/currency/type` when present, falling back to the display string.
+- Workable details failures are logged instead of silently swallowed.
+- Judge prompt annualizes hourly/daily/weekly/monthly pay before comparing to the annual floor.
+- `formatSalary` now delegates to `formatMoney`; period aliases include ANNUM and bi-weekly.
+- Tests cover zero/string bounds and real Lever field semantics. 174 passing.
