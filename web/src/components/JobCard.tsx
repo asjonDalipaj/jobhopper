@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink, ChevronDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
+import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
 import type { Job } from '../types';
+import type { Thumb } from '../utils/feedback';
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { formatDate, formatSalary, isNewJob } from '../utils';
@@ -21,11 +22,14 @@ interface JobCardProps {
   onPrep?: (job: Job) => void;
   /** Marks the job applied, or clears a mark made on this device. */
   onToggleApplied: (job: Job) => void;
+  /** This device's 👍/👎 on the job, if any. */
+  thumb?: Thumb;
+  onThumb: (job: Job, thumb: Thumb) => void;
 }
 
 const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-tint-lilac', 'card-tint-slate', 'card-tint-peach'];
 
-export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied }) => {
+export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, thumb, onThumb }) => {
   const [expanded, setExpanded] = useState(false);
   const tint = cardTints[index % cardTints.length];
   const isNewRow = isNewJob(job);
@@ -140,16 +144,32 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               : 'Auto-fill & apply'}
         </button>
 
-        {/* Hidden until hover/focus; always shown on touch. Snapshot marks can't be cleared. */}
-        {!job.applied_at && (
-          <button
-            type="button"
-            onClick={() => onToggleApplied(job)}
-            className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
-          >
-            <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
-          </button>
-        )}
+        {/* Hidden until hover/focus; always shown on touch, and a given thumb stays visible. Snapshot applied marks can't be cleared here. */}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          {!job.applied_at ? (
+            <button
+              type="button"
+              onClick={() => onToggleApplied(job)}
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
+            >
+              <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
+            </button>
+          ) : <span />}
+          <div className="flex items-center gap-1" role="group" aria-label="Rate this match">
+            {(['up', 'down'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => onThumb(job, value)}
+                aria-pressed={thumb === value}
+                aria-label={value === 'up' ? 'Good match' : 'Poor match'}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-soft transition-opacity hover:bg-white/55 ${thumb === value ? 'bg-white/70 text-ink opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
+              >
+                {value === 'up' ? <ThumbsUp className="h-4 w-4" /> : <ThumbsDown className="h-4 w-4" />}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <AnimatePresence initial={false}>
           {expanded && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }} className="overflow-hidden">

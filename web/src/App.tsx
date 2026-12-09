@@ -8,6 +8,7 @@ import { matchesLocation, getLocationFilterOptions } from './data/locations';
 import type { Job, FilterState } from './types';
 import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
+import { feedbackKey, feedbackExport, loadFeedback, saveFeedback, toggleThumb, type Thumb, type FeedbackMap } from './utils/feedback';
 import { loadFilters, saveFilters } from './utils/filterUrl';
 import { ApplyToast } from './components/ApplyToast';
 import { PrepDialog } from './components/PrepDialog';
@@ -40,6 +41,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
+  const [feedback, setFeedback] = useState<FeedbackMap>(() => loadFeedback());
   const [toastJob, setToastJob] = useState<Job | null>(null);
   const [showActivity, setShowActivity] = useState(false);
   const [prepBase, setPrepBase] = useState<string | null>(null);
@@ -84,6 +86,20 @@ export function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source: job.source, externalId: job.external_id, appliedAt }),
     }).catch(() => undefined);
+  };
+
+  const rateJob = (job: Job, thumb: Thumb) =>
+    setFeedback((prev) => {
+      const next = toggleThumb(prev, feedbackKey(job), thumb);
+      saveFeedback(next);
+      return next;
+    });
+
+  const downloadFeedback = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(feedbackExport(feedback), null, 2)], { type: 'application/json' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'feedback.json' });
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   /** Card button: mark applied, or clear a mark made on this device (the card's whole group, as appliedAtFor reads it). */
@@ -425,6 +441,7 @@ export function App() {
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
+              {Object.keys(feedback).length > 0 && <button type="button" onClick={downloadFeedback} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download feedback ({Object.keys(feedback).length})</button>}
               <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
                 <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
@@ -439,7 +456,7 @@ export function App() {
               <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
             ) : filteredJobs.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} />)}
+                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} />)}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
