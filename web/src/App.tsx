@@ -117,13 +117,14 @@ export function App() {
       saveApplied(next);
       return next;
     });
-    // Clear the local DB's flag too (a no-op on the static site). Keys are `source-external_id`; a source has no dash.
-    for (const key of keys) {
-      const dash = key.indexOf('-');
+    // Clear the local DB's flag too (a no-op on the static site). Members are matched against the loaded rows:
+    // splitting a `source-external_id` key is unsafe, since sources like "aggregator-jooble" contain dashes.
+    const members = new Set(keys);
+    for (const member of jobs.filter((j) => members.has(appliedKey(j)))) {
       void fetch('/api/applied', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: key.slice(0, dash), externalId: key.slice(dash + 1), appliedAt: null }),
+        body: JSON.stringify({ source: member.source, externalId: member.external_id, appliedAt: null }),
       }).catch(() => undefined);
     }
   };

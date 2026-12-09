@@ -73,3 +73,11 @@ test('the explanation is kept when the model names the key "reason" instead of "
 test('a verdict whose explanation is blank gets a stand-in, so it is not re-judged on every scan', () => {
   assert.ok(parseVerdict(JSON.stringify({ verdict: 'fair', reasoning: '  ' })).reasoning.length > 0);
 });
+
+test('a quick judgment does not erase the score of an earlier full one', () => {
+  upsertJob({ source: 'ashby', externalId: 's-3', company: 'Acme', title: 'Dev', location: 'Remote', description: 'd', postedAt: null });
+  const id = listJobs({ limit: 20 }).find((r) => r.external_id === 's-3')!.id;
+  storeJudgment({ jobId: id, verdict: 'fair', reasoning: 'r', model: 'm', score: 66 });
+  storeJudgment({ jobId: id, verdict: 'fair', reasoning: 'r', model: 'q', quick: true });
+  assert.equal(listJobs({ limit: 20 }).find((r) => r.external_id === 's-3')?.score, 66);
+});

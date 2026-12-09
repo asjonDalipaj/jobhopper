@@ -21,7 +21,7 @@ export function storeJudgment(input: StoreJudgmentInput): void {
          reasoning = excluded.reasoning,
          model = excluded.model,
          quick = excluded.quick,
-         score = excluded.score,
+         score = COALESCE(excluded.score, CASE WHEN excluded.quick = 1 THEN judgments.score END),
          judged_at = datetime('now')`,
     )
     .run(input.jobId, input.verdict, input.reasoning, input.model, input.quick ? 1 : 0, input.score ?? null);
