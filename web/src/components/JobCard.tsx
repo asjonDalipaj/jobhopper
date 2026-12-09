@@ -19,11 +19,13 @@ interface JobCardProps {
   prepState?: 'none' | 'ready' | 'running' | 'waiting' | 'submitted';
   /** Fired when the Auto-fill button is clicked. */
   onPrep?: (job: Job) => void;
+  /** Marks the job applied, or clears a mark made on this device. */
+  onToggleApplied: (job: Job) => void;
 }
 
 const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-tint-lilac', 'card-tint-slate', 'card-tint-peach'];
 
-export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep }) => {
+export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied }) => {
   const [expanded, setExpanded] = useState(false);
   const tint = cardTints[index % cardTints.length];
   const isNewRow = isNewJob(job);
@@ -37,7 +39,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
   return (
     <motion.article
       layout
-      className={`job-card ${tint} flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-black/5 p-5 transition-shadow hover:shadow-md sm:p-6`}
+      className={`job-card group ${tint} flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-black/5 p-5 transition-shadow hover:shadow-md sm:p-6`}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="company-mark flex h-12 w-12 items-center justify-center rounded-full bg-white/85 text-ink shadow-sm" aria-hidden="true">
@@ -132,6 +134,17 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               ? 'Waiting for you to submit…'
               : 'Auto-fill & apply'}
         </button>
+
+        {/* Hidden until hover/focus; always shown on touch. Snapshot marks can't be cleared. */}
+        {!job.applied_at && (
+          <button
+            type="button"
+            onClick={() => onToggleApplied(job)}
+            className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
+          >
+            <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
+          </button>
+        )}
 
         <AnimatePresence initial={false}>
           {expanded && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }} className="overflow-hidden">

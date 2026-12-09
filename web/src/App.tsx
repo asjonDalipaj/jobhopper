@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
@@ -63,11 +63,15 @@ export function App() {
     };
   }, []);
 
+  const lastMarkedAt = useRef(0);
   const markApplied = (job: Job) => {
     const appliedAt = new Date().toISOString();
-    const next = { ...applied, [appliedKey(job)]: appliedAt };
-    setApplied(next);
-    saveApplied(next);
+    lastMarkedAt.current = Date.now();
+    setApplied((prev) => {
+      const next = { ...prev, [appliedKey(job)]: appliedAt };
+      saveApplied(next);
+      return next;
+    });
     // Sync into the local DB when the local server is running, so scheduled
     // snapshots carry the flag. Static hosted site: fire-and-forget, ignore.
     void fetch('/api/applied', {
@@ -75,6 +79,20 @@ export function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source: job.source, externalId: job.external_id, appliedAt }),
     }).catch(() => undefined);
+  };
+
+  /** Card button: mark applied, or clear a mark made on this device (the card's whole group, as appliedAtFor reads it). */
+  const toggleApplied = (job: Job) => {
+    if (!effectiveAppliedAt(job)) return markApplied(job);
+    // The same spot flips from Mark to Undo: a double-click must not mark and instantly undo,
+    // because the mark has already been sent to the local DB, which undo does not reach.
+    if (Date.now() - lastMarkedAt.current < 1500) return;
+    setApplied((prev) => {
+      const next = { ...prev };
+      for (const key of [appliedKey(job), ...(job.group_members ?? [])]) delete next[key];
+      saveApplied(next);
+      return next;
+    });
   };
 
   /** localStorage wins (device-specific), snapshot value as fallback. */
@@ -395,7 +413,7 @@ export function App() {
               <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
             ) : filteredJobs.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {filteredJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} />)}
+                {filteredJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} />)}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
