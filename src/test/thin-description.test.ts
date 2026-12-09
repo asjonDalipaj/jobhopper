@@ -17,11 +17,11 @@ after(() => closeDb());
 
 const text = (n: number) => 'x'.repeat(n);
 
-test('isThinDescription: the floor is 600 characters, ignoring the salary line', () => {
-  assert.equal(isThinDescription(text(599)), true);
-  assert.equal(isThinDescription(text(600)), false);
+test('isThinDescription: the floor is 300 characters, ignoring the salary line', () => {
+  assert.equal(isThinDescription(text(299)), true);
+  assert.equal(isThinDescription(text(300)), false);
   assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n${text(100)}`), true);
-  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n${text(600)}`), false);
+  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n${text(300)}`), false);
   assert.equal(isThinDescription(''), true);
   assert.equal(isThinDescription(undefined), true);
 });
@@ -85,6 +85,6 @@ test('replacing a stub description drops the verdict that was judged on the stub
 });
 
 test('the Salary line is not counted as posting text, even with markup around the body', () => {
-  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(570)}</p>`), true);
-  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(610)}</p>`), false);
+  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(270)}</p>`), true);
+  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(310)}</p>`), false);
 });

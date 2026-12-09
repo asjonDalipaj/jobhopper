@@ -58,7 +58,7 @@ export function isLeadSource(source: string | null | undefined): boolean {
 }
 
 /** Below this many characters of posting text there is nothing to judge fit on. */
-const THIN_DESCRIPTION_CHARS = 600;
+const THIN_DESCRIPTION_CHARS = 300;
 export function isThinDescription(description: string | null | undefined): boolean {
   // The adapters' "Salary: ..." line is not posting text.
   // Greenhouse stores HTML: count the words, not the tags.

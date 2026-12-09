@@ -1,18 +1,18 @@
 /** Shared HTML-to-text helper for job descriptions from all sources. */
+const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", euro: '€', pound: '£', dollar: '$' };
+
+/** Decode HTML entities once, in a single pass (numeric, hex and the common named ones). Non-breaking spaces become plain spaces. */
+export function decodeEntities(text: string): string {
+  return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (whole, dec?: string, hex?: string, name?: string) => {
+    if (name) return NAMED[name.toLowerCase()] ?? whole;
+    const code = dec ? Number(dec) : Number.parseInt(hex ?? '', 16);
+    if (!Number.isInteger(code) || code > 0x10ffff) return whole;
+    return code === 0xa0 ? ' ' : String.fromCodePoint(code);
+  });
+}
+
 export function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&euro;/gi, '€')
-    .replace(/&pound;/gi, '£')
-    .replace(/&dollar;/gi, '$')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -29,18 +29,9 @@ export function htmlToPlainText(html: string): string {
       .replace(/<\/li>/gi, '')
       .replace(/<h([1-6])[^>]*>/gi, '\n\n### ')
       .replace(/<[^>]*>/g, '')
-      .replace(/&nbsp;|&#160;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/&quot;/gi, '"')
-    .replace(/&euro;/gi, '€')
-    .replace(/&pound;/gi, '£')
-    .replace(/&dollar;/gi, '$')
-      .replace(/&#39;|&apos;/gi, "'")
       // Trim each line and collapse runs of blank lines
       .split('\n')
-      .map((line) => line.replace(/\s+/g, ' ').trim())
+      .map((line) => decodeEntities(line).replace(/\s+/g, ' ').trim())
       .join('\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim()
