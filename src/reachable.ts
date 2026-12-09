@@ -22,13 +22,15 @@ interface ReachableInput {
   eligibility?: unknown;
 }
 
-/** Countries a remote role can be restricted to that the candidate cannot work from. A name missing here never rejects. */
+/**
+ * Countries a remote role can be restricted to that are certainly out of reach: outside Europe. A European
+ * country (even a non-EU one) never rejects: the candidate rated remote roles in the UK and Portugal "fair"
+ * and in Austria "weak", so those are the judge's call, not the gate's. A name missing here never rejects.
+ */
 const FOREIGN_COUNTRIES = [
-  'united kingdom', 'uk', 'great britain', 'england', 'scotland', 'wales', 'northern ireland', 'ireland', 'republic of ireland',
   'united states', 'usa', 'us', 'canada', 'mexico', 'brazil', 'argentina', 'colombia', 'chile',
-  'germany', 'france', 'poland', 'portugal', 'sweden', 'norway', 'denmark', 'finland', 'belgium', 'austria', 'switzerland',
-  'czech republic', 'czechia', 'slovakia', 'hungary', 'romania', 'bulgaria', 'greece', 'croatia', 'serbia', 'lithuania', 'latvia', 'estonia',
   'india', 'china', 'japan', 'singapore', 'australia', 'new zealand', 'south africa', 'turkey', 'israel', 'united arab emirates', 'uae',
+  'philippines', 'indonesia', 'malaysia', 'thailand', 'vietnam', 'pakistan', 'nigeria', 'kenya', 'egypt', 'saudi arabia',
 ];
 
 /** JSON strings (DB columns) and parsed values (snapshot rows) read alike; junk reads as nothing. */

@@ -22,10 +22,10 @@ test('a posting with no extracted eligibility is left to the judge', () => {
 });
 
 test('remote restricted to known foreign countries only is unreachable', () => {
-  const uk = reachable({ location: 'Remote, United Kingdom', eligibility: elig({ remote_scope: 'one_country' }), locations: ['United Kingdom'] });
-  assert.match(uk.reason ?? '', /United Kingdom/);
-  assert.equal(ok({ location: 'Remote', eligibility: elig({ remote_scope: 'listed_countries' }), locations: ['Sweden', 'Germany'] }), false);
-  assert.equal(ok({ location: 'Remote', eligibility: JSON.stringify(elig({ remote_scope: 'one_country' })), normalized_locations: '["Berlin, Germany"]' }), false);
+  const us = reachable({ location: 'Remote, United States', eligibility: elig({ remote_scope: 'one_country' }), locations: ['United States'] });
+  assert.match(us.reason ?? '', /United States/);
+  assert.equal(ok({ location: 'Remote', eligibility: elig({ remote_scope: 'listed_countries' }), locations: ['Canada', 'India'] }), false);
+  assert.equal(ok({ location: 'Remote', eligibility: JSON.stringify(elig({ remote_scope: 'one_country' })), normalized_locations: '["Sydney, Australia"]' }), false);
 });
 
 test('anything that is not certainly foreign stays reachable', () => {
@@ -40,7 +40,9 @@ test('anything that is not certainly foreign stays reachable', () => {
     ['a region word', { remote_scope: 'one_country' }, ['Europe']],
     ['a bare Remote', { remote_scope: 'one_country' }, ['Remote']],
     ['a city the alias list does not know', { remote_scope: 'one_country' }, ['Leiden, South Holland']],
-    ['one foreign and one unknown entry', { remote_scope: 'listed_countries' }, ['Poland', 'EMEA']],
+    ['one foreign and one unknown entry', { remote_scope: 'listed_countries' }, ['India', 'EMEA']],
+    ['a European country: the candidate rated remote UK and Portugal roles fair', { remote_scope: 'one_country' }, ['United Kingdom']],
+    ['another European country', { remote_scope: 'one_country' }, ['Portugal']],
   ];
   for (const [name, scope, locations] of cases) assert.equal(ok({ ...remote, eligibility: elig(scope), locations }), true, name);
 });
@@ -56,15 +58,15 @@ test('level, languages and work authorisation are facts for the judge, never rej
 });
 
 const target = {
-  company: 'Acme', title: 'Engineer', location: 'Remote, United Kingdom', description: 'x'.repeat(400),
-  eligibility: elig({ remote_scope: 'one_country' }), locations: ['United Kingdom'],
+  company: 'Acme', title: 'Engineer', location: 'Remote, United States', description: 'x'.repeat(400),
+  eligibility: elig({ remote_scope: 'one_country' }), locations: ['United States'],
 };
 
 test('an unreachable posting is rejected without calling the model', async () => {
   const result = await judgePosting(target);
   assert.equal(result.verdict, 'no');
   assert.equal(result.model, 'gate');
-  assert.match(result.reasoning, /United Kingdom/);
+  assert.match(result.reasoning, /United States/);
 });
 
 test('a job already applied to is never rewritten by the gate', async () => {
