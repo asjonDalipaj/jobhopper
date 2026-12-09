@@ -1,0 +1,56 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCalibrationSet, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
+
+const body = (n: number) => 'x'.repeat(n);
+let n = 0;
+const row = (verdict: string | null, over: Partial<CalibrationRow> = {}): CalibrationRow => ({
+  source: 'greenhouse', external_id: `id-${n++}`, company: 'Acme', title: 'Engineer', location: 'Milan, Italy', url: 'https://x.test/1',
+  description: body(800), posted_at: '2026-12-01', verdict, reasoning: 'SECRET judge reasoning', applied_at: null, group_lead: true, ...over,
+});
+const many = (verdict: string | null, count: number, over: Partial<CalibrationRow> = {}) => Array.from({ length: count }, () => row(verdict, over));
+
+const rows = [
+  ...many('strong', 6), ...many('fair', 40), ...many('weak', 80), ...many('no', 100),
+  ...many('fair', 17, { applied_at: '2026-11-01' }),
+  ...many('fair', 5, { description: 'short' }), ...many('weak', 5, { group_lead: false }), ...many('fair', 5, { source: 'aggregator-careerjet' }),
+];
+
+test('the set is every applied job plus a sample from each bucket', () => {
+  const set = buildCalibrationSet(rows, { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 } });
+  assert.equal(set.length, 60);
+  assert.equal(set.filter((r) => r.applied_at).length, 17);
+  const by = (v: string) => set.filter((r) => !r.applied_at && r.verdict === v).length;
+  assert.deepEqual([by('strong'), by('fair'), by('weak'), by('no')], [6, 12, 12, 13]);
+});
+
+test('stubs, hidden copies and lead-source rows are never sampled', () => {
+  const set = buildCalibrationSet(rows, { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 } });
+  assert.ok(set.every((r) => r.description.length >= 300 && r.group_lead !== false && !r.source.startsWith('aggregator-')));
+});
+
+test('the same data and seed give the same set; another seed gives another sample', () => {
+  const ids = (seed: number) => buildCalibrationSet(rows, { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 }, seed }).map((r) => r.external_id);
+  assert.deepEqual(ids(1), ids(1));
+  assert.notDeepEqual(ids(1), ids(2));
+});
+
+test('a small bucket is taken whole instead of failing', () => {
+  const set = buildCalibrationSet([...many('strong', 2), ...many('fair', 3)], { applied: 0, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 } });
+  assert.equal(set.length, 5);
+});
+
+test('the rating page is blind: no verdict, no reasoning, and a rating control per job', () => {
+  const set = buildCalibrationSet(rows, { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 } });
+  const html = renderRatingPage(set);
+  assert.ok(!html.includes('SECRET judge reasoning'));
+  assert.ok(!/"verdict"/.test(html));
+  assert.equal((html.match(/data-job="/g) ?? []).length, 60);
+  for (const label of ['Strong', 'Fair', 'Weak', 'No']) assert.ok(html.includes(`>${label}<`), label);
+});
+
+test('job text is escaped in the rating page', () => {
+  const html = renderRatingPage([row('fair', { title: '<script>alert(1)</script>', description: `${body(400)}<img src=x onerror=alert(2)>` })]);
+  assert.ok(!html.includes('<script>alert(1)'));
+  assert.ok(!html.includes('<img src=x'));
+});
