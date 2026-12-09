@@ -1,3 +1,4 @@
+import { stripHtml } from './sources/html.js';
 /**
  * Market focus: Italy, Spain, Netherlands only, with a hard freshness cutoff.
  * Centralized here so scan-time filtering and DB purging use the exact same
@@ -54,6 +55,19 @@ export const PARTIAL_SOURCES = new Set(['ycombinator', 'wellfound']);
 export const LEAD_SOURCES = new Set(['ycombinator', 'wellfound', 'eures']);
 export function isLeadSource(source: string | null | undefined): boolean {
   return !!source && (source.startsWith('aggregator-') || LEAD_SOURCES.has(source));
+}
+
+/** Below this many characters of posting text there is nothing to judge fit on. */
+const THIN_DESCRIPTION_CHARS = 600;
+export function isThinDescription(description: string | null | undefined): boolean {
+  // The adapters' "Salary: ..." line is not posting text.
+  // Greenhouse stores HTML: count the words, not the tags.
+  return stripHtml(description ?? '').replace(/^Salary:[^\n]*\n+/, '').trim().length < THIN_DESCRIPTION_CHARS;
+}
+
+/** Only direct postings with enough text are worth a judge call. */
+export function isJudgeable(row: { source?: string | null; description?: string | null }): boolean {
+  return !isLeadSource(row.source) && !isThinDescription(row.description);
 }
 
 /** A board that lists everything every scan (every 3 hours) has dropped a row it has not returned for this long; 3 days rides out a missed run. */

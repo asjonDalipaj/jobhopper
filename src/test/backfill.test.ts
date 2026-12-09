@@ -40,11 +40,12 @@ test('snapshotTarget maps a snapshot row to the judge payload', () => {
 });
 
 test('pendingSnapshotRows selects unjudged rows, caps, and can rejudge', () => {
+  const description = 'x'.repeat(700); // under 600 characters a row is a stub and never queued
   const rows = [
-    row({ external_id: 'a' }),
-    row({ external_id: 'b', verdict: 'weak' }),
-    row({ external_id: 'c', verdict: 'no' }),
-    row({ external_id: 'd' }),
+    row({ external_id: 'a', description }),
+    row({ external_id: 'b', description, verdict: 'weak' }),
+    row({ external_id: 'c', description, verdict: 'no' }),
+    row({ external_id: 'd', description }),
   ];
   assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['a', 'd']);
   assert.deepEqual(pendingSnapshotRows(rows, { limit: 1 }).map((r) => r.external_id), ['a']);

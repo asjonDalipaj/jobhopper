@@ -46,7 +46,7 @@ test('inSnapshotScope hides lead sources and delisted rows, but never applied on
 });
 
 const row = (source: string, extra: Partial<SnapshotRow> = {}): SnapshotRow => ({
-  source, external_id: `${source}-1`, company: 'Acme', title: 'Engineer', location: 'Milan', ...extra,
+  source, external_id: `${source}-1`, company: 'Acme', title: 'Engineer', location: 'Milan', description: 'x'.repeat(800), ...extra,
 });
 
 test('lead rows are never queued for judging or extraction', () => {

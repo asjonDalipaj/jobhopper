@@ -27,7 +27,8 @@ test('a re-scan fills an empty description, employment and workplace type', () =
 });
 
 test('a re-scan never overwrites a description that is already filled', () => {
-  upsertJob({ ...base, externalId: 'a-2', description: 'original text' });
-  upsertJob({ ...base, externalId: 'a-2', description: 'different text' });
-  assert.equal(listJobs({ limit: 10 }).find((r) => r.external_id === 'a-2')?.description, 'original text');
+  const original = 'original text '.repeat(60);
+  upsertJob({ ...base, externalId: 'a-2', description: original });
+  upsertJob({ ...base, externalId: 'a-2', description: 'different text '.repeat(70) });
+  assert.equal(listJobs({ limit: 10 }).find((r) => r.external_id === 'a-2')?.description, original);
 });

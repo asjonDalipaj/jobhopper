@@ -16,6 +16,8 @@ export interface Job {
   tags?: string | null;
   verdict?: Verdict | null;
   reasoning?: string | null;
+  /** Too little posting text to judge fit: no verdict until the board returns more. */
+  thin_description?: boolean;
   /** ISO date the user applied, synced from the local DB snapshot. */
   applied_at?: string | null;
   /** ISO date the row first appeared in a snapshot (cross-run, scan-to-scan). */

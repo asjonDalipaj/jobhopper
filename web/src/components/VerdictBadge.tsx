@@ -4,20 +4,23 @@ import { cn } from '../utils';
 
 interface VerdictBadgeProps {
   verdict?: Verdict | null;
+  /** Too little posting text to judge: shown instead of "Not reviewed". */
+  thin?: boolean;
   className?: string;
 }
 
-export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, className }) => {
+export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, className }) => {
   if (!verdict) {
     return (
       <span
+        title={thin ? 'The posting has too little text to judge fit. It may fill in on a later scan.' : undefined}
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full border border-line bg-white/60 px-2.5 py-1 text-[11px] font-medium',
           className
         )}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-ink-faint" />
-        Not reviewed
+        {thin ? 'Short description' : 'Not reviewed'}
       </span>
     );
   }

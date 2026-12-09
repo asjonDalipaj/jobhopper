@@ -18,9 +18,9 @@ import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { boxTable, verdictColor, dim } from './ui.js';
 import { loadJobsConfig, saveJobsConfig, toJobSpec, jobsConfigPath, type JobSpec } from '../jobs/config.js';
 import { runJob, runAllJobs } from '../jobs/run.js';
-import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
+import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, flagThinRows, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
-import { isLeadSource } from '../market.js';
+import { isJudgeable } from '../market.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
 import { resolveJudgeProvider } from '../judge/provider.js';
@@ -553,13 +553,14 @@ program
     } else if (opts.tab) {
       const tabJobs = getTabJobs(opts.tab as string);
       const rejudge = opts.rejudge as boolean;
-      const pending = tabJobs.filter((j) => !isLeadSource(j.source) && (rejudge || !getJudgment(j.id)));
+      const pending = tabJobs.filter((j) => isJudgeable(j) && (rejudge || !getJudgment(j.id)));
       if (!rejudge && pending.length < tabJobs.length) {
         console.log(dim(`Skipping ${tabJobs.length - pending.length} already-judged job(s); pass --rejudge to redo them.`));
       }
       targets.push(...pending.map((j) => j.id));
     } else if (opts.all) {
-      targets.push(...listJobs({ unjudged: true, direct: true, limit: Number(opts.limit) }).map((j) => j.id));
+      // Stubs are rare, so over-fetch and trim: the limit must count judgeable rows only.
+      targets.push(...listJobs({ unjudged: true, direct: true, limit: 5000 }).filter(isJudgeable).slice(0, Number(opts.limit)).map((j) => j.id));
     } else {
       console.error(pc.red('Provide a job <id>, --tab <name>, or --all.'));
       process.exit(1);
@@ -942,7 +943,7 @@ program
           row.first_seen = nowISO;
         }
       }
-      const merged = sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope));
+      const merged = flagThinRows(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
       exportJobsToJsonFile(merged, jsonPath);
       const newCount = merged.filter((r) => !prevFirstSeen.has(`${r.source}:${r.external_id}`)).length;
       console.log(dim('->') + ` ${dim('wrote JSON snapshot')} ${pc.cyan(jsonPath)}` + (existing.length ? dim(` (${newCount} new since last snapshot)`) : ''));

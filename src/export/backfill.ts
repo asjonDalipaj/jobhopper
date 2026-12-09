@@ -1,7 +1,7 @@
 import type { JudgeTarget } from '../judge/openrouter.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
 import type { SnapshotMetadata } from './html.js';
-import { isLeadSource } from '../market.js';
+import { isJudgeable } from '../market.js';
 
 /** A row as stored in `.jobhopper/exports/jobs.json`. */
 export interface SnapshotRow extends SnapshotMetadata {
@@ -44,7 +44,7 @@ export function pendingSnapshotRows(
   rows: SnapshotRow[],
   options: { rejudge?: boolean; limit?: number } = {},
 ): SnapshotRow[] {
-  const pending = rows.filter((row) => !isLeadSource(row.source) && (options.rejudge || !row.verdict));
+  const pending = rows.filter((row) => isJudgeable(row) && (options.rejudge || !row.verdict));
   return pending.slice(0, options.limit ?? 50);
 }
 
@@ -53,7 +53,7 @@ export function pendingSnapshotRows(
  * as enriched, so this converges instead of re-extracting null fields forever.
  */
 export function pendingMetadataRows(rows: SnapshotRow[], limit: number): SnapshotRow[] {
-  return rows.filter((row) => !isLeadSource(row.source) && !row.extraction_model).slice(0, limit);
+  return rows.filter((row) => isJudgeable(row) && !row.extraction_model).slice(0, limit);
 }
 
 /** Write an extraction result onto its snapshot row (mutates, returns it). */

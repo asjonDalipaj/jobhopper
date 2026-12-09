@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted } from '../market.js';
+import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted, isThinDescription } from '../market.js';
 import { htmlToPlainText } from '../sources/html.js';
 
 export interface HtmlRow {
@@ -37,6 +37,20 @@ export function inSnapshotScope(row: {
   // drop the remote-EU rows the scan just admitted.
   const workplaceType = row.workplace_type ?? row.extracted_workplace_type;
   return isMarketEligible(row.location, workplaceType) && isRelevantRole(row.title);
+}
+
+/**
+ * Mark rows with too little text to judge. Their verdict and extraction are cleared
+ * (a call on a stub is a guess), except where the user applied: that history stays.
+ */
+export function flagThinRows<T extends { description?: string | null; verdict?: string | null; reasoning?: string | null; extraction_model?: string | null; applied_at?: string | null }>(
+  rows: T[],
+): Array<T & { thin_description: boolean }> {
+  return rows.map((row) => {
+    const thin = isThinDescription(row.description);
+    // Anything extracted from a stub is redone once the text arrives.
+    return { ...row, thin_description: thin, ...(thin && !row.applied_at && { verdict: null, reasoning: null, extraction_model: null }) };
+  });
 }
 
 function esc(s: string | null | undefined): string {
@@ -222,7 +236,7 @@ export function snapshotMetadata(row: {
  * in which case the fresh row wins. A committed verdict/reasoning is kept when the
  * fresh row has none, so a re-export never erases a judgment.
  */
-export function mergeSnapshotRows<T extends { source: string; external_id: string; verdict?: string | null; reasoning?: string | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null } & SnapshotMetadata>(
+export function mergeSnapshotRows<T extends { source: string; external_id: string; description?: string | null; verdict?: string | null; reasoning?: string | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null } & SnapshotMetadata>(
   existing: T[],
   fresh: T[],
 ): T[] {
@@ -241,6 +255,11 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     // A run that does not re-see a row must not rewind its liveness clock.
     const lastSeen = maxIso(row.last_seen, prev?.last_seen);
     let merged = row;
+    // A board that returns a stub today must not shrink text we already hold, or the
+    // verdict paid for on the full text is lost and bought again tomorrow.
+    if (prev && isThinDescription(row.description) && (prev.description?.length ?? 0) > (row.description?.length ?? 0)) {
+      merged = { ...merged, description: prev.description };
+    }
     if (keepVerdict) merged = { ...merged, verdict: prev.verdict, reasoning: prev.reasoning ?? row.reasoning };
     if (keepApplied) merged = { ...merged, applied_at: prev.applied_at };
     if (keepFirstSeen) merged = { ...merged, first_seen: prev.first_seen };

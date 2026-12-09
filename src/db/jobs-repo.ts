@@ -1,7 +1,7 @@
 import { getDb } from './connection.js';
 import type { Job, SearchRow, Verdict } from './types.js';
 import type { SQLInputValue } from 'node:sqlite';
-import { isTargetCountry, purgeReason, UNDATED_SOURCES, LEAD_SOURCES } from '../market.js';
+import { isTargetCountry, purgeReason, isThinDescription, UNDATED_SOURCES, LEAD_SOURCES } from '../market.js';
 
 export interface InsertJobInput {
   externalId: string;
@@ -63,12 +63,14 @@ export function upsertJob(input: InsertJobInput): InsertResult {
     .prepare('SELECT id, description FROM jobs WHERE source = ? AND external_id = ?')
     .get(input.source, input.externalId) as { id: number; description: string | null } | undefined;
   if (existing) {
-    // An adapter fix can turn a row that was stored blank into a readable one:
-    // fill it in once, but never overwrite text we already have.
-    if (!existing.description && input.description) {
+    // A row stored blank or as a stub (adapter fix, detail budget, late page) gets
+    // its text when a longer one arrives; full text is never overwritten.
+    if (isThinDescription(existing.description) && (input.description?.length ?? 0) > (existing.description?.length ?? 0)) {
       db.prepare('UPDATE jobs SET description = ?, employment_type = COALESCE(employment_type, ?), workplace_type = COALESCE(workplace_type, ?) WHERE id = ?')
-        .run(input.description, input.employmentType ?? null, input.workplaceType ?? null, existing.id);
+        .run(input.description ?? '', input.employmentType ?? null, input.workplaceType ?? null, existing.id);
       db.prepare('DELETE FROM jobs_fts WHERE rowid = ?').run(existing.id);
+      // A verdict given on the stub says nothing about the full text.
+      db.prepare('DELETE FROM judgments WHERE job_id = ?').run(existing.id);
       indexJobFts(existing.id, input);
     }
     // Liveness only moves forward: a re-scan stamps "now", while seeding from an
