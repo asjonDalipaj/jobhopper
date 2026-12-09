@@ -60,9 +60,17 @@ export function upsertJob(input: InsertJobInput): InsertResult {
   const db = getDb();
   const seenAt = input.lastSeen === undefined ? new Date().toISOString() : input.lastSeen;
   const existing = db
-    .prepare('SELECT id FROM jobs WHERE source = ? AND external_id = ?')
-    .get(input.source, input.externalId) as { id: number } | undefined;
+    .prepare('SELECT id, description FROM jobs WHERE source = ? AND external_id = ?')
+    .get(input.source, input.externalId) as { id: number; description: string | null } | undefined;
   if (existing) {
+    // An adapter fix can turn a row that was stored blank into a readable one:
+    // fill it in once, but never overwrite text we already have.
+    if (!existing.description && input.description) {
+      db.prepare('UPDATE jobs SET description = ?, employment_type = COALESCE(employment_type, ?), workplace_type = COALESCE(workplace_type, ?) WHERE id = ?')
+        .run(input.description, input.employmentType ?? null, input.workplaceType ?? null, existing.id);
+      db.prepare('DELETE FROM jobs_fts WHERE rowid = ?').run(existing.id);
+      indexJobFts(existing.id, input);
+    }
     // Liveness only moves forward: a re-scan stamps "now", while seeding from an
     // older snapshot must never rewind a row's last_seen.
     db.prepare(
