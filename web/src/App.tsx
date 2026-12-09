@@ -8,6 +8,7 @@ import { matchesLocation, getLocationFilterOptions } from './data/locations';
 import type { Job, FilterState } from './types';
 import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
+import { loadFilters, saveFilters } from './utils/filterUrl';
 import { ApplyToast } from './components/ApplyToast';
 import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
@@ -32,7 +33,7 @@ export function App() {
   /** Jobs the judge rejected: the hosted snapshot does not list them, only counts them. */
   const [rejectedCount, setRejectedCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState<FilterState>(initialFilters);
+  const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
   const [toastJob, setToastJob] = useState<Job | null>(null);
   const [showActivity, setShowActivity] = useState(false);
@@ -245,6 +246,8 @@ export function App() {
   const unenriched = useMemo(() => jobs.filter((job) => !job.extraction_model).length, [jobs]);
 
   const clearFilters = () => setFilters(initialFilters);
+  // Keep the address bar (and this device's last view) in step with the filters.
+  useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
   const showingToday = filters.dateFrom === today && filters.dateTo === today;
   const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.maxYears !== '';

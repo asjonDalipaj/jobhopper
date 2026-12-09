@@ -90,6 +90,13 @@ jobs:
           # -j writes the committed JSON snapshot (jobs.json) for the React UI.
           node dist/cli/index.js run -j .jobhopper/exports/jobs.json
 
+      # Company logos for the cards: downloaded once per company and committed, so
+      # the site serves them itself. Never fails the scan: a card without a logo
+      # shows the company's first letter.
+      - name: Company logos
+        timeout-minutes: 8
+        run: node dist/cli/index.js logos || echo "::warning::logo download failed; cards fall back to letters"
+
       # Judge the market tabs against the profile restored from the secret (cv.txt / preferences
       # / constraints under .jobhopper/profile/). Verdicts are surfaced in the
       # React UI via the committed jobs.json snapshot — that is the single place

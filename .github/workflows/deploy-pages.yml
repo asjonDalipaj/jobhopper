@@ -19,6 +19,7 @@ on:
       - 'web/**'
       - '.jobhopper/exports/jobs.json'
       - '.jobhopper/exports/summary.json'
+      - '.jobhopper/exports/logos/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch: {}
 
@@ -70,6 +71,8 @@ jobs:
           cp .jobhopper/exports/jobs.json web/dist/jobs.json
           # How many rejected jobs are not listed (the list itself is not published).
           cp .jobhopper/exports/summary.json web/dist/summary.json || true
+          # Company logos, downloaded by the scan and served from this site.
+          mkdir -p web/dist/logos && cp .jobhopper/exports/logos/*.png web/dist/logos/ 2>/dev/null || true
 
       - name: Deploy to Pages
         if: env.CF_READY == '1'

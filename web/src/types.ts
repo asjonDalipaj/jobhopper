@@ -20,6 +20,8 @@ export interface Job {
   thin_description?: boolean;
   /** Copies of one posting in other locations: only the lead is shown, with the list. */
   group_lead?: boolean;
+  /** Company logo file under /logos (downloaded at export time), or null for the letter badge. */
+  logo?: string | null;
   group_locations?: string[];
   /** `source-external_id` of every copy, so an applied copy still marks the lead. */
   group_members?: string[];

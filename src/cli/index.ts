@@ -23,6 +23,9 @@ import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotT
 import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
+import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
+import { buildCalibrationSet, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
+import { stripHtml } from '../sources/html.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
 import { resolveJudgeProvider } from '../judge/provider.js';
@@ -964,13 +967,111 @@ program
       }
       // Rejected rows leave the public snapshot for the ledger; the rest is flagged and grouped.
       const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
-      const merged = groupRows(flagThinRows(shown));
+      const logoIndex = readLogoIndex(join(dirname(jsonPath), 'logos', 'index.json'));
+      const merged = groupRows(flagThinRows(shown)).map((row) => ({ ...row, logo: logoFile(logoIndex, row.company) }));
       exportJobsToJsonFile(merged, jsonPath);
       exportJobsToJsonFile(ledger, ledgerPath);
       writeFileSync(join(dirname(jsonPath), 'summary.json'), `${JSON.stringify({ listed: merged.length, rejected: ledger.length }, null, 2)}\n`, 'utf8');
       const newCount = merged.filter((r) => !prevFirstSeen.has(`${r.source}:${r.external_id}`)).length;
       console.log(dim('->') + ` ${dim('wrote JSON snapshot')} ${pc.cyan(jsonPath)}` + (existing.length ? dim(` (${newCount} new since last snapshot)`) : ''));
     }
+  });
+
+/* ------------------------------------------------------------------ *
+ * logos
+ * ------------------------------------------------------------------ */
+function readLogoIndex(path: string): LogoIndex {
+  try {
+    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as LogoIndex) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Retry a flaky request; a favicon is nice to have, so failure is a null, never an error. */
+async function fetchRetry(url: string, tries = 2): Promise<Response | null> {
+  for (let i = 0; i < tries; i++) {
+    try {
+      // The signal covers reading the body too, so a server that stalls after its headers cannot hang the run.
+      return await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; jobhopper)' }, signal: AbortSignal.timeout(8000) });
+    } catch {
+      // try again
+    }
+  }
+  return null;
+}
+
+program
+  .command('logos')
+  .description('Download company favicons for the snapshot (served from our own site, not a third party)')
+  .option('--snapshot <path>', 'snapshot JSON the cards come from', '.jobhopper/exports/jobs.json')
+  .action(async (opts: { snapshot: string }) => {
+    const path = resolve(opts.snapshot);
+    if (!existsSync(path)) return console.log(dim('No snapshot yet; nothing to do.'));
+    const rows = JSON.parse(readFileSync(path, 'utf8')) as Array<{ company: string; url?: string | null }>;
+    const dir = join(dirname(path), 'logos');
+    mkdirSync(dir, { recursive: true });
+    const indexPath = join(dir, 'index.json');
+    const index = readLogoIndex(indexPath);
+    const before = Object.keys(index).length;
+    // Corrections kept in the repo (a company's real domain, or null for "no logo").
+    const overridesPath = join(dir, 'overrides.json');
+    let overrides: Record<string, string | null> = {};
+    try {
+      if (existsSync(overridesPath)) overrides = JSON.parse(readFileSync(overridesPath, 'utf8')) as Record<string, string | null>;
+    } catch {
+      console.warn(pc.yellow('logos/overrides.json is not valid JSON; ignoring it.'));
+    }
+    try {
+      await resolveLogos(rows, index, {
+        fetchIcon: async (domain) => {
+          const res = await fetchRetry(`https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${domain}&size=64`);
+          const bytes = res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+          return bytes && isPng(bytes) ? bytes : null;
+        },
+        fetchTitle: async (domain) => {
+          const res = await fetchRetry(`https://${domain}`, 1);
+          const html = res?.ok ? (await res.text()).slice(0, 60_000) : '';
+          const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+          return title ? stripHtml(title) : null;
+        },
+        save: async (domain, png) => writeFileSync(join(dir, `${domain}.png`), png),
+        overrides,
+        // A slow network must not eat the scan's time: what is left is checked next run.
+        deadline: Date.now() + 5 * 60_000,
+      });
+    } finally {
+      // Progress survives a kill or an error.
+      writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`);
+    }
+    const found = Object.values(index).filter((e) => e.domain).length;
+    console.log(`${dim('->')} logos: ${Object.keys(index).length - before} new compan${Object.keys(index).length - before === 1 ? 'y' : 'ies'} checked, ${found}/${Object.keys(index).length} have a logo`);
+  });
+
+/* ------------------------------------------------------------------ *
+ * calibrate
+ * ------------------------------------------------------------------ */
+program
+  .command('calibrate')
+  .description('Build the set of jobs you rate by hand, to measure the judge against (writes set.json and a blind rate.html)')
+  .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
+  .option('--history <path>', 'an older snapshot that still has the text of rejected jobs')
+  .option('--out <dir>', 'output folder (kept out of git)', '.jobhopper/calibration')
+  .option('--seed <n>', 'sampling seed', '1')
+  .action((opts: { snapshot: string; history?: string; out: string; seed: string }) => {
+    const load = (file: string) => JSON.parse(readFileSync(resolve(file), 'utf8')) as CalibrationRow[];
+    // The current snapshot wins; the history only supplies rows it no longer lists.
+    const byKey = new Map<string, CalibrationRow>();
+    for (const row of [...(opts.history ? load(opts.history) : []), ...load(opts.snapshot)]) byKey.set(`${row.source}:${row.external_id}`, row);
+    const set = buildCalibrationSet([...byKey.values()], { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 }, seed: Number(opts.seed) });
+    const out = resolve(opts.out);
+    mkdirSync(out, { recursive: true });
+    // set.json keeps the judge's verdict for scoring later; the page never shows it.
+    writeFileSync(join(out, 'set.json'), `${JSON.stringify(set, null, 2)}\n`, 'utf8');
+    writeFileSync(join(out, 'rate.html'), renderRatingPage(set), 'utf8');
+    const count = (pick: (r: CalibrationRow) => boolean) => set.filter(pick).length;
+    console.log(`${pc.green(`${set.length} jobs`)} (${count((r) => Boolean(r.applied_at))} applied, ${count((r) => !r.applied_at && r.verdict === 'strong')} strong, ${count((r) => !r.applied_at && r.verdict === 'fair')} fair, ${count((r) => !r.applied_at && r.verdict === 'weak')} weak, ${count((r) => !r.applied_at && r.verdict === 'no')} no)`);
+    console.log(`Open ${pc.cyan(join(out, 'rate.html'))} in your browser, rate, then press "Download ratings.json".`);
   });
 
 /* ------------------------------------------------------------------ *

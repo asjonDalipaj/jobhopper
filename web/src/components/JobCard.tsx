@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink, ChevronDown, Building2, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
+import { ExternalLink, ChevronDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
 import type { Job } from '../types';
 import { VerdictBadge } from './VerdictBadge';
+import { CompanyMark } from './CompanyMark';
 import { formatDate, formatSalary, isNewJob } from '../utils';
 
 interface JobCardProps {
@@ -40,7 +41,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="company-mark flex h-12 w-12 items-center justify-center rounded-full bg-white/85 text-ink shadow-sm" aria-hidden="true">
-          <Building2 className="h-5 w-5" />
+          <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
         <div className="flex items-center gap-2">
           <VerdictBadge verdict={job.verdict} thin={job.thin_description} />
