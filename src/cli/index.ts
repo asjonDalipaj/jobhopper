@@ -14,7 +14,7 @@ import { join, dirname, resolve } from 'node:path';
 import { getPaths, ensureDirs } from '../storage/paths.js';
 import { importCvPdf, readCvText, readProfileDoc, writeProfileDoc, profileFiles } from '../profile/cv.js';
 import { inspectProfile } from '../profile/doctor.js';
-import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
+import { judgePosting, extractJobMetadata, classifyCompany } from '../judge/openrouter.js';
 import { boxTable, verdictColor, dim } from './ui.js';
 import { loadJobsConfig, saveJobsConfig, toJobSpec, jobsConfigPath, type JobSpec } from '../jobs/config.js';
 import { runJob, runAllJobs } from '../jobs/run.js';
@@ -24,6 +24,7 @@ import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
+import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
 import { buildCalibrationSet, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
 import { stripHtml } from '../sources/html.js';
 import { startWebServer } from './serve.js';
@@ -973,7 +974,8 @@ program
       // Rejected rows leave the public snapshot for the ledger; the rest is flagged and grouped.
       const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
       const logoIndex = readLogoIndex(join(dirname(jsonPath), 'logos', 'index.json'));
-      const merged = groupRows(flagThinRows(shown)).map((row) => ({ ...row, logo: logoFile(logoIndex, row.company) }));
+      const registry = readJson<CompanyRegistry>(join(dirname(jsonPath), 'companies.json'), {});
+      const merged = groupRows(flagThinRows(shown)).map((row) => attachClass({ ...row, logo: logoFile(logoIndex, row.company) }, registry));
       exportJobsToJsonFile(merged, jsonPath);
       exportJobsToJsonFile(ledger, ledgerPath);
       writeFileSync(join(dirname(jsonPath), 'summary.json'), `${JSON.stringify({ listed: merged.length, rejected: ledger.length }, null, 2)}\n`, 'utf8');
@@ -985,13 +987,14 @@ program
 /* ------------------------------------------------------------------ *
  * logos
  * ------------------------------------------------------------------ */
-function readLogoIndex(path: string): LogoIndex {
+function readJson<T>(path: string, fallback: T): T {
   try {
-    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as LogoIndex) : {};
+    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
+const readLogoIndex = (path: string) => readJson<LogoIndex>(path, {});
 
 /** Retry a flaky request; a favicon is nice to have, so failure is a null, never an error. */
 async function fetchRetry(url: string, tries = 2): Promise<Response | null> {
@@ -1051,6 +1054,35 @@ program
     }
     const found = Object.values(index).filter((e) => e.domain).length;
     console.log(`${dim('->')} logos: ${Object.keys(index).length - before} new compan${Object.keys(index).length - before === 1 ? 'y' : 'ies'} checked, ${found}/${Object.keys(index).length} have a logo`);
+  });
+
+/* ------------------------------------------------------------------ *
+ * companies
+ * ------------------------------------------------------------------ */
+program
+  .command('classify-companies')
+  .description('Classify each employer once (product / consultancy / recruiter / public) into companies.json')
+  .option('--snapshot <path>', 'snapshot JSON the companies come from', '.jobhopper/exports/jobs.json')
+  .option('--limit <n>', 'max companies to classify this run', '150')
+  .action(async (opts: { snapshot: string; limit: string }) => {
+    requireKey();
+    const path = resolve(opts.snapshot);
+    if (!existsSync(path)) return console.log(dim('No snapshot yet; nothing to do.'));
+    const rows = JSON.parse(readFileSync(path, 'utf8')) as Array<{ company: string; title?: string; description?: string; employer_type?: string; group_lead?: boolean }>;
+    const registryPath = join(dirname(path), 'companies.json');
+    const registry = readJson<CompanyRegistry>(registryPath, {});
+    const overrides = readJson<Record<string, CompanyClass>>(join(dirname(path), 'company-overrides.json'), {});
+    // A capped run: the biggest employers without a hand-set class first (one card per posting), the rest next run.
+    const counts = new Map<string, number>();
+    for (const row of rows) if (row.group_lead !== false && !Object.hasOwn(overrides, row.company)) counts.set(row.company, (counts.get(row.company) ?? 0) + 1);
+    const unknown = new Set([...counts].sort((a, b) => b[1] - a[1]).slice(0, Number(opts.limit)).map(([name]) => name));
+    const before = Object.keys(registry).length;
+    try {
+      await resolveCompanies(rows.filter((row) => unknown.has(row.company) || Object.hasOwn(overrides, row.company)), registry, { classify: classifyCompany, overrides });
+    } finally {
+      writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
+    }
+    console.log(`${dim('->')} companies: ${Object.keys(registry).length - before} new, ${Object.keys(registry).length} classified`);
   });
 
 /* ------------------------------------------------------------------ *

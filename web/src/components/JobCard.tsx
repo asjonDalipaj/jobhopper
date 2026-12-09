@@ -52,6 +52,11 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               New
             </span>
           )}
+          {job.employer_class && job.employer_class !== 'product' && job.employer_class !== 'other' && (
+            <span className="inline-flex items-center rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold capitalize text-ink" title="Employer class, decided once per company">
+              <span className="sr-only">Employer class: </span>{job.employer_class}
+            </span>
+          )}
           {appliedAt && (
             <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-ink" title={`Marked applied ${new Date(appliedAt).toLocaleDateString()}`}>
               <Check className="h-3 w-3" /> Applied

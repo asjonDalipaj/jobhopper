@@ -22,6 +22,8 @@ export interface Job {
   group_lead?: boolean;
   /** Company logo file under /logos (downloaded at export time), or null for the letter badge. */
   logo?: string | null;
+  /** Employer class, decided once per company: product, consultancy, recruiter, public or other. */
+  employer_class?: 'product' | 'consultancy' | 'recruiter' | 'public' | 'other' | null;
   group_locations?: string[];
   /** `source-external_id` of every copy, so an applied copy still marks the lead. */
   group_members?: string[];
@@ -69,7 +71,7 @@ export interface FilterState {
   newOnly: boolean;
   /** Filter by the user's applied flag (localStorage merged with snapshot). */
   applied: 'all' | 'applied' | 'not';
-  /** Only rows whose extracted employer_type is Internal (skips recruiters). */
+  /** Only product companies (the per-company class; falls back to the posting's employer_type before a company is classified). */
   directOnly: boolean;
   /** Max stated years of experience ('' = any); unknown years are kept. */
   maxYears: string;

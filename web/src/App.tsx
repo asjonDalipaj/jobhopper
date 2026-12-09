@@ -220,7 +220,7 @@ export function App() {
 
     // Extracted fields: unknown values are kept rather than silently excluded —
     // a row we have not enriched yet is not evidence of a mismatch.
-    if (filters.directOnly && job.employer_type !== 'Internal') return false;
+    if (filters.directOnly && (job.employer_class ? ['consultancy', 'recruiter', 'public'].includes(job.employer_class) : job.employer_type === 'External')) return false;
     if (filters.maxYears !== '') {
       const limit = Number(filters.maxYears);
       const required = job.experience_min_years;
@@ -345,7 +345,7 @@ export function App() {
                   <input type="checkbox" checked={filters.newOnly} onChange={(event) => setFilters({ ...filters, newOnly: event.target.checked })} />
                 </label>
                 <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Direct employers <span className="text-xs font-normal text-ink-faint">(skips recruiters)</span></span>
+                  <span>Product companies <span className="text-xs font-normal text-ink-faint">(skips consultancies, recruiters, public sector)</span></span>
                   <input type="checkbox" checked={filters.directOnly} onChange={(event) => setFilters({ ...filters, directOnly: event.target.checked })} />
                 </label>
                 <label className="mt-4 block text-sm font-medium" htmlFor="years-filter">Max years required</label>
