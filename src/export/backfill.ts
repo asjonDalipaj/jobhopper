@@ -33,6 +33,9 @@ export function snapshotTarget(row: SnapshotRow): JudgeTarget {
     salaryMax: row.salary_max ?? null,
     salaryCurrency: row.salary_currency ?? null,
     salaryFrequency: row.salary_frequency ?? null,
+    applied_at: typeof row.applied_at === 'string' ? row.applied_at : null,
+    eligibility: row.eligibility,
+    locations: row.locations,
   };
 }
 

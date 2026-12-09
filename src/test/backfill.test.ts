@@ -34,6 +34,9 @@ test('snapshotTarget maps a snapshot row to the judge payload', () => {
     salaryMax: 60000,
     salaryCurrency: 'EUR',
     salaryFrequency: 'Yearly',
+    applied_at: null,
+    eligibility: undefined,
+    locations: undefined,
   });
   assert.equal(snapshotTarget(row()).workplaceType, null);
   assert.equal(snapshotTarget(row()).description, '');

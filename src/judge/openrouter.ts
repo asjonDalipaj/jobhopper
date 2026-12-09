@@ -3,6 +3,7 @@ import { chatJson } from './client.js';
 import { gatherProfile } from '../profile/cv.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
 import { parseEligibility } from '../eligibility.js';
+import { reachable } from '../reachable.js';
 import { formatMoney } from '../sources/salary.js';
 
 export interface JudgeResult {
@@ -33,6 +34,11 @@ export interface JudgeTarget extends SalaryLike {
   employmentType?: string | null;
   description: string;
   url?: string | null;
+  /** Extracted facts (object from a snapshot row, JSON string from a DB row); drive the reachable gate. */
+  applied_at?: string | null;
+  eligibility?: unknown;
+  locations?: unknown;
+  normalized_locations?: unknown;
 }
 
 /** Human-readable salary line for the judge; null when the columns are empty. */
@@ -161,7 +167,7 @@ Rules:
 - Be honest and specific. Reference the candidate's actual background. Do not inflate.
 - Reply with ONLY the JSON object, no markdown fences, no commentary.`;
 
-function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherProfile>): string {
+function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherProfile>, facts: string[] = []): string {
   const sections: string[] = [];
   if (profile.cv.trim()) sections.push(`=== CANDIDATE CV ===\n${profile.cv.trim()}`);
   if (profile.background.trim()) sections.push(`=== CANDIDATE BACKGROUND ===\n${profile.background.trim()}`);
@@ -177,6 +183,7 @@ function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherP
     `Employment: ${target.employmentType || 'n/a'}`,
     salary ? `Salary: ${salary}` : null,
     target.url ? `Link: ${target.url}` : null,
+    facts.length ? `Extracted from the posting: ${facts.join('; ')}.` : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -223,8 +230,14 @@ export async function judgePosting(
   target: JudgeTarget,
   options: { model?: string; quick?: boolean } = {},
 ): Promise<JudgeResult> {
+  // Certain rejections cost no model call, and say why.
+  // Never for a job already applied to: a re-judge must not rewrite that history.
+  const gate = reachable(target);
+  if (gate.reason && !target.applied_at) {
+    return { verdict: 'no', reasoning: `Not reachable: ${gate.reason}.`, matches: [], gaps: [], model: 'gate', raw: '' };
+  }
   const profile = gatherProfile();
-  const userPrompt = buildUserPrompt(target, profile);
+  const userPrompt = buildUserPrompt(target, profile, gate.facts);
 
   const { content, model } = await chatJson({
     messages: [
