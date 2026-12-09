@@ -1,4 +1,5 @@
 import { getDb } from '../db/connection.js';
+import { isLeadSource } from '../market.js';
 import { searchJobs, listJobs, getJob } from '../db/jobs-repo.js';
 import { createTab, addToTab, getTabJobs } from '../db/tabs-repo.js';
 import { storeJudgment } from '../db/judgments-repo.js';
@@ -46,6 +47,7 @@ function findRows(spec: JobSpec): Array<{ id: number }> {
     });
   }
   return listJobs({
+    direct: true,
     country: spec.country,
     remote: spec.remote,
     contract: spec.contract,
@@ -57,7 +59,7 @@ function findRows(spec: JobSpec): Array<{ id: number }> {
 
 async function judgeJob(jobId: number, spec: JobSpec): Promise<void> {
   const job = getJob(jobId);
-  if (!job) return;
+  if (!job || isLeadSource(job.source)) return;
   const config = loadConfig();
   if (!hasApiKey(config)) return; // no key -> skip judging silently
   try {

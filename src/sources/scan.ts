@@ -18,7 +18,7 @@ import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isMarketEligible, isFresh, isRelevantRole, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
+import { isMarketEligible, isLeadSource, isFresh, isRelevantRole, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -104,7 +104,8 @@ async function ingest(
   for (const job of jobs) {
     if (!passesMarketFilter(job, skipped, maxAgeDays)) continue;
     const result = upsertJob(normalize(job));
-    if (result.created) insertedHere.add(result.id);
+    // Leads stay in the DB for board discovery but are never judged or exported.
+    if (result.created && !isLeadSource(job.source)) insertedHere.add(result.id);
   }
 }
 

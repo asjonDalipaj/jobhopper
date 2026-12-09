@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { isMarketEligible, isRelevantRole } from '../market.js';
+import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted } from '../market.js';
 import { htmlToPlainText } from '../sources/html.js';
 
 export interface HtmlRow {
@@ -15,8 +15,11 @@ export interface HtmlRow {
   posted_at?: string | null;
 }
 
-/** Rows the snapshot may keep: current market+role gate, plus anything applied to. */
+/** Rows the snapshot may keep: direct, still listed, current market+role gate, plus anything applied to. */
 export function inSnapshotScope(row: {
+  source?: string | null;
+  last_seen?: string | null;
+  posted_at?: string | null;
   location?: string | null;
   workplace_type?: string | null;
   extracted_workplace_type?: string | null;
@@ -24,6 +27,9 @@ export function inSnapshotScope(row: {
   applied_at?: string | null;
 }): boolean {
   if (row.applied_at) return true;
+  // Direct-only feed: third-party boards are leads, and a posting its own board
+  // no longer lists is closed.
+  if (isLeadSource(row.source) || isDelisted(row)) return false;
   // Malformed legacy locations ("Milan; [object Object]") cannot pass the
   // market gate and render badly; drop them like off-market rows.
   if (!row.location || row.location.includes('[object Object]')) return false;

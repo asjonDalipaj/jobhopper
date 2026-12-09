@@ -46,6 +46,36 @@ export const UNSEEN_RETENTION_DAYS = 7;
  * silence is not evidence of delisting, so they are never purged as `unseen`.
  */
 export const PARTIAL_SOURCES = new Set(['ycombinator', 'wellfound']);
+
+/**
+ * Third-party boards: they repeat postings that live on an employer's own hiring
+ * system, so they are leads for finding that board, never shown or judged.
+ */
+export const LEAD_SOURCES = new Set(['ycombinator', 'wellfound', 'eures']);
+export function isLeadSource(source: string | null | undefined): boolean {
+  return !!source && (source.startsWith('aggregator-') || LEAD_SOURCES.has(source));
+}
+
+/** A board that lists everything every scan (every 3 hours) has dropped a row it has not returned for this long; 3 days rides out a missed run. */
+export const DELISTED_AFTER_DAYS = 3;
+
+/**
+ * True when a snapshot row's posting is gone from its board. Workday caps its own
+ * listing and partial sources never see a whole board, so silence proves nothing
+ * there. A row with no usable last_seen falls back to the 30-day ingest floor.
+ */
+export function isDelisted(
+  row: { source?: string | null; last_seen?: string | null; posted_at?: string | null },
+  now: Date = new Date(),
+): boolean {
+  const source = row.source ?? '';
+  if (!source) return false; // no evidence either way
+  if (source === 'workday' || PARTIAL_SOURCES.has(source)) return false;
+  // An unparsable last_seen compares false: unknown, kept.
+  if (row.last_seen) return Date.parse(row.last_seen) < now.getTime() - DELISTED_AFTER_DAYS * 86_400_000;
+  if (UNDATED_SOURCES.has(source) && !row.posted_at) return false;
+  return !isFresh(row.posted_at, now);
+}
 /** EURES' own request window (the EU feed republishes old vacancies in bulk). */
 export const TARGET_MARKET_MAX_AGE_DAYS = 3;
 

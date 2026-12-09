@@ -1,7 +1,7 @@
 import { getDb } from './connection.js';
 import type { Job, SearchRow, Verdict } from './types.js';
 import type { SQLInputValue } from 'node:sqlite';
-import { isTargetCountry, purgeReason, UNDATED_SOURCES } from '../market.js';
+import { isTargetCountry, purgeReason, UNDATED_SOURCES, LEAD_SOURCES } from '../market.js';
 
 export interface InsertJobInput {
   externalId: string;
@@ -270,6 +270,8 @@ export interface ListFilters {
   limit?: number;
   offset?: number;
   unjudged?: boolean;
+  /** Employer's own hiring systems only: no aggregator or third-party board rows. */
+  direct?: boolean;
 }
 
 function buildListSql(filters: ListFilters): { sql: string; params: SQLInputValue[] } {
@@ -299,6 +301,10 @@ function buildListSql(filters: ListFilters): { sql: string; params: SQLInputValu
   }
   if (filters.unjudged) {
     conds.push('NOT EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id)');
+  }
+  if (filters.direct) {
+    conds.push(`source NOT LIKE 'aggregator-%' AND source NOT IN (${[...LEAD_SOURCES].map(() => '?').join(', ')})`);
+    params.push(...LEAD_SOURCES);
   }
   const where = conds.length ? ` WHERE ${conds.join(' AND ')}` : '';
   return { sql: where, params };

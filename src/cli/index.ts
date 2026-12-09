@@ -20,6 +20,7 @@ import { loadJobsConfig, saveJobsConfig, toJobSpec, jobsConfigPath, type JobSpec
 import { runJob, runAllJobs } from '../jobs/run.js';
 import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
+import { isLeadSource } from '../market.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
 import { resolveJudgeProvider } from '../judge/provider.js';
@@ -552,13 +553,13 @@ program
     } else if (opts.tab) {
       const tabJobs = getTabJobs(opts.tab as string);
       const rejudge = opts.rejudge as boolean;
-      const pending = tabJobs.filter((j) => rejudge || !getJudgment(j.id));
+      const pending = tabJobs.filter((j) => !isLeadSource(j.source) && (rejudge || !getJudgment(j.id)));
       if (!rejudge && pending.length < tabJobs.length) {
         console.log(dim(`Skipping ${tabJobs.length - pending.length} already-judged job(s); pass --rejudge to redo them.`));
       }
       targets.push(...pending.map((j) => j.id));
     } else if (opts.all) {
-      targets.push(...listJobs({ unjudged: true, limit: Number(opts.limit) }).map((j) => j.id));
+      targets.push(...listJobs({ unjudged: true, direct: true, limit: Number(opts.limit) }).map((j) => j.id));
     } else {
       console.error(pc.red('Provide a job <id>, --tab <name>, or --all.'));
       process.exit(1);
