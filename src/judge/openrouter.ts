@@ -2,6 +2,7 @@ import type { Verdict } from '../db/types.js';
 import { chatJson } from './client.js';
 import { gatherProfile } from '../profile/cv.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
+import { parseEligibility } from '../eligibility.js';
 import { formatMoney } from '../sources/salary.js';
 
 export interface JudgeResult {
@@ -45,7 +46,7 @@ export function formatSalary(target: SalaryLike): string | null {
 }
 
 const EXTRACTION_PROMPT = `Extract structured fields from this job posting. Return only JSON:
-{"category":"Software Development|Engineering|Information Technology|Data and Analytics|Music|Other","locations":["city, country"],"workplace_type":"Remote|Onsite|Hybrid|null","skills":["tool or skill"],"experience_min_years":null,"salary":{"min":null,"max":null,"currency":null,"frequency":"Yearly|Monthly|Bi-Weekly|Weekly|Daily|Hourly|null"},"language":"en","employer_type":"Internal|External|null"}
+{"category":"Software Development|Engineering|Information Technology|Data and Analytics|Music|Other","locations":["city, country"],"workplace_type":"Remote|Onsite|Hybrid|null","skills":["tool or skill"],"experience_min_years":null,"salary":{"min":null,"max":null,"currency":null,"frequency":"Yearly|Monthly|Bi-Weekly|Weekly|Daily|Hourly|null"},"language":"en","employer_type":"Internal|External|null","eligibility":{"remote_scope":"worldwide|eu|listed_countries|one_country|null","requires_work_authorization":null,"visa_sponsorship":null,"required_languages":[],"seniority":"junior|mid|senior|staff|lead|manager|null"}}
 
 Rules:
 - The job description is the source of truth. Use null (or [] for skills) when the posting does not state something. Never invent a number.
@@ -54,6 +55,12 @@ Rules:
 - salary: numbers exactly as stated, with thousands expanded ("EUR 60-70k" -> min 60000, max 70000, currency "EUR", frequency "Yearly"). Never estimate.
 - language: ISO 639-1 code of the text the posting is written in.
 - employer_type is required: pick "Internal" unless the posting is clearly from a recruiter/staffing agency ("our client", "for our customer", "on behalf of"), in which case pick "External".
+- eligibility is about who may take the job, stated by the posting only; null / [] when it does not say.
+  - remote_scope: "worldwide" if remote workers may live anywhere, "eu" if anywhere in the EU/EEA, "listed_countries" if remote is allowed only in a named set of countries, "one_country" if only in one; null for non-remote roles or when unstated.
+  - requires_work_authorization: true if the posting requires existing work authorisation (e.g. "must be authorised to work in the US", "EU work permit required"); false if it says it does not need one; null if silent. Being open to residents of a region is not authorisation.
+  - visa_sponsorship: true / false only if the posting says so.
+  - required_languages: ISO 639-1 codes of languages OTHER than English the posting says are required or fluent (not "nice to have"); [] when none.
+  - seniority: only if the title or text states a level (staff and principal both map to "staff"; head/director map to "manager" only for people management); null otherwise.
 - category: Music for music/audio industry or production roles; a technical category for software/engineering/IT/data; Other otherwise.`;
 
 /** Categories and pay periods the extractor is allowed to return. */
@@ -130,6 +137,7 @@ export function parseJobMetadata(raw: unknown, model: string): JobMetadata {
     salary,
     language,
     employerType: input.employer_type === 'Internal' || input.employer_type === 'External' ? input.employer_type : null,
+    eligibility: parseEligibility(input.eligibility),
     model,
   };
 }

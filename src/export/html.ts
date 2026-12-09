@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted, isThinDescription } from '../market.js';
 import { htmlToPlainText } from '../sources/html.js';
+import { parseEligibility, type Eligibility } from '../eligibility.js';
 
 export interface HtmlRow {
   company: string;
@@ -49,7 +50,7 @@ export function flagThinRows<T extends { description?: string | null; verdict?: 
   return rows.map((row) => {
     const thin = isThinDescription(row.description);
     // Anything extracted from a stub is redone once the text arrives.
-    return { ...row, thin_description: thin, ...(thin && !row.applied_at && { verdict: null, reasoning: null, extraction_model: null }) };
+    return { ...row, thin_description: thin, ...(thin && !row.applied_at && { verdict: null, reasoning: null, extraction_model: null, eligibility: null }) };
   });
 }
 
@@ -139,6 +140,8 @@ export interface SnapshotMetadata {
   language?: string | null;
   /** Internal (direct employer) or External (recruiter/staffing agency). */
   employer_type?: string | null;
+  /** Who may take the job (remote scope, work authorisation, languages, seniority); absent on rows extracted before it existed. */
+  eligibility?: Eligibility | null;
   /** Which model produced the extraction; also marks a row as enriched. */
   extraction_model?: string | null;
 }
@@ -199,6 +202,14 @@ export function apiJobRow(
   return { ...row, ...snapshotMetadata(row), description: htmlToPlainText(row.description ?? '') };
 }
 
+function eligibilityJson(raw: string | null): Eligibility | null {
+  try {
+    return raw ? parseEligibility(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Project the DB's extracted columns onto the snapshot's metadata block. */
 export function snapshotMetadata(row: {
   category: string | null;
@@ -212,6 +223,7 @@ export function snapshotMetadata(row: {
   salary_frequency: string | null;
   language: string | null;
   employer_type: string | null;
+  eligibility?: string | null;
   extraction_model: string | null;
 }): SnapshotMetadata {
   return {
@@ -226,6 +238,7 @@ export function snapshotMetadata(row: {
     salary_frequency: row.salary_frequency,
     language: row.language,
     employer_type: row.employer_type,
+    eligibility: eligibilityJson(row.eligibility ?? null),
     extraction_model: row.extraction_model,
   };
 }
@@ -251,7 +264,7 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     const keepModel = !row.model && prev?.model;
     // Extracted metadata is written as one block, so it is kept or dropped as a
     // block: a fresh row without an extraction must not erase what we knew.
-    const keepMetadata = !row.extraction_model && prev?.extraction_model;
+    const keepMetadata = (!row.extraction_model && prev?.extraction_model) || (!row.eligibility && prev?.eligibility);
     // A run that does not re-see a row must not rewind its liveness clock.
     const lastSeen = maxIso(row.last_seen, prev?.last_seen);
     let merged = row;
@@ -277,6 +290,7 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
         salary_frequency: prev.salary_frequency,
         language: prev.language,
         employer_type: prev.employer_type,
+        eligibility: prev.eligibility,
         extraction_model: prev.extraction_model,
       };
     }

@@ -35,6 +35,7 @@ export function getDb(): DatabaseSync {
     'salary_frequency TEXT',
     'language TEXT',
     'employer_type TEXT',
+    'eligibility TEXT',
   ]) {
     try {
       _db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
@@ -73,6 +74,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   salary_frequency TEXT,
   language TEXT,
   employer_type TEXT,
+  eligibility TEXT,
   UNIQUE(source, external_id)
 );
 

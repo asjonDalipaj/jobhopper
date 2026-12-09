@@ -689,7 +689,7 @@ program
       }
     }
     const still = rows.filter((row) => !row.verdict).length;
-    const stillMissing = rows.filter((row) => !row.extraction_model).length;
+    const stillMissing = pendingMetadataRows(rows, Infinity).length;
     console.log(
       dim(
         `judged ${judged} (${failed} failed, ${still} still unjudged), enriched ${enriched} (${enrichFailed} failed, ${stillMissing} still missing metadata)`,

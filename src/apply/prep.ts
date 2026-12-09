@@ -166,6 +166,7 @@ export function jobFromPayload(raw: unknown, source: string, externalId: string)
     salary_frequency: null,
     language: null,
     employer_type: null,
+    eligibility: null,
   };
 }
 

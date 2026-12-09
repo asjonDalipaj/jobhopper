@@ -3,6 +3,7 @@ import { upsertJob, setJobApplied, updateJobMetadata, type JobMetadata } from '.
 import { storeJudgment } from './judgments-repo.js';
 import type { Verdict } from './types.js';
 import type { SnapshotMetadata } from '../export/html.js';
+import { parseEligibility } from '../eligibility.js';
 
 const VERDICTS = new Set<string>(['no', 'weak', 'fair', 'strong']);
 
@@ -135,6 +136,7 @@ export function metadataFromRow(row: SnapshotRow): JobMetadata | null {
     salary: salary.min !== null || salary.max !== null ? salary : null,
     language: asString(row.language),
     employerType: row.employer_type === 'Internal' || row.employer_type === 'External' ? row.employer_type : null,
+    eligibility: row.eligibility ? parseEligibility(row.eligibility) : null,
     model,
   };
 }

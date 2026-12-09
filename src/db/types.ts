@@ -30,6 +30,8 @@ export interface Job {
   language: string | null;
   /** Internal (direct employer) or External (recruiter/staffing agency). */
   employer_type: string | null;
+  /** JSON object: remote_scope, requires_work_authorization, visa_sponsorship, required_languages, seniority. */
+  eligibility: string | null;
 }
 
 export type Verdict = 'no' | 'weak' | 'fair' | 'strong';

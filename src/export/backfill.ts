@@ -52,14 +52,20 @@ export function pendingSnapshotRows(
 
 /**
  * Rows still missing structured metadata, capped. `extraction_model` marks a row
- * as enriched, so this converges instead of re-extracting null fields forever.
+ * as enriched and `eligibility` marks the newer extraction schema, so this converges instead of re-extracting null fields forever.
  */
 export function pendingMetadataRows(rows: SnapshotRow[], limit: number): SnapshotRow[] {
-  return rows.filter((row) => isJudgeable(row) && !row.extraction_model).slice(0, limit);
+  return rows.filter((row) => isJudgeable(row) && (!row.extraction_model || !row.eligibility)).slice(0, limit);
 }
 
 /** Write an extraction result onto its snapshot row (mutates, returns it). */
 export function applyMetadataToRow(row: SnapshotRow, metadata: JobMetadata): SnapshotRow {
+  // A row enriched before eligibility existed only needs that block: re-writing the rest
+  // could change fields that were already good.
+  if (row.extraction_model && !row.eligibility && metadata.eligibility) {
+    row.eligibility = metadata.eligibility;
+    return row;
+  }
   row.category = metadata.category;
   row.locations = metadata.locations;
   row.extracted_workplace_type = metadata.workplaceType;
@@ -71,6 +77,7 @@ export function applyMetadataToRow(row: SnapshotRow, metadata: JobMetadata): Sna
   row.salary_frequency = metadata.salary?.frequency ?? null;
   row.language = metadata.language;
   row.employer_type = metadata.employerType;
+  row.eligibility = metadata.eligibility;
   row.extraction_model = metadata.model;
   return row;
 }

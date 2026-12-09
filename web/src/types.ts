@@ -44,6 +44,14 @@ export interface Job {
   language?: string | null;
   /** Internal (direct employer) or External (recruiter/staffing agency). */
   employer_type?: string | null;
+  /** Who may take the job, from the posting (remote scope, work authorisation, languages, seniority). */
+  eligibility?: {
+    remote_scope: 'worldwide' | 'eu' | 'listed_countries' | 'one_country' | null;
+    requires_work_authorization: boolean | null;
+    visa_sponsorship: boolean | null;
+    required_languages: string[];
+    seniority: 'junior' | 'mid' | 'senior' | 'staff' | 'lead' | 'manager' | null;
+  } | null;
   extraction_model?: string | null;
 }
 

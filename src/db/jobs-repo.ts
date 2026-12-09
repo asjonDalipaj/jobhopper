@@ -2,6 +2,7 @@ import { getDb } from './connection.js';
 import type { Job, SearchRow, Verdict } from './types.js';
 import type { SQLInputValue } from 'node:sqlite';
 import { isTargetCountry, purgeReason, isThinDescription, UNDATED_SOURCES, LEAD_SOURCES } from '../market.js';
+import type { Eligibility } from '../eligibility.js';
 
 export interface InsertJobInput {
   externalId: string;
@@ -45,6 +46,8 @@ export interface JobMetadata {
   language: string | null;
   /** Internal = the employer itself; External = a recruiter/staffing agency. */
   employerType: 'Internal' | 'External' | null;
+  /** null on rows extracted before eligibility existed, which queues them for another pass. */
+  eligibility: Eligibility | null;
   model: string;
 }
 
@@ -143,7 +146,7 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
        extracted_workplace_type = ?, extraction_model = ?,
        skills = ?, experience_min_years = ?,
        salary_min = ?, salary_max = ?, salary_currency = ?, salary_frequency = ?,
-       language = ?, employer_type = ?
+       language = ?, employer_type = ?, eligibility = ?
        WHERE id = ?`,
     )
     .run(
@@ -159,6 +162,7 @@ export function updateJobMetadata(id: number, metadata: JobMetadata): void {
       metadata.salary?.frequency ?? null,
       metadata.language,
       metadata.employerType,
+      metadata.eligibility ? JSON.stringify(metadata.eligibility) : null,
       id,
     );
 }
