@@ -4,9 +4,10 @@ const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', q
 /** Decode HTML entities once, in a single pass (numeric, hex and the common named ones). Non-breaking spaces become plain spaces. */
 export function decodeEntities(text: string): string {
   return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (whole, dec?: string, hex?: string, name?: string) => {
-    if (name) return NAMED[name.toLowerCase()] ?? whole;
+    if (name) return Object.hasOwn(NAMED, name.toLowerCase()) ? NAMED[name.toLowerCase()]! : whole;
     const code = dec ? Number(dec) : Number.parseInt(hex ?? '', 16);
-    if (!Number.isInteger(code) || code > 0x10ffff) return whole;
+    // Keep NUL, other control characters (tab/newline/CR are fine) and lone surrogates out of stored text.
+    if (code > 0x10ffff || (code < 0x20 && ![9, 10, 13].includes(code)) || (code >= 0xd800 && code <= 0xdfff)) return whole;
     return code === 0xa0 ? ' ' : String.fromCodePoint(code);
   });
 }

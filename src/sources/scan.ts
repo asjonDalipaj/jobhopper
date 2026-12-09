@@ -111,10 +111,11 @@ async function ingest(
 }
 
 /**
- * Quick-judge every newly inserted posting against the local profile and
- * delete it if the verdict is "no" — quality over quantity, a rejected
- * posting doesn't clutter search/list/export downstream. Silently skipped
- * if no judge API key is configured (same convention as jobs/run.ts).
+ * Quick-judge every newly inserted posting against the local profile and store
+ * the verdict. A "no" is kept, not deleted: the export moves it to the rejected
+ * ledger, so the next scan does not pay to judge it again. Only aggregator rows
+ * the quality gate drops are deleted. Silently skipped if no judge API key is
+ * configured (same convention as jobs/run.ts).
  */
 async function judgeAndPrune(
   insertedHere: Set<number>,
@@ -136,20 +137,20 @@ async function judgeAndPrune(
       try {
         const result = await judgePosting(job, { quick: true });
         judged++;
-        const drop =
-          result.verdict === 'no' ||
-          shouldDropAggregator({
-            source: job.source,
-            company: job.company,
-            description: job.description,
-            verdict: result.verdict,
-          });
+        const drop = shouldDropAggregator({
+          source: job.source,
+          company: job.company,
+          description: job.description,
+          verdict: result.verdict,
+        });
         if (drop) {
           removeJob(id);
-          rejectedIds.add(id);
         } else {
+          // A "no" is kept, with its verdict: the export moves it to the rejected
+          // ledger, which is how the next scan knows not to judge it again.
           storeJudgment({ jobId: id, verdict: result.verdict, reasoning: result.reasoning, model: result.model, quick: true });
         }
+        if (drop || result.verdict === 'no') rejectedIds.add(id);
       } catch {
         // A single judging failure shouldn't abort the scan; count it so a run
         // that judged nothing does not read as a clean one.

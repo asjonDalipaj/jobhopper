@@ -30,9 +30,14 @@ function snapshotPath(): string {
   return join(getPaths().exportsDir, 'jobs.json');
 }
 
+/** One digest over the snapshot and its siblings (rejected ledger, summary): a change in any of them is a change worth publishing. */
 function digest(path: string): string {
-  if (!existsSync(path)) return '';
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
+  const hash = createHash('sha256');
+  for (const name of ['jobs.json', 'rejected.json', 'summary.json']) {
+    const file = join(dirname(path), name);
+    if (existsSync(file)) hash.update(readFileSync(file));
+  }
+  return hash.digest('hex');
 }
 
 function sleep(ms: number, stopping: () => boolean): Promise<void> {

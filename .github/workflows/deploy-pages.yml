@@ -18,6 +18,7 @@ on:
     paths:
       - 'web/**'
       - '.jobhopper/exports/jobs.json'
+      - '.jobhopper/exports/summary.json'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch: {}
 
@@ -65,7 +66,10 @@ jobs:
 
       - name: Add job snapshot to site
         if: env.CF_READY == '1'
-        run: cp .jobhopper/exports/jobs.json web/dist/jobs.json
+        run: |
+          cp .jobhopper/exports/jobs.json web/dist/jobs.json
+          # How many rejected jobs are not listed (the list itself is not published).
+          cp .jobhopper/exports/summary.json web/dist/summary.json || true
 
       - name: Deploy to Pages
         if: env.CF_READY == '1'

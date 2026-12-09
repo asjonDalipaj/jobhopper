@@ -20,3 +20,11 @@ test('stripHtml and htmlToPlainText both decode numeric entities and collapse th
   assert.equal(stripHtml('<p>Hybrid&#xa0;&#xa0;role</p>'), 'Hybrid role');
   assert.match(htmlToPlainText('<p>Hybrid&#xa0;role &#x2013; Madrid</p>'), /Hybrid role – Madrid|Hybrid role – Madrid/);
 });
+
+test('decodeEntities is case-insensitive and rejects unsafe code points and inherited names', () => {
+  assert.equal(decodeEntities('&#X41;&AMP;'), 'A&');
+  for (const bad of ['&#0;', '&#x1;', '&#xD800;', '&#xDFFF;', '&constructor;', '&toString;', '&__proto__;']) {
+    assert.equal(decodeEntities(bad), bad, bad);
+  }
+  assert.equal(decodeEntities('a&#9;b&#10;c'), 'a\tb\nc');
+});

@@ -69,8 +69,10 @@ export function upsertJob(input: InsertJobInput): InsertResult {
       db.prepare('UPDATE jobs SET description = ?, employment_type = COALESCE(employment_type, ?), workplace_type = COALESCE(workplace_type, ?) WHERE id = ?')
         .run(input.description ?? '', input.employmentType ?? null, input.workplaceType ?? null, existing.id);
       db.prepare('DELETE FROM jobs_fts WHERE rowid = ?').run(existing.id);
-      // A verdict given on the stub says nothing about the full text.
-      db.prepare('DELETE FROM judgments WHERE job_id = ?').run(existing.id);
+      // A verdict given on stub text says nothing about the full text. A row stored
+      // with no text at all (seeded from the rejected ledger) was judged earlier,
+      // on text this DB never saw, so its verdict stands.
+      if (existing.description) db.prepare('DELETE FROM judgments WHERE job_id = ?').run(existing.id);
       indexJobFts(existing.id, input);
     }
     // Liveness only moves forward: a re-scan stamps "now", while seeding from an

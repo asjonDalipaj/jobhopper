@@ -305,7 +305,7 @@ export function sortRowsByPostedAt<T extends { posted_at?: string | null; first_
 }
 
 /** Write full job rows (as returned by the DB, containing verdicts) to JSON. */
-export function exportJobsToJsonFile(rows: JsonRow[], outputPath: string): void {
+export function exportJobsToJsonFile(rows: readonly object[], outputPath: string): void {
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(rows, null, 2)}\n`, 'utf8');
 }

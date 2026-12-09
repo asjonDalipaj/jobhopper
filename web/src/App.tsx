@@ -29,6 +29,8 @@ const initialFilters: FilterState = {
 
 export function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
+  /** Jobs the judge rejected: the hosted snapshot does not list them, only counts them. */
+  const [rejectedCount, setRejectedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
@@ -163,6 +165,8 @@ export function App() {
           if (Array.isArray(data) && data.length > 0) {
             setJobs(sortJobs(leadJobs(data)));
             setLoading(false);
+            // Fire and forget: the static site may not have the summary.
+            fetch('/summary.json').then((r) => (r.ok ? r.json() : null)).then((s) => setRejectedCount(Number(s?.rejected) || 0)).catch(() => undefined);
             return;
           }
         }
@@ -300,13 +304,14 @@ export function App() {
                 <div className="space-y-2.5">
                   {([
                     ['all', 'All roles'], ['relevant', 'Hide rejected'], ['strong', 'Strong match'], ['fair', 'Fair match'], ['weak', 'Weak match'], ['no', 'Pass'], ['unjudged', 'Not reviewed'],
-                  ] as const).map(([value, label]) => (
+                  ] as const).filter(([value]) => value !== 'no' || verdictCounts.no > 0).map(([value, label]) => (
                     <label key={value} className="flex cursor-pointer items-center justify-between gap-2 text-sm text-ink-soft hover:text-ink">
                       <span className="flex items-center gap-2"><input type="radio" name="verdict" value={value} checked={filters.verdict === value} onChange={() => setFilters({ ...filters, verdict: value })} />{label}</span>
                       <span className="text-xs tabular-nums text-ink-faint">{verdictCounts[value]}</span>
                     </label>
                   ))}
                 </div>
+                {rejectedCount > 0 && <p className="mt-3 text-xs text-ink-faint">{rejectedCount} roles the judge rejected are not listed.</p>}
               </fieldset>
 
               <div className="border-t border-line pt-5">

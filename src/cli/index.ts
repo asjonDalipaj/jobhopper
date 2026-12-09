@@ -22,6 +22,7 @@ import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotSc
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
 import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
+import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
 import { resolveJudgeProvider } from '../judge/provider.js';
@@ -380,6 +381,11 @@ program
     // scan only judges genuinely new identities instead of the whole retained
     // window (freshness is now a 30-day floor, not a 3-day delete).
     const seeded = seedFromSnapshot(join(getPaths().exportsDir, 'jobs.json'));
+    // Rejected postings live in a ledger so they are not re-judged (see export/rejected.ts).
+    const seededRejected = seedFromSnapshot(join(getPaths().exportsDir, 'rejected.json'));
+    seeded.rows += seededRejected.rows;
+    seeded.inserted += seededRejected.inserted;
+    seeded.judgments += seededRejected.judgments;
     if (seeded.rows) {
       console.log(
         dim(
@@ -664,7 +670,16 @@ program
       await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));
     }
 
-    if (judged > 0 || enriched > 0) writeFileSync(path, `${JSON.stringify(rows, null, 2)}\n`);
+    if (judged > 0 || enriched > 0) {
+      // Rows rejected here go to the ledger, not back into the public snapshot.
+      const { shown, ledger } = splitRejected(rows);
+      writeFileSync(path, `${JSON.stringify(shown, null, 2)}\n`);
+      if (ledger.length) {
+        const ledgerPath = join(dirname(path), 'rejected.json');
+        const before = existsSync(ledgerPath) ? (JSON.parse(readFileSync(ledgerPath, 'utf8')) as LedgerEntry[]) : [];
+        exportJobsToJsonFile(mergeLedger(before, ledger), ledgerPath);
+      }
+    }
     const still = rows.filter((row) => !row.verdict).length;
     const stillMissing = rows.filter((row) => !row.extraction_model).length;
     console.log(
@@ -918,12 +933,15 @@ program
       // Merge rather than overwrite: committed rows that the local DB no longer
       // holds (e.g. postings from an earlier CI run) must survive a re-export.
       let existing: typeof rows = [];
-      if (existsSync(jsonPath)) {
+      // The previous listed rows plus the rejected ledger: both are cross-run memory.
+      const ledgerPath = join(dirname(jsonPath), 'rejected.json');
+      for (const file of [jsonPath, ledgerPath]) {
+        if (!existsSync(file)) continue;
         try {
-          const parsed: unknown = JSON.parse(readFileSync(jsonPath, 'utf8'));
-          if (Array.isArray(parsed)) existing = parsed as typeof rows;
+          const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+          if (Array.isArray(parsed)) existing = existing.concat(parsed as typeof rows);
         } catch {
-          existing = [];
+          // A corrupt file contributes nothing; the next export rewrites it.
         }
       }
       // First-seen tracking: the previous committed snapshot is the only
@@ -944,8 +962,12 @@ program
           row.first_seen = nowISO;
         }
       }
-      const merged = groupRows(flagThinRows(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope))));
+      // Rejected rows leave the public snapshot for the ledger; the rest is flagged and grouped.
+      const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
+      const merged = groupRows(flagThinRows(shown));
       exportJobsToJsonFile(merged, jsonPath);
+      exportJobsToJsonFile(ledger, ledgerPath);
+      writeFileSync(join(dirname(jsonPath), 'summary.json'), `${JSON.stringify({ listed: merged.length, rejected: ledger.length }, null, 2)}\n`, 'utf8');
       const newCount = merged.filter((r) => !prevFirstSeen.has(`${r.source}:${r.external_id}`)).length;
       console.log(dim('->') + ` ${dim('wrote JSON snapshot')} ${pc.cyan(jsonPath)}` + (existing.length ? dim(` (${newCount} new since last snapshot)`) : ''));
     }
