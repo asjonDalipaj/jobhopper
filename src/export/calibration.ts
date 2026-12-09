@@ -107,3 +107,47 @@ document.addEventListener('input',update);update();
 document.getElementById('save').onclick=()=>{const all=read();const out=Object.entries(all).map(([job,v])=>({job,...v}));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='ratings.json';a.click()};
 </script></body></html>`;
 }
+
+const LEVEL: Record<string, number> = { no: 0, weak: 1, fair: 2, strong: 3 };
+
+export interface VerdictPair {
+  job: string;
+  /** The owner's hand rating. */
+  rating: string | null;
+  /** The judge's verdict. */
+  verdict: string | null;
+}
+
+export interface CalibrationScore {
+  n: number;
+  /** Share of jobs where judge and owner chose the same bucket. */
+  exact: number;
+  /** Share within one bucket of each other. */
+  withinOne: number;
+  /** Mean of (judge − owner) in buckets: positive = the judge is too generous. */
+  bias: number;
+  /** rating -> verdict -> count. */
+  confusion: Record<string, Record<string, number>>;
+  /** The biggest disagreements, worst first. */
+  worst: Array<{ job: string; rating: string; verdict: string; error: number }>;
+}
+
+/** Judge verdicts against the owner's ratings: the small eval every prompt or model change must pass. */
+export function scoreVerdicts(pairs: VerdictPair[]): CalibrationScore {
+  const scored = pairs.filter((p): p is { job: string; rating: string; verdict: string } => p.rating !== null && p.verdict !== null && p.rating in LEVEL && p.verdict in LEVEL);
+  const errors = scored.map((p) => ({ ...p, error: LEVEL[p.verdict]! - LEVEL[p.rating]! }));
+  const n = scored.length;
+  const confusion: CalibrationScore['confusion'] = {};
+  for (const p of scored) {
+    confusion[p.rating] ??= {};
+    confusion[p.rating]![p.verdict] = (confusion[p.rating]![p.verdict] ?? 0) + 1;
+  }
+  return {
+    n,
+    exact: n ? errors.filter((e) => e.error === 0).length / n : 0,
+    withinOne: n ? errors.filter((e) => Math.abs(e.error) <= 1).length / n : 0,
+    bias: n ? errors.reduce((sum, e) => sum + e.error, 0) / n : 0,
+    confusion,
+    worst: errors.filter((e) => e.error !== 0).sort((a, b) => Math.abs(b.error) - Math.abs(a.error)).slice(0, 10),
+  };
+}

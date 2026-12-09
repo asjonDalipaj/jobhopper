@@ -168,12 +168,13 @@ Rules:
 - Be honest and specific. Reference the candidate's actual background. Do not inflate.
 - Reply with ONLY the JSON object, no markdown fences, no commentary.`;
 
-function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherProfile>, facts: string[] = []): string {
+export function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof gatherProfile>, facts: string[] = []): string {
   const sections: string[] = [];
   if (profile.cv.trim()) sections.push(`=== CANDIDATE CV ===\n${profile.cv.trim()}`);
   if (profile.background.trim()) sections.push(`=== CANDIDATE BACKGROUND ===\n${profile.background.trim()}`);
   if (profile.preferences.trim()) sections.push(`=== CANDIDATE PREFERENCES ===\n${profile.preferences.trim()}`);
   if (profile.constraints.trim()) sections.push(`=== CANDIDATE CONSTRAINTS (HARD RULES) ===\n${profile.constraints.trim()}`);
+  if (profile.rubric.trim()) sections.push(`=== CANDIDATE RUBRIC (how this candidate weighs a job; learned from their own ratings) ===\n${profile.rubric.trim()}`);
 
   const salary = formatSalary(target);
   const jobParts = [

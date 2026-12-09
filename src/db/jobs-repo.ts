@@ -63,8 +63,8 @@ export function upsertJob(input: InsertJobInput): InsertResult {
   const db = getDb();
   const seenAt = input.lastSeen === undefined ? new Date().toISOString() : input.lastSeen;
   const existing = db
-    .prepare('SELECT id, description FROM jobs WHERE source = ? AND external_id = ?')
-    .get(input.source, input.externalId) as { id: number; description: string | null } | undefined;
+    .prepare('SELECT id, description, employment_type, applied_at FROM jobs WHERE source = ? AND external_id = ?')
+    .get(input.source, input.externalId) as { id: number; description: string | null; employment_type: string | null; applied_at: string | null } | undefined;
   if (existing) {
     // A row stored blank or as a stub (adapter fix, detail budget, late page) gets
     // its text when a longer one arrives; full text is never overwritten.
@@ -77,6 +77,15 @@ export function upsertJob(input: InsertJobInput): InsertResult {
       // on text this DB never saw, so its verdict stands.
       if (existing.description) db.prepare('DELETE FROM judgments WHERE job_id = ?').run(existing.id);
       indexJobFts(existing.id, input);
+    }
+    // "Intern" was once guessed from words like "International". A stored Intern the adapter no longer
+    // reports is corrected, and the verdict it caused is dropped (an applied job keeps its history).
+    // Only on evidence: a scan that reports another type, or reads full text that says no Intern;
+    // a stub or list-only scan says nothing.
+    const evidence = input.employmentType != null || !isThinDescription(input.description);
+    if (existing.employment_type === 'Intern' && input.employmentType !== 'Intern' && evidence) {
+      db.prepare('UPDATE jobs SET employment_type = ? WHERE id = ?').run(input.employmentType ?? null, existing.id);
+      if (!existing.applied_at) db.prepare('DELETE FROM judgments WHERE job_id = ?').run(existing.id);
     }
     // Liveness only moves forward: a re-scan stamps "now", while seeding from an
     // older snapshot must never rewind a row's last_seen.

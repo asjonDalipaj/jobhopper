@@ -67,7 +67,8 @@ export function guessEmployment(text: string | undefined): string | null {
   if (lower.includes('contract')) return 'Contract';
   if (lower.includes('full time') || lower.includes('full-time') || lower.includes('fulltime')) return 'Full-time';
   if (lower.includes('part time') || lower.includes('part-time')) return 'Part-time';
-  if (lower.includes('intern')) return 'Intern';
-  if (lower.includes('temporary') || lower.includes('temp')) return 'Temporary';
+  // Whole words: "International", "internal" and "template" are not interns or temps.
+  if (/\binterns?\b|\binternship/.test(lower)) return 'Intern';
+  if (/\btemp(orary)?\b/.test(lower)) return 'Temporary';
   return null;
 }

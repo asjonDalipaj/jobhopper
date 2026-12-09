@@ -25,7 +25,7 @@ import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
 import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
-import { buildCalibrationSet, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
+import { buildCalibrationSet, renderRatingPage, scoreVerdicts, type CalibrationRow } from '../export/calibration.js';
 import { stripHtml } from '../sources/html.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
@@ -1109,6 +1109,46 @@ program
     const count = (pick: (r: CalibrationRow) => boolean) => set.filter(pick).length;
     console.log(`${pc.green(`${set.length} jobs`)} (${count((r) => Boolean(r.applied_at))} applied, ${count((r) => !r.applied_at && r.verdict === 'strong')} strong, ${count((r) => !r.applied_at && r.verdict === 'fair')} fair, ${count((r) => !r.applied_at && r.verdict === 'weak')} weak, ${count((r) => !r.applied_at && r.verdict === 'no')} no)`);
     console.log(`Open ${pc.cyan(join(out, 'rate.html'))} in your browser, rate, then press "Download ratings.json".`);
+  });
+
+program
+  .command('calibrate-score')
+  .description('Run the judge on the rated set and compare with your ratings (the eval for any prompt or model change)')
+  .option('--dir <dir>', 'calibration folder (set.json + ratings.json)', '.jobhopper/calibration')
+  .option('--model <model>', 'override the judge model')
+  .option('--quick', 'use the cheaper quick model')
+  .action(async (opts: { dir: string; model?: string; quick?: boolean }) => {
+    requireKey();
+    const dir = resolve(opts.dir);
+    const set = readJson<Array<CalibrationRow & { eligibility?: unknown }>>(join(dir, 'set.json'), []);
+    const ratings = readJson<Array<{ job: string; rating: string | null }>>(join(dir, 'ratings.json'), []);
+    const rated = new Map(ratings.map((r) => [r.job, r.rating]));
+    const queue = set.filter((row) => ['no', 'weak', 'fair', 'strong'].includes(rated.get(`${row.source}:${row.external_id}`) ?? ''));
+    let firstError = '';
+    const pairs: Array<{ job: string; rating: string | null; verdict: string | null }> = [];
+    const worker = async () => {
+      for (let row = queue.shift(); row; row = queue.shift()) {
+        const job = `${row.source}:${row.external_id}`;
+        try {
+          const result = await judgePosting(snapshotTarget(row as SnapshotRow), { model: opts.model, quick: opts.quick });
+          pairs.push({ job, rating: rated.get(job) ?? null, verdict: result.verdict });
+        } catch (error) {
+          firstError ||= error instanceof Error ? error.message : String(error);
+          pairs.push({ job, rating: rated.get(job) ?? null, verdict: null });
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    const score = scoreVerdicts(pairs);
+    const failed = pairs.filter((p) => p.verdict === null).length;
+    const rubric = readProfileDoc('rubric').trim().length > 0;
+    writeFileSync(join(dir, 'last-score.json'), `${JSON.stringify({ ...score, failed, rubric, model: opts.model ?? (opts.quick ? 'quick' : 'default'), at: new Date().toISOString() }, null, 2)}\n`);
+    const pct = (x: number) => `${Math.round(x * 100)}%`;
+    console.log(`${pc.green(`${score.n} jobs`)}: exact ${pc.bold(pct(score.exact))}, within one ${pct(score.withinOne)}, bias ${score.bias >= 0 ? '+' : ''}${score.bias.toFixed(2)} (+ = judge too generous)${failed ? pc.yellow(`, ${failed} judge call(s) failed`) : ''}`);
+    if (firstError) console.log(pc.yellow(`first error: ${firstError.slice(0, 200)}`));
+    if (rubric) console.log(dim('A rubric is in play: if it was written from these same ratings, the numbers are optimistic. Rate a fresh batch to test it.'));
+    const byJob = new Map(set.map((r) => [`${r.source}:${r.external_id}`, r]));
+    for (const w of score.worst.slice(0, 8)) console.log(`  you ${w.rating} / judge ${w.verdict}  ${byJob.get(w.job)?.title} @ ${byJob.get(w.job)?.company}`);
   });
 
 /* ------------------------------------------------------------------ *

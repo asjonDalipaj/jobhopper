@@ -66,11 +66,12 @@ export function profileFiles(): string[] {
 }
 
 /** Collect all text jobhopper sends to a judge: CV + optional prefs/constraints. */
-export function gatherProfile(): { cv: string; preferences: string; constraints: string; background: string } {
+export function gatherProfile(): { cv: string; preferences: string; constraints: string; background: string; rubric: string } {
   return {
     cv: readCvText(),
     preferences: readProfileDoc('preferences'),
     constraints: readProfileDoc('constraints'),
     background: readProfileDoc('background'),
+    rubric: readProfileDoc('rubric'),
   };
 }

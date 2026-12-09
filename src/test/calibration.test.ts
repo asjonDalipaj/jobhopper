@@ -54,3 +54,29 @@ test('job text is escaped in the rating page', () => {
   assert.ok(!html.includes('<script>alert(1)'));
   assert.ok(!html.includes('<img src=x'));
 });
+
+import { scoreVerdicts } from '../export/calibration.js';
+
+test('scoreVerdicts measures agreement, bias and the worst misses against hand ratings', () => {
+  const pairs = [
+    { job: 'a', rating: 'strong', verdict: 'strong' },
+    { job: 'b', rating: 'fair', verdict: 'weak' },
+    { job: 'c', rating: 'no', verdict: 'strong' },
+    { job: 'd', rating: 'weak', verdict: 'fair' },
+  ];
+  const s = scoreVerdicts(pairs);
+  assert.equal(s.n, 4);
+  assert.equal(s.exact, 0.25);
+  assert.equal(s.withinOne, 0.75);
+  // signed error = judge minus you: 0, -1, +3, +1
+  assert.equal(s.bias, 0.75);
+  assert.deepEqual(s.worst.map((w) => w.job), ['c', 'b', 'd']);
+  assert.equal(s.confusion['no']?.['strong'], 1);
+});
+
+test('scoreVerdicts ignores unrated or unjudged pairs and survives an empty set', () => {
+  const s = scoreVerdicts([{ job: 'a', rating: null, verdict: 'fair' }, { job: 'b', rating: 'fair', verdict: null }]);
+  assert.equal(s.n, 0);
+  assert.equal(s.exact, 0);
+  assert.deepEqual(s.worst, []);
+});
