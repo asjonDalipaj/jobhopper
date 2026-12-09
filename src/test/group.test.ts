@@ -64,3 +64,24 @@ test('the same posting on two boards is one group', () => {
   const out = groupRows([row('a'), row('a', { source: 'lever' })]);
   assert.equal(out[0]?.group_key, out[1]?.group_key);
 });
+
+test('among equal copies the lead is a location the candidate can use, not the oldest sighting', () => {
+  const copies = [
+    row('de', { location: 'Germany', first_seen: '2026-12-01' }),
+    row('pl', { location: 'Poland', first_seen: '2026-12-02' }),
+    row('nl', { location: 'Amsterdam, Netherlands', first_seen: '2026-12-05' }),
+  ];
+  assert.equal(leadId(copies), 'nl');
+  const lead = groupRows(copies).find((r) => r.group_lead)!;
+  assert.deepEqual(lead.group_locations, ['Amsterdam, Netherlands', 'Germany', 'Poland']);
+});
+
+test('a better verdict or an application still beats a usable location', () => {
+  const copies = (over: Record<string, unknown>) => [
+    row('de', { location: 'Germany', ...over }),
+    row('nl', { location: 'Amsterdam, Netherlands', verdict: 'fair' }),
+  ];
+  assert.equal(leadId(copies({ verdict: 'strong' })), 'de');
+  assert.equal(leadId(copies({ verdict: 'fair', applied_at: '2026-12-01' })), 'de');
+  assert.equal(leadId(copies({ verdict: 'fair' })), 'nl');
+});

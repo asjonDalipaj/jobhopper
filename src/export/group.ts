@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isThinDescription } from '../market.js';
+import { isThinDescription, matchesCountry, TARGET_COUNTRIES } from '../market.js';
 import { stripHtml } from '../sources/html.js';
 
 const RANK: Record<string, number> = { strong: 4, fair: 3, weak: 2, no: 1 };
@@ -40,14 +40,18 @@ function groupKey(row: Groupable): string | null {
 const memberKey = (r: Groupable) => `${r.source}-${r.external_id}`;
 
 /**
- * Applied first, then the best verdict, then the oldest sighting (then id): the lead
- * only changes when the group really changes, so a card does not hop between runs.
+ * Applied first, then the best verdict, then a location the candidate can work from (so a
+ * posting listed in Germany, Poland and the Netherlands shows the Netherlands), then the oldest
+ * sighting (then id): the lead only changes when the group really changes, so a card does not
+ * hop between runs.
  */
 function leadOf<T extends Groupable>(members: T[]): T {
   const score = (r: T) => (r.applied_at ? 10 : 0) + (RANK[r.verdict ?? ''] ?? 0);
+  const usable = (r: T) => (TARGET_COUNTRIES.some((country) => matchesCountry(r.location, country)) ? 1 : 0);
   const first = (r: T) => r.first_seen ?? '9999';
   return members.reduce((best, r) => {
     if (score(r) !== score(best)) return score(r) > score(best) ? r : best;
+    if (usable(r) !== usable(best)) return usable(r) > usable(best) ? r : best;
     if (first(r) !== first(best)) return first(r) < first(best) ? r : best;
     return r.external_id < best.external_id ? r : best;
   });
