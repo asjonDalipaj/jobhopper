@@ -261,6 +261,14 @@ export function App() {
   );
 
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
+
+  // A country from an old link or saved view that the data no longer has would leave the select blank
+  // and the list empty: fall back to all locations once the data is in.
+  useEffect(() => {
+    if (loading || !jobs.length || !filters.country) return;
+    const known = locationOptions.some((g) => g.continent === filters.country || g.countries.includes(filters.country));
+    if (!known) setFilters((current) => ({ ...current, country: '' }));
+  }, [loading, jobs.length, locationOptions, filters.country]);
   const verdictCounts = useMemo(() => ({
     all: jobs.length,
     relevant: jobs.filter((job) => job.verdict !== 'no').length,
