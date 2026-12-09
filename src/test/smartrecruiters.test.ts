@@ -82,3 +82,60 @@ test('smartrecruitersDescription combines detail sections into plain text', () =
   assert.equal(smartrecruitersDescription({}), '');
   assert.equal(smartrecruitersDescription({ jobAd: {} }), '');
 });
+
+import { smartrecruiters } from '../sources/smartrecruiters.js';
+
+/** A fake SmartRecruiters board: `n` fresh Spanish engineering postings, details answered instantly. */
+function fakeBoard(n: number, totalFound = n): () => void {
+  const real = globalThis.fetch;
+  const posted = new Date().toISOString();
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    if (/\/postings\/[^/?]+$/.test(url)) return json({ jobAd: { sections: { jobDescription: { text: '<p>Build backend services. </p>'.repeat(20) } } } });
+    const offset = Number(new URL(url).searchParams.get('offset') ?? 0);
+    const content = Array.from({ length: Math.max(0, Math.min(100, n - offset)) }, (_, i) => ({
+      id: String(offset + i), name: 'Software Engineer', releasedDate: posted, location: { city: 'Madrid', country: 'es', fullLocation: 'Madrid, Spain' },
+    }));
+    return json({ totalFound, content });
+  }) as typeof fetch;
+  return () => { globalThis.fetch = real; };
+}
+
+test('a board with more qualifying postings than the old cap gets text for all of them', async () => {
+  const restore = fakeBoard(25);
+  try {
+    const result = await smartrecruiters.fetchCompany!({ name: 'Acme', token: 'acme' });
+    const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    assert.equal(jobs.length, 25);
+    assert.equal(jobs.filter((j) => (j.description?.length ?? 0) > 100).length, 25);
+    assert.equal(capped, false);
+  } finally {
+    restore();
+  }
+});
+
+test('a board past the detail budget reports capped, so its unread rows are not aged out', async () => {
+  const restore = fakeBoard(60);
+  try {
+    const result = await smartrecruiters.fetchCompany!({ name: 'Big', token: 'big' });
+    const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    assert.equal(jobs.length, 60);
+    assert.equal(jobs.filter((j) => j.description).length, 30);
+    assert.equal(capped, true);
+  } finally {
+    restore();
+  }
+});
+
+test('a board longer than the page cap reports capped too', async () => {
+  const restore = fakeBoard(2100);
+  try {
+    const result = await smartrecruiters.fetchCompany!({ name: 'Huge', token: 'huge' });
+    const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    assert.equal(jobs.length, 2000);
+    assert.equal(capped, true);
+  } finally {
+    restore();
+  }
+});

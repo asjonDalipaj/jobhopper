@@ -102,9 +102,10 @@ export async function fetchSmartrecruitersDescription(token: string, id: string)
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
-// ponytail: cap detail fetches per board — survivors are few, and each fetch
-// can take up to the 20s fetchWithTimeout. Raise if a board ever needs more.
-const MAX_ENRICH = 10;
+// ponytail: cap detail fetches per board; each can take up to the 20s fetchWithTimeout, and a board
+// past the cap reports `capped` so its unread rows are kept. Raised from 10 when SIA and Miratech
+// each left ~7 qualifying rows without text.
+const MAX_ENRICH = 30;
 
 /**
  * Fetch an employer's postings from SmartRecruiters' public postings API,
@@ -117,6 +118,7 @@ export const smartrecruiters: JobSource = {
   name: 'smartrecruiters',
   async fetchCompany(company) {
     const jobs: SourceJob[] = [];
+    let capped = false;
     for (let page = 0; page < MAX_PAGES; page++) {
       const url = `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(company.token)}/postings?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`;
       const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } });
@@ -127,15 +129,21 @@ export const smartrecruiters: JobSource = {
       jobs.push(...smartrecruitersJobsFromPage(company, body));
       const fetched = (page + 1) * PAGE_SIZE;
       if (!body.content?.length || fetched >= (body.totalFound ?? 0)) break;
+      // The last allowed page, with postings still left: the rest were never asked about.
+      if (page === MAX_PAGES - 1) capped = true;
     }
     let enriched = 0;
     for (const job of jobs) {
-      if (enriched >= MAX_ENRICH) break;
       if (job.description) continue;
       if (!passesMarketGate(job)) continue;
+      // Survivors past the budget stay without text; "capped" keeps their stored rows from aging out.
+      if (enriched >= MAX_ENRICH) {
+        capped = true;
+        break;
+      }
       job.description = await fetchSmartrecruitersDescription(company.token, job.externalId);
       enriched++;
     }
-    return jobs;
+    return { jobs, capped };
   },
 };
