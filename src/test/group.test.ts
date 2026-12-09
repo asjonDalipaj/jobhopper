@@ -85,3 +85,8 @@ test('a better verdict or an application still beats a usable location', () => {
   assert.equal(leadId(copies({ verdict: 'fair', applied_at: '2026-12-01' })), 'de');
   assert.equal(leadId(copies({ verdict: 'fair' })), 'nl');
 });
+
+test('equal verdict and location: the higher fit score leads', () => {
+  const copies = [row('a', { verdict: 'fair', score: 55 }), row('b', { verdict: 'fair', score: 70 })];
+  assert.equal(leadId(copies), 'b');
+});

@@ -110,12 +110,22 @@ export function App() {
     // The same spot flips from Mark to Undo: a double-click must not mark and instantly undo,
     // because the mark has already been sent to the local DB, which undo does not reach.
     if (Date.now() - lastMarkedAt.current < 1500) return;
+    const keys = [appliedKey(job), ...(job.group_members ?? [])];
     setApplied((prev) => {
       const next = { ...prev };
-      for (const key of [appliedKey(job), ...(job.group_members ?? [])]) delete next[key];
+      for (const key of keys) delete next[key];
       saveApplied(next);
       return next;
     });
+    // Clear the local DB's flag too (a no-op on the static site). Keys are `source-external_id`; a source has no dash.
+    for (const key of keys) {
+      const dash = key.indexOf('-');
+      void fetch('/api/applied', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: key.slice(0, dash), externalId: key.slice(dash + 1), appliedAt: null }),
+      }).catch(() => undefined);
+    }
   };
 
   /** localStorage wins (device-specific), snapshot value as fallback. */
@@ -123,7 +133,8 @@ export function App() {
 
   const prepStateFor = (job: Job): 'none' | 'ready' | 'running' | 'waiting' | 'submitted' => {
     const run = preps[prepKey(job)];
-    if (run?.result?.submitted) return 'submitted';
+    // The chip says "submitted" only while the job is still marked applied (undo clears both).
+    if (run?.result?.submitted && effectiveAppliedAt(job)) return 'submitted';
     if (run?.awaitingReview) return 'waiting';
     if (run?.stage === 'running') return 'running';
     return run?.result?.artifacts.cv ? 'ready' : 'none';

@@ -12,6 +12,7 @@ interface Groupable {
   location: string;
   description?: string | null;
   verdict?: string | null;
+  score?: number | null;
   applied_at?: string | null;
   first_seen?: string | null;
 }
@@ -41,17 +42,19 @@ const memberKey = (r: Groupable) => `${r.source}-${r.external_id}`;
 
 /**
  * Applied first, then the best verdict, then a location the candidate can work from (so a
- * posting listed in Germany, Poland and the Netherlands shows the Netherlands), then the oldest
+ * posting listed in Germany, Poland and the Netherlands shows the Netherlands), then the higher fit score, then the oldest
  * sighting (then id): the lead only changes when the group really changes, so a card does not
  * hop between runs.
  */
 function leadOf<T extends Groupable>(members: T[]): T {
   const score = (r: T) => (r.applied_at ? 10 : 0) + (RANK[r.verdict ?? ''] ?? 0);
   const usable = (r: T) => (TARGET_COUNTRIES.some((country) => matchesCountry(r.location, country)) ? 1 : 0);
+  const fit = (r: T) => r.score ?? -1;
   const first = (r: T) => r.first_seen ?? '9999';
   return members.reduce((best, r) => {
     if (score(r) !== score(best)) return score(r) > score(best) ? r : best;
     if (usable(r) !== usable(best)) return usable(r) > usable(best) ? r : best;
+    if (fit(r) !== fit(best)) return fit(r) > fit(best) ? r : best;
     if (first(r) !== first(best)) return first(r) < first(best) ? r : best;
     return r.external_id < best.external_id ? r : best;
   });

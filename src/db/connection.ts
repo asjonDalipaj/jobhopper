@@ -39,15 +39,15 @@ export function getDb(): DatabaseSync {
   ]) {
     try {
       _db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
-    } catch {
-      // Existing databases already have this column.
+    } catch (err) {
+      if (!/duplicate column/i.test(String(err))) throw err;
     }
   }
   // Existing databases predate the 0-100 fit score.
   try {
     _db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
-  } catch {
-    // Already there.
+  } catch (err) {
+    if (!/duplicate column/i.test(String(err))) throw err;
   }
   return _db;
 }

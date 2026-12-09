@@ -150,6 +150,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
             <button
               type="button"
               onClick={() => onToggleApplied(job)}
+              aria-pressed={Boolean(appliedAt)}
               className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
             >
               <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}

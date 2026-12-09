@@ -62,7 +62,9 @@ export function pendingSnapshotRows(
  * as enriched and `eligibility` marks the newer extraction schema, so this converges instead of re-extracting null fields forever.
  */
 export function pendingMetadataRows(rows: SnapshotRow[], limit: number): SnapshotRow[] {
-  return rows.filter((row) => isJudgeable(row) && (!row.extraction_model || !row.eligibility)).slice(0, limit);
+  // Never-extracted rows first: the cheap eligibility top-up for already-enriched rows must not starve them.
+  const pending = rows.filter((row) => isJudgeable(row) && (!row.extraction_model || !row.eligibility));
+  return [...pending.filter((row) => !row.extraction_model), ...pending.filter((row) => row.extraction_model)].slice(0, limit);
 }
 
 /** Write an extraction result onto its snapshot row (mutates, returns it). */

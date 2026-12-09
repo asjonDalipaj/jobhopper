@@ -53,7 +53,7 @@ test('rows enriched before eligibility existed are queued again', () => {
     { ...base, external_id: 'new', extraction_model: 'm', eligibility: full },
     { ...base, external_id: 'none' },
   ];
-  assert.deepEqual(pendingMetadataRows(rows as never, 10).map((r) => r.external_id), ['old', 'none']);
+  assert.deepEqual(pendingMetadataRows(rows as never, 10).map((r) => r.external_id), ['none', 'old']);
 });
 
 test('eligibility is stored and exported with the rest of the metadata', () => {

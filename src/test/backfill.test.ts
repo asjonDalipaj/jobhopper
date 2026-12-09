@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pendingSnapshotRows, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
+import { pendingSnapshotRows, pendingMetadataRows, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
 
 const row = (over: Partial<SnapshotRow> = {}): SnapshotRow => ({
   source: 'ashby',
@@ -82,4 +82,10 @@ test('a gate rejection for a country the gate no longer rejects is queued again'
   const description = 'x'.repeat(700);
   const gate = (id: string, country: string) => row({ external_id: id, description, verdict: 'no', reasoning: `Not reachable: Remote only from ${country}.`, location: `Remote, ${country}`, workplace_type: 'Remote', eligibility: { remote_scope: 'one_country', requires_work_authorization: null, visa_sponsorship: null, required_languages: [], seniority: null }, locations: [country] } as never);
   assert.deepEqual(pendingSnapshotRows([gate('uk', 'United Kingdom'), gate('us', 'United States')]).map((r) => r.external_id), ['uk']);
+});
+
+test('rows never extracted are queued before rows that only lack eligibility', () => {
+  const description = 'x'.repeat(700);
+  const rows = [row({ external_id: 'topup', description, extraction_model: 'm' }), row({ external_id: 'fresh', description })];
+  assert.deepEqual(pendingMetadataRows(rows, 1).map((r) => r.external_id), ['fresh']);
 });

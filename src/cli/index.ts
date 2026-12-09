@@ -9,7 +9,7 @@ import { storeJudgment, listJudgments, getJudgment } from '../db/judgments-repo.
 import { createTab, listTabs, addToTab, getTabJobs, deleteTab, getTab } from '../db/tabs-repo.js';
 import { scanCompanies } from '../sources/scan.js';
 import { DEFAULT_COMPANIES } from '../sources/companies.js';
-import { readFileSync, existsSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, renameSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { getPaths, ensureDirs } from '../storage/paths.js';
 import { importCvPdf, readCvText, readProfileDoc, writeProfileDoc, profileFiles } from '../profile/cv.js';
@@ -587,7 +587,7 @@ program
       const job = getJob(jid)!;
       try {
         const result = await judgePosting(job, { model: opts.model as string | undefined, quick });
-        storeJudgment({ jobId: jid, verdict: result.verdict, reasoning: result.reasoning, score: result.score, model: result.model, quick });
+        storeJudgment({ jobId: jid, verdict: result.verdict, reasoning: result.reasoning, score: quick ? undefined : result.score, model: result.model, quick }); // a quick-model score is on another scale: ranking needs one
         console.log(`${verdictColor(result.verdict.toUpperCase())}  ${job.company} — ${job.title}  ${dim(`[${result.model}]`)}`);
         if (result.matches.length) console.log(dim(`   ✓ ${result.matches.join(' · ')}`));
         if (result.gaps.length) console.log(dim(`   ✗ ${result.gaps.join(' · ')}`));
@@ -1082,7 +1082,8 @@ program
     try {
       await resolveCompanies(rows.filter((row) => unknown.has(row.company) || Object.hasOwn(overrides, row.company)), registry, { classify: classifyCompany, overrides });
     } finally {
-      writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
+      writeFileSync(`${registryPath}.tmp`, `${JSON.stringify(registry, null, 2)}\n`);
+      renameSync(`${registryPath}.tmp`, registryPath);
     }
     console.log(`${dim('->')} companies: ${Object.keys(registry).length - before} new, ${Object.keys(registry).length} classified`);
   });
