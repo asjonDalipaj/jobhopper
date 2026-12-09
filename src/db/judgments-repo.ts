@@ -7,22 +7,24 @@ export interface StoreJudgmentInput {
   reasoning: string;
   model: string;
   quick?: boolean;
+  score?: number | null;
 }
 
 /** Store (or overwrite) a judgment for a job. */
 export function storeJudgment(input: StoreJudgmentInput): void {
   getDb()
     .prepare(
-      `INSERT INTO judgments (job_id, verdict, reasoning, model, quick)
-       VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO judgments (job_id, verdict, reasoning, model, quick, score)
+       VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(job_id) DO UPDATE SET
          verdict = excluded.verdict,
          reasoning = excluded.reasoning,
          model = excluded.model,
          quick = excluded.quick,
+         score = excluded.score,
          judged_at = datetime('now')`,
     )
-    .run(input.jobId, input.verdict, input.reasoning, input.model, input.quick ? 1 : 0);
+    .run(input.jobId, input.verdict, input.reasoning, input.model, input.quick ? 1 : 0, input.score ?? null);
 }
 
 export function getJudgment(jobId: number): Judgment | undefined {

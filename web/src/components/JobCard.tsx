@@ -46,7 +46,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
         <div className="flex items-center gap-2">
-          <VerdictBadge verdict={job.verdict} thin={job.thin_description} />
+          <VerdictBadge verdict={job.verdict} score={job.score} thin={job.thin_description} />
           {isNewRow && (
             <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-[11px] font-semibold text-ink" title={`First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>
               New

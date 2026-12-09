@@ -16,6 +16,7 @@ export interface SnapshotRow extends SnapshotMetadata {
   url?: string | null;
   verdict?: string | null;
   reasoning?: string | null;
+  score?: number | null;
   [key: string]: unknown;
 }
 

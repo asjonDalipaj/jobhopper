@@ -15,6 +15,10 @@ import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
 import { ActivityPanel } from './components/ActivityPanel';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
 
+/** Judged before scores existed: rank by the middle of the verdict's band, so a legacy "strong" still sorts above a "weak". */
+const BAND_MIDDLE = { strong: 88, fair: 62, weak: 37, no: 12 } as const;
+const fitOf = (job: Job): number => job.score ?? (job.verdict ? BAND_MIDDLE[job.verdict] : -1);
+
 const initialFilters: FilterState = {
   search: '',
   verdict: 'relevant',
@@ -26,6 +30,7 @@ const initialFilters: FilterState = {
   applied: 'all',
   directOnly: false,
   maxYears: '',
+  sort: 'newest',
 };
 
 export function App() {
@@ -249,6 +254,12 @@ export function App() {
     return true;
   }), [jobs, filters, applied]);
 
+  // `jobs` is already newest-first and Array.sort is stable, so equal scores stay in date order.
+  const rankedJobs = useMemo(
+    () => (filters.sort === 'score' ? [...filteredJobs].sort((a, b) => fitOf(b) - fitOf(a)) : filteredJobs),
+    [filteredJobs, filters.sort],
+  );
+
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
   const verdictCounts = useMemo(() => ({
     all: jobs.length,
@@ -268,7 +279,7 @@ export function App() {
   useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
   const showingToday = filters.dateFrom === today && filters.dateTo === today;
-  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.maxYears !== '';
+  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.maxYears !== '' || filters.sort !== 'newest';
 
   return (
     <div className="app-shell min-h-screen bg-canvas text-ink">
@@ -401,11 +412,18 @@ export function App() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
-                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length} · newest first</p>
+                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length} · {filters.sort === 'score' ? 'best fit first' : 'newest first'}</p>
                 {prepProbed && prepBase === null && (
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
+              <label className="flex items-center gap-2 text-xs text-ink-soft">
+                Sort
+                <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
+                  <option value="newest">Newest</option>
+                  <option value="score">Best fit</option>
+                </select>
+              </label>
               {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
@@ -413,7 +431,7 @@ export function App() {
               <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
             ) : filteredJobs.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {filteredJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} />)}
+                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} />)}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">

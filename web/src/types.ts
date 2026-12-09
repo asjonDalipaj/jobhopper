@@ -22,6 +22,8 @@ export interface Job {
   group_lead?: boolean;
   /** Company logo file under /logos (downloaded at export time), or null for the letter badge. */
   logo?: string | null;
+  /** 0-100 fit inside the verdict's band: ranks jobs within a bucket. */
+  score?: number | null;
   /** Employer class, decided once per company: product, consultancy, recruiter, public or other. */
   employer_class?: 'product' | 'consultancy' | 'recruiter' | 'public' | 'other' | null;
   group_locations?: string[];
@@ -75,4 +77,6 @@ export interface FilterState {
   directOnly: boolean;
   /** Max stated years of experience ('' = any); unknown years are kept. */
   maxYears: string;
+  /** 'newest' = by posting date; 'score' = best fit first. */
+  sort: 'newest' | 'score';
 }

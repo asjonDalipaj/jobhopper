@@ -43,6 +43,12 @@ export function getDb(): DatabaseSync {
       // Existing databases already have this column.
     }
   }
+  // Existing databases predate the 0-100 fit score.
+  try {
+    _db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
+  } catch {
+    // Already there.
+  }
   return _db;
 }
 
@@ -93,6 +99,7 @@ CREATE TABLE IF NOT EXISTS judgments (
   model TEXT NOT NULL,
   quick INTEGER NOT NULL DEFAULT 0,
   judged_at TEXT NOT NULL DEFAULT (datetime('now')),
+  score INTEGER,
   UNIQUE(job_id)
 );
 

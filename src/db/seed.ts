@@ -22,6 +22,7 @@ interface SnapshotRow extends SnapshotMetadata {
   tags?: unknown;
   verdict?: unknown;
   reasoning?: unknown;
+  score?: unknown;
   model?: unknown;
   applied_at?: unknown;
   last_seen?: unknown;
@@ -92,6 +93,7 @@ export function seedFromSnapshot(jsonPath: string): SeedResult {
         jobId: id,
         verdict: verdict as Verdict,
         reasoning: text(row.reasoning),
+        score: typeof row.score === 'number' && Number.isFinite(row.score) ? row.score : null,
         // Empty means "never recorded" (snapshots predating the field) — better
         // than stamping a model name that did not produce the verdict.
         model: text(row.model),

@@ -38,6 +38,7 @@ export function filtersFromQuery(query: string, defaults: FilterState): FilterSt
   for (const key of ['remoteOnly', 'newOnly', 'directOnly'] as const) {
     if (params.get(key) === '1') next[key] = true;
   }
+  if (params.get('sort') === 'score') next.sort = 'score';
   const years = params.get('maxYears') ?? '';
   if (/^\d{1,2}$/.test(years)) next.maxYears = years;
   return next;

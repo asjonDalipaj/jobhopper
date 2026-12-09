@@ -148,7 +148,7 @@ async function judgeAndPrune(
         } else {
           // A "no" is kept, with its verdict: the export moves it to the rejected
           // ledger, which is how the next scan knows not to judge it again.
-          storeJudgment({ jobId: id, verdict: result.verdict, reasoning: result.reasoning, model: result.model, quick: true });
+          storeJudgment({ jobId: id, verdict: result.verdict, reasoning: result.reasoning, score: result.score, model: result.model, quick: true });
         }
         if (drop || result.verdict === 'no') rejectedIds.add(id);
       } catch {

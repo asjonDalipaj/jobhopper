@@ -9,6 +9,8 @@ import { formatMoney } from '../sources/salary.js';
 
 export interface JudgeResult {
   verdict: Verdict;
+  /** 0-100 fit, always inside the verdict's band: it ranks jobs within a bucket. */
+  score: number;
   reasoning: string;
   matches: string[];
   gaps: string[];
@@ -154,12 +156,14 @@ const SYSTEM_PROMPT = `You are an expert technical recruiter and career advisor.
 Return a single JSON object with exactly these keys:
 {
   "verdict": "no" | "weak" | "fair" | "strong",
+  "fit": integer 0-100, inside the verdict's band: no 0-24, weak 25-49, fair 50-74, strong 75-100,
   "reasoning": "a concise paragraph (3-6 sentences) explaining the verdict, naming specific matches and gaps",
   "matches": ["2-5 bullet strings listing what fits the candidate"],
   "gaps": ["2-5 bullet strings listing what the candidate lacks or would stretch to fit"]
 }
 
 Rules:
+- "fit" ranks jobs inside the same verdict, so use the whole band. Near the top of a band: it would barely miss the next verdict up. Near the bottom: it barely clears the verdict. Score what the candidate would actually want, weighing four things: Real (a genuine, current opening at the employer itself), Reachable (location, authorisation and language let the candidate take it), Right (the work and level match what the candidate does and wants), Rewarding (pay, growth and employer quality).
 - "strong": clear, close fit with most hard requirements met.
 - "fair": a realistic stretch — relevant but with meaningful gaps to address.
 - "weak": tangentially relevant; several required skills/experience missing.
@@ -195,17 +199,29 @@ export function buildUserPrompt(target: JudgeTarget, profile: ReturnType<typeof 
   return sections.join('\n\n---\n\n');
 }
 
-function parseVerdict(raw: string): JudgeResult {
+const BANDS: Record<Verdict, [number, number]> = { no: [0, 24], weak: [25, 49], fair: [50, 74], strong: [75, 100] };
+
+/** The middle of a verdict's band: the score when the judge gave none. */
+export function bandScore(verdict: Verdict): number {
+  const [low, high] = BANDS[verdict];
+  return Math.round((low + high) / 2);
+}
+
+export function parseVerdict(raw: string): JudgeResult {
   const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
   if (start === -1 || end === -1 || end <= start) {
     throw new Error(`could not parse judge JSON response: ${cleaned.slice(0, 300)}`);
   }
-  const json = JSON.parse(cleaned.slice(start, end + 1)) as Partial<JudgeResult> & { verdict?: string };
+  const json = JSON.parse(cleaned.slice(start, end + 1)) as Partial<JudgeResult> & { verdict?: string; fit?: unknown };
   const verdict = normalizeVerdict(json.verdict);
+  // The verdict is the judgment and the score only ranks inside it: a score outside its band is pulled in.
+  const fit = typeof json.fit === 'number' ? json.fit : typeof json.fit === 'string' && json.fit.trim() !== '' ? Number(json.fit) : NaN;
+  const [low, high] = BANDS[verdict];
   return {
     verdict,
+    score: Number.isFinite(fit) ? Math.min(high, Math.max(low, Math.round(fit))) : bandScore(verdict),
     reasoning: String(json.reasoning ?? ''),
     matches: Array.isArray(json.matches) ? json.matches.map(String) : [],
     gaps: Array.isArray(json.gaps) ? json.gaps.map(String) : [],
@@ -236,7 +252,7 @@ export async function judgePosting(
   // Never for a job already applied to: a re-judge must not rewrite that history.
   const gate = reachable(target);
   if (gate.reason && !target.applied_at) {
-    return { verdict: 'no', reasoning: `Not reachable: ${gate.reason}.`, matches: [], gaps: [], model: 'gate', raw: '' };
+    return { verdict: 'no', score: 0, reasoning: `Not reachable: ${gate.reason}.`, matches: [], gaps: [], model: 'gate', raw: '' };
   }
   const profile = gatherProfile();
   const userPrompt = buildUserPrompt(target, profile, gate.facts);

@@ -44,6 +44,8 @@ export interface Judgment {
   model: string;
   quick: boolean;
   judged_at: string;
+  /** 0-100 fit, inside the verdict's band; null on judgments made before it existed. */
+  score: number | null;
 }
 
 export interface Tab {

@@ -68,6 +68,7 @@ async function judgeJob(jobId: number, spec: JobSpec): Promise<void> {
       jobId,
       verdict: result.verdict,
       reasoning: result.reasoning,
+      score: result.score,
       model: result.model,
       quick: Boolean(spec.quick),
     });

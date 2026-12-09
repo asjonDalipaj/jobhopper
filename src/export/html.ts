@@ -44,13 +44,13 @@ export function inSnapshotScope(row: {
  * Mark rows with too little text to judge. Their verdict and extraction are cleared
  * (a call on a stub is a guess), except where the user applied: that history stays.
  */
-export function flagThinRows<T extends { description?: string | null; verdict?: string | null; reasoning?: string | null; extraction_model?: string | null; applied_at?: string | null }>(
+export function flagThinRows<T extends { description?: string | null; verdict?: string | null; reasoning?: string | null; extraction_model?: string | null; applied_at?: string | null; score?: number | null }>(
   rows: T[],
 ): Array<T & { thin_description: boolean }> {
   return rows.map((row) => {
     const thin = isThinDescription(row.description);
     // Anything extracted from a stub is redone once the text arrives.
-    return { ...row, thin_description: thin, ...(thin && !row.applied_at && { verdict: null, reasoning: null, extraction_model: null, eligibility: null }) };
+    return { ...row, thin_description: thin, ...(thin && !row.applied_at && { verdict: null, reasoning: null, score: null, extraction_model: null, eligibility: null }) };
   });
 }
 
@@ -162,6 +162,7 @@ export interface JsonRow extends SnapshotMetadata {
   tags: string | null;
   verdict?: string | null;
   reasoning?: string | null;
+  score?: number | null;
   /** Model that produced the verdict; null when it was never recorded. */
   model?: string | null;
   /** Last time a board returned this row (ISO). Cross-run liveness signal. */
@@ -249,7 +250,7 @@ export function snapshotMetadata(row: {
  * in which case the fresh row wins. A committed verdict/reasoning is kept when the
  * fresh row has none, so a re-export never erases a judgment.
  */
-export function mergeSnapshotRows<T extends { source: string; external_id: string; description?: string | null; verdict?: string | null; reasoning?: string | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null } & SnapshotMetadata>(
+export function mergeSnapshotRows<T extends { source: string; external_id: string; description?: string | null; verdict?: string | null; reasoning?: string | null; score?: number | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null } & SnapshotMetadata>(
   existing: T[],
   fresh: T[],
 ): T[] {
@@ -273,7 +274,7 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     if (prev && isThinDescription(row.description) && (prev.description?.length ?? 0) > (row.description?.length ?? 0)) {
       merged = { ...merged, description: prev.description };
     }
-    if (keepVerdict) merged = { ...merged, verdict: prev.verdict, reasoning: prev.reasoning ?? row.reasoning };
+    if (keepVerdict) merged = { ...merged, verdict: prev.verdict, reasoning: prev.reasoning ?? row.reasoning, score: prev.score ?? row.score };
     if (keepApplied) merged = { ...merged, applied_at: prev.applied_at };
     if (keepFirstSeen) merged = { ...merged, first_seen: prev.first_seen };
     if (keepModel) merged = { ...merged, model: prev.model };

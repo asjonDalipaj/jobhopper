@@ -6,10 +6,12 @@ interface VerdictBadgeProps {
   verdict?: Verdict | null;
   /** Too little posting text to judge: shown instead of "Not reviewed". */
   thin?: boolean;
+  /** 0-100 fit inside the verdict's band; shown beside the label. */
+  score?: number | null;
   className?: string;
 }
 
-export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, className }) => {
+export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, score, className }) => {
   if (!verdict) {
     return (
       <span
@@ -73,6 +75,7 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, class
     >
       <span className={cn('w-1.5 h-1.5 rounded-full', c.dot)} />
       {c.label}
+      {typeof score === 'number' && <span className="font-normal opacity-70" title="Fit score, 0-100">{score}</span>}
     </span>
   );
 };

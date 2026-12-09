@@ -587,7 +587,7 @@ program
       const job = getJob(jid)!;
       try {
         const result = await judgePosting(job, { model: opts.model as string | undefined, quick });
-        storeJudgment({ jobId: jid, verdict: result.verdict, reasoning: result.reasoning, model: result.model, quick });
+        storeJudgment({ jobId: jid, verdict: result.verdict, reasoning: result.reasoning, score: result.score, model: result.model, quick });
         console.log(`${verdictColor(result.verdict.toUpperCase())}  ${job.company} — ${job.title}  ${dim(`[${result.model}]`)}`);
         if (result.matches.length) console.log(dim(`   ✓ ${result.matches.join(' · ')}`));
         if (result.gaps.length) console.log(dim(`   ✗ ${result.gaps.join(' · ')}`));
@@ -645,6 +645,7 @@ program
           const result = await judgePosting(snapshotTarget(row), { quick: Boolean(opts.quick) });
           row.verdict = result.verdict;
           row.reasoning = result.reasoning;
+          row.score = result.score;
           judged += 1;
           console.log(`${verdictColor(result.verdict.toUpperCase())}  ${row.company} — ${row.title}  ${dim(`[${result.model}]`)}`);
         } catch (err) {
@@ -933,6 +934,7 @@ program
         tags: j.tags ?? null,
         verdict: j.verdict ?? null,
         reasoning: j.reasoning ?? null,
+        score: j.score ?? null,
         model: j.model || null,
         applied_at: j.applied_at ?? null,
         last_seen: j.last_seen ?? null,
