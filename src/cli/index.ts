@@ -612,8 +612,9 @@ program
   .option('--snapshot <path>', 'snapshot JSON to update', '.jobhopper/exports/jobs.json')
   .option('--limit <n>', 'max rows to judge', '50')
   .option('--rejudge', 'also re-judge rows that already have a verdict')
+  .option('--since-days <n>', 'only rows posted (or first seen) in the last n days')
   .option('--quick', 'use the cheaper quick model')
-  .action(async (opts: { snapshot: string; limit: string; rejudge?: boolean; quick?: boolean }) => {
+  .action(async (opts: { snapshot: string; limit: string; rejudge?: boolean; sinceDays?: string; quick?: boolean }) => {
     requireKey();
     const path = resolve(opts.snapshot);
     if (!existsSync(path)) {
@@ -622,7 +623,11 @@ program
     }
     const rows = JSON.parse(readFileSync(path, 'utf8')) as SnapshotRow[];
     const limit = Number(opts.limit);
-    const pending = pendingSnapshotRows(rows, { rejudge: Boolean(opts.rejudge), limit });
+    const pending = pendingSnapshotRows(rows, {
+      rejudge: Boolean(opts.rejudge),
+      limit,
+      since: opts.sinceDays ? new Date(Date.now() - Number(opts.sinceDays) * 86_400_000).toISOString().slice(0, 10) : undefined,
+    });
     // The extractor's fields are what the board's filters run on, so rows that
     // predate them get enriched here, a capped batch per run.
     const missing = pendingMetadataRows(rows, limit);

@@ -42,9 +42,11 @@ export function snapshotTarget(row: SnapshotRow): JudgeTarget {
  */
 export function pendingSnapshotRows(
   rows: SnapshotRow[],
-  options: { rejudge?: boolean; limit?: number } = {},
+  options: { rejudge?: boolean; limit?: number; since?: string } = {},
 ): SnapshotRow[] {
-  const pending = rows.filter((row) => isJudgeable(row) && (options.rejudge || !row.verdict));
+  // `since` (YYYY-MM-DD) keeps rows posted, or else first seen, on or after that day; undated rows drop out.
+  const recent = (row: SnapshotRow) => !options.since || String(row.posted_at ?? row.first_seen ?? '').slice(0, 10) >= options.since;
+  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict));
   return pending.slice(0, options.limit ?? 50);
 }
 

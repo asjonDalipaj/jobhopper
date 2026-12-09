@@ -51,3 +51,16 @@ test('pendingSnapshotRows selects unjudged rows, caps, and can rejudge', () => {
   assert.deepEqual(pendingSnapshotRows(rows, { limit: 1 }).map((r) => r.external_id), ['a']);
   assert.deepEqual(pendingSnapshotRows(rows, { rejudge: true }).map((r) => r.external_id), ['a', 'b', 'c', 'd']);
 });
+
+test('since limits a re-judge to rows posted (or first seen) on or after that day', () => {
+  const description = 'x'.repeat(700);
+  const rows = [
+    row({ external_id: 'new', description, verdict: 'weak', posted_at: '2026-12-05T10:00:00+01:00' }),
+    row({ external_id: 'old', description, verdict: 'weak', posted_at: '2026-11-20' }),
+    row({ external_id: 'seen', description, verdict: 'weak', first_seen: '2026-12-08T03:00:00Z' }),
+    row({ external_id: 'undated', description, verdict: 'weak' }),
+  ];
+  const ids = (since?: string) => pendingSnapshotRows(rows, { rejudge: true, since }).map((r) => r.external_id);
+  assert.deepEqual(ids('2026-12-02'), ['new', 'seen']);
+  assert.deepEqual(ids(), ['new', 'old', 'seen', 'undated']);
+});

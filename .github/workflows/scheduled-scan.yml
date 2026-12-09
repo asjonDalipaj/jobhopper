@@ -19,6 +19,10 @@ on:
         description: 'Re-judge every snapshot row with the full model (costly)'
         type: boolean
         default: false
+      rejudge_days:
+        description: 'With rejudge: only rows posted in the last N days (blank = all)'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -147,12 +151,13 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           JOBHOPPER_JUDGE_PROVIDER: ${{ vars.JOBHOPPER_JUDGE_PROVIDER || 'deepseek' }}
+          SINCE: ${{ inputs.rejudge_days }}
         run: |
           if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
             echo "::error::No judge API key - cannot re-judge."
             exit 1
           fi
-          node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --rejudge --limit 500
+          node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --rejudge --limit 500 ${SINCE:+--since-days "$SINCE"}
 
       - name: Commit dashboards
         run: |
