@@ -1105,7 +1105,12 @@ program
     // The current snapshot wins; the history only supplies rows it no longer lists.
     const byKey = new Map<string, CalibrationRow>();
     for (const row of [...(opts.history ? load(opts.history) : []), ...load(opts.snapshot)]) byKey.set(`${row.source}:${row.external_id}`, row);
-    const [strong = 0, fair = 0, weak = 0, no = 0] = opts.sizes.split(',').map(Number);
+    const sizes = opts.sizes.split(',').map(Number);
+    if (sizes.length !== 4 || ![...sizes, Number(opts.applied)].every((n) => Number.isInteger(n) && n >= 0)) {
+      console.error(pc.red('--sizes needs four whole numbers (strong,fair,weak,no) and --applied a whole number.'));
+      process.exit(1);
+    }
+    const [strong = 0, fair = 0, weak = 0, no = 0] = sizes;
     const exclude = new Set(opts.exclude ? load(opts.exclude).map((row) => `${row.source}:${row.external_id}`) : []);
     const set = buildCalibrationSet([...byKey.values()], { applied: Number(opts.applied), perBucket: { strong, fair, weak, no }, seed: Number(opts.seed), exclude });
     const out = resolve(opts.out);

@@ -106,6 +106,8 @@ const MAX_PAGES = 20;
 // past the cap reports `capped` so its unread rows are kept. Raised from 10 when SIA and Miratech
 // each left ~7 qualifying rows without text.
 const MAX_ENRICH = 30;
+/** Detail fetches are sequential and can each take 20s: stop after 3 minutes per board. */
+const ENRICH_BUDGET_MS = 180_000;
 
 /**
  * Fetch an employer's postings from SmartRecruiters' public postings API,
@@ -133,11 +135,12 @@ export const smartrecruiters: JobSource = {
       if (page === MAX_PAGES - 1) capped = true;
     }
     let enriched = 0;
+    const started = Date.now();
     for (const job of jobs) {
       if (job.description) continue;
       if (!passesMarketGate(job)) continue;
       // Survivors past the budget stay without text; "capped" keeps their stored rows from aging out.
-      if (enriched >= MAX_ENRICH) {
+      if (enriched >= MAX_ENRICH || Date.now() - started > ENRICH_BUDGET_MS) {
         capped = true;
         break;
       }

@@ -145,8 +145,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
         </button>
 
         {/* Hidden until hover/focus; always shown on touch, and a given thumb stays visible. Snapshot applied marks can't be cleared here. */}
-        <div className="mt-2 flex items-center justify-between gap-2">
-          {!job.applied_at ? (
+        <div className="mt-2 flex items-center gap-2">
+          {!job.applied_at && (
             <button
               type="button"
               onClick={() => onToggleApplied(job)}
@@ -154,8 +154,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
             >
               <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
             </button>
-          ) : <span />}
-          <div className="flex items-center gap-1" role="group" aria-label="Rate this match">
+          )}
+          <div className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this match">
             {(['up', 'down'] as const).map((value) => (
               <button
                 key={value}
@@ -163,7 +163,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                 onClick={() => onThumb(job, value)}
                 aria-pressed={thumb === value}
                 aria-label={value === 'up' ? 'Good match' : 'Poor match'}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-soft transition-opacity hover:bg-white/55 ${thumb === value ? 'bg-white/70 text-ink opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-opacity hover:bg-white/55 [@media(any-hover:none)]:h-11 [@media(any-hover:none)]:w-11 ${thumb === value ? 'bg-white/70 text-ink opacity-100' : 'text-ink-soft opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
               >
                 {value === 'up' ? <ThumbsUp className="h-4 w-4" /> : <ThumbsDown className="h-4 w-4" />}
               </button>

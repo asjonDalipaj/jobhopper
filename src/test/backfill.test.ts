@@ -77,3 +77,9 @@ test('a verdict with no explanation is queued again, even without --rejudge', ()
   ];
   assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['blank', 'missing']);
 });
+
+test('a gate rejection for a country the gate no longer rejects is queued again', () => {
+  const description = 'x'.repeat(700);
+  const gate = (id: string, country: string) => row({ external_id: id, description, verdict: 'no', reasoning: `Not reachable: Remote only from ${country}.`, location: `Remote, ${country}`, workplace_type: 'Remote', eligibility: { remote_scope: 'one_country', requires_work_authorization: null, visa_sponsorship: null, required_languages: [], seniority: null }, locations: [country] } as never);
+  assert.deepEqual(pendingSnapshotRows([gate('uk', 'United Kingdom'), gate('us', 'United States')]).map((r) => r.external_id), ['uk']);
+});

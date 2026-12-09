@@ -188,7 +188,12 @@ jobs:
             # the push non-fast-forward. Rebase the snapshot onto it first.
             # Generated snapshot files can conflict if another run landed first. This run's output is a
             # merge of the snapshot it started from plus everything it judged (paid work), so it wins
-            # (-X theirs = the commit being replayed); the other run's rows return on the next scan.
-            git pull --rebase -X theirs origin main
+            # (during a rebase `--theirs` is the commit being replayed); the other run's rows return on the next scan.
+            # Whole files, not hunks: a line-by-line merge of two JSON snapshots can interleave rows.
+            git pull --rebase origin main || {
+              git checkout --theirs .jobhopper/exports
+              git add .jobhopper/exports
+              GIT_EDITOR=true git rebase --continue
+            }
             git push
           fi

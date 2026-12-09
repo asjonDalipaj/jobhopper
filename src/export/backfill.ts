@@ -1,3 +1,4 @@
+import { reachable } from '../reachable.js';
 import type { JudgeTarget } from '../judge/openrouter.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
 import type { SnapshotMetadata } from './html.js';
@@ -50,7 +51,9 @@ export function pendingSnapshotRows(
 ): SnapshotRow[] {
   // `since` (YYYY-MM-DD) keeps rows posted, or else first seen, on or after that day; undated rows drop out.
   const recent = (row: SnapshotRow) => !options.since || String(row.posted_at ?? row.first_seen ?? '').slice(0, 10) >= options.since;
-  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning));
+  // A gate rejection naming a country the gate no longer rejects is stale (the gate was loosened).
+  const staleGate = (row: SnapshotRow) => row.reasoning?.startsWith('Not reachable:') === true && !reachable(snapshotTarget(row)).reason;
+  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning || staleGate(row)));
   return pending.slice(0, options.limit ?? 50);
 }
 

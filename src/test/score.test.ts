@@ -69,3 +69,7 @@ test('the explanation is kept when the model names the key "reason" instead of "
   assert.equal(r.reasoning, 'Remote and a close match.');
   assert.equal(parseVerdict(JSON.stringify({ verdict: 'fair', reasoning: 'direct' })).reasoning, 'direct');
 });
+
+test('a verdict whose explanation is blank gets a stand-in, so it is not re-judged on every scan', () => {
+  assert.ok(parseVerdict(JSON.stringify({ verdict: 'fair', reasoning: '  ' })).reasoning.length > 0);
+});
