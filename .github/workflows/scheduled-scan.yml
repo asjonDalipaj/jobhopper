@@ -186,6 +186,9 @@ jobs:
             git commit -m "chore: refresh jobhopper dashboards"
             # A scan runs for ~10 minutes; a human commit landing meanwhile makes
             # the push non-fast-forward. Rebase the snapshot onto it first.
-            git pull --rebase origin main
+            # Generated snapshot files can conflict if another run landed first. This run's output is a
+            # merge of the snapshot it started from plus everything it judged (paid work), so it wins
+            # (-X theirs = the commit being replayed); the other run's rows return on the next scan.
+            git pull --rebase -X theirs origin main
             git push
           fi
