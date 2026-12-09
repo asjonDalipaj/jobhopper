@@ -88,3 +88,14 @@ test('jobs already rated in an earlier batch are never sampled again', () => {
   assert.equal(set.filter((r) => r.applied_at).length, 0);
   assert.equal(set.filter((r) => r.verdict === 'fair').length, 10);
 });
+
+test('scoreVerdicts reports how widely the judge spreads its scores inside each verdict', () => {
+  const s = scoreVerdicts([
+    { job: 'a', rating: 'fair', verdict: 'fair', score: 55 },
+    { job: 'b', rating: 'fair', verdict: 'fair', score: 70 },
+    { job: 'c', rating: 'fair', verdict: 'fair', score: 64 },
+    { job: 'd', rating: 'no', verdict: 'strong', score: 90 },
+  ]);
+  assert.deepEqual(s.spread['fair'], { n: 3, min: 55, median: 64, max: 70 });
+  assert.deepEqual(s.spread['strong'], { n: 1, min: 90, median: 90, max: 90 });
+});

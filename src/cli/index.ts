@@ -1132,13 +1132,13 @@ program
     const rated = new Map(ratings.map((r) => [r.job, r.rating]));
     const queue = set.filter((row) => ['no', 'weak', 'fair', 'strong'].includes(rated.get(`${row.source}:${row.external_id}`) ?? ''));
     let firstError = '';
-    const pairs: Array<{ job: string; rating: string | null; verdict: string | null }> = [];
+    const pairs: Array<{ job: string; rating: string | null; verdict: string | null; score?: number }> = [];
     const worker = async () => {
       for (let row = queue.shift(); row; row = queue.shift()) {
         const job = `${row.source}:${row.external_id}`;
         try {
           const result = await judgePosting(snapshotTarget(row as SnapshotRow), { model: opts.model, quick: opts.quick });
-          pairs.push({ job, rating: rated.get(job) ?? null, verdict: result.verdict });
+          pairs.push({ job, rating: rated.get(job) ?? null, verdict: result.verdict, score: result.score });
         } catch (error) {
           firstError ||= error instanceof Error ? error.message : String(error);
           pairs.push({ job, rating: rated.get(job) ?? null, verdict: null });
@@ -1152,6 +1152,7 @@ program
     writeFileSync(join(dir, 'last-score.json'), `${JSON.stringify({ ...score, failed, rubric, model: opts.model ?? (opts.quick ? 'quick' : 'default'), at: new Date().toISOString() }, null, 2)}\n`);
     const pct = (x: number) => `${Math.round(x * 100)}%`;
     console.log(`${pc.green(`${score.n} jobs`)}: exact ${pc.bold(pct(score.exact))}, within one ${pct(score.withinOne)}, bias ${score.bias >= 0 ? '+' : ''}${score.bias.toFixed(2)} (+ = judge too generous)${failed ? pc.yellow(`, ${failed} judge call(s) failed`) : ''}`);
+    for (const [verdict, s] of Object.entries(score.spread)) console.log(dim(`  ${verdict}: scores ${s.min}-${s.max}, median ${s.median} (n=${s.n})`));
     if (firstError) console.log(pc.yellow(`first error: ${firstError.slice(0, 200)}`));
     if (rubric) console.log(dim('A rubric is in play: if it was written from these same ratings, the numbers are optimistic. Rate a fresh batch to test it.'));
     const byJob = new Map(set.map((r) => [`${r.source}:${r.external_id}`, r]));

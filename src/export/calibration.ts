@@ -118,6 +118,8 @@ export interface VerdictPair {
   rating: string | null;
   /** The judge's verdict. */
   verdict: string | null;
+  /** The judge's 0-100 fit. */
+  score?: number | null;
 }
 
 export interface CalibrationScore {
@@ -130,13 +132,15 @@ export interface CalibrationScore {
   bias: number;
   /** rating -> verdict -> count. */
   confusion: Record<string, Record<string, number>>;
+  /** Per verdict: how widely the judge spreads its 0-100 scores (a score that never moves ranks nothing). */
+  spread: Record<string, { n: number; min: number; median: number; max: number }>;
   /** The biggest disagreements, worst first. */
   worst: Array<{ job: string; rating: string; verdict: string; error: number }>;
 }
 
 /** Judge verdicts against the owner's ratings: the small eval every prompt or model change must pass. */
 export function scoreVerdicts(pairs: VerdictPair[]): CalibrationScore {
-  const scored = pairs.filter((p): p is { job: string; rating: string; verdict: string } => p.rating !== null && p.verdict !== null && p.rating in LEVEL && p.verdict in LEVEL);
+  const scored = pairs.filter((p): p is { job: string; rating: string; verdict: string; score?: number | null } => p.rating !== null && p.verdict !== null && p.rating in LEVEL && p.verdict in LEVEL);
   const errors = scored.map((p) => ({ ...p, error: LEVEL[p.verdict]! - LEVEL[p.rating]! }));
   const n = scored.length;
   const confusion: CalibrationScore['confusion'] = {};
@@ -144,8 +148,14 @@ export function scoreVerdicts(pairs: VerdictPair[]): CalibrationScore {
     confusion[p.rating] ??= {};
     confusion[p.rating]![p.verdict] = (confusion[p.rating]![p.verdict] ?? 0) + 1;
   }
+  const spread: CalibrationScore['spread'] = {};
+  for (const verdict of Object.keys(LEVEL)) {
+    const values = scored.filter((p) => p.verdict === verdict && typeof p.score === 'number').map((p) => p.score as number).sort((a, b) => a - b);
+    if (values.length) spread[verdict] = { n: values.length, min: values[0]!, median: values[Math.floor(values.length / 2)]!, max: values[values.length - 1]! };
+  }
   return {
     n,
+    spread,
     exact: n ? errors.filter((e) => e.error === 0).length / n : 0,
     withinOne: n ? errors.filter((e) => Math.abs(e.error) <= 1).length / n : 0,
     bias: n ? errors.reduce((sum, e) => sum + e.error, 0) / n : 0,
