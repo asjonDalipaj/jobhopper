@@ -294,7 +294,7 @@ needs that bridge; the hosted page alone is read-only.
 To rescore every stored verdict after a profile change: **Actions → scheduled job scan → Run workflow**,
 tick `rejudge` (runs `backfill --rejudge` over the whole snapshot with `deepseek-v4-pro`).
 
-Secrets: `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY` (judge), `CLOUDFLARE_API_TOKEN` +
+Secrets: `JOBHOPPER_PROFILE_B64` (your profile for judging; create it with `scripts/profile-secret.sh`, the profile itself is never committed), `OPENROUTER_API_KEY` or `DEEPSEEK_API_KEY` (judge), `CLOUDFLARE_API_TOKEN` +
 `CLOUDFLARE_ACCOUNT_ID` (Pages and the dispatch worker), and `GH_DISPATCH_TOKEN`
 (fine-grained PAT, Actions: write) for the worker. Optional repository variable
 `JOBHOPPER_JUDGE_PROVIDER=deepseek` forces the direct provider in CI. The scan commits with

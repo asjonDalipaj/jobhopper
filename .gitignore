@@ -7,15 +7,13 @@ dist/
 !web/index.html
 undefined/
 
-# Local data & cache — commit the jobs config, dashboards and profile, but NOT
-# the SQLite DB (it grows large and is rebuilt by GitHub Actions on first run).
-# The profile (cv.txt, preferences, constraints) is committed so the scheduled
-# CI run can produce meaningful judgments. Keep this repo PRIVATE if you do this.
+# Local data & cache — commit the jobs config and dashboards, but NOT the
+# SQLite DB (it grows large and is rebuilt by GitHub Actions on first run) and
+# NOT the profile. CI restores cv.txt / preferences / constraints / background
+# from the JOBHOPPER_PROFILE_B64 repository secret (scripts/profile-secret.sh).
 .jobhopper/**
 !.jobhopper/
 !.jobhopper/exports/
 !.jobhopper/exports/**
 !.jobhopper/jobs.json
-!.jobhopper/profile/
-!.jobhopper/profile/**
 graphify-out/

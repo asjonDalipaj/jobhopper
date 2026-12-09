@@ -61,6 +61,24 @@ jobs:
           node dist/cli/index.js config set-deepseek-model deepseek-v4-pro
           node dist/cli/index.js config set-deepseek-quick-model deepseek-flash
 
+      # The judge profile is not in git. Restore it from the repository secret
+      # (made by scripts/profile-secret.sh). Missing secret FAILS the run: judging
+      # against an empty profile silently produces bad verdicts.
+      - name: Restore judge profile
+        env:
+          JOBHOPPER_PROFILE_B64: ${{ secrets.JOBHOPPER_PROFILE_B64 }}
+        run: |
+          if [ -z "$JOBHOPPER_PROFILE_B64" ]; then
+            echo "::error::JOBHOPPER_PROFILE_B64 secret is missing - run scripts/profile-secret.sh."
+            exit 1
+          fi
+          mkdir -p .jobhopper/profile
+          printf '%s' "$JOBHOPPER_PROFILE_B64" | base64 -d | tar -xzf - -C .jobhopper/profile
+          for f in cv.txt preferences.md constraints.md background.md; do
+            [ -s ".jobhopper/profile/$f" ] || { echo "::error::profile file $f missing or empty after restore"; exit 1; }
+          done
+          echo "Profile restored: $(ls .jobhopper/profile | tr '\n' ' ')"
+
       # CI works in the repo at ./.jobhopper so the generated HTML dashboards
       # land there and get committed. The CLI is invoked via the built entry
       # point (no global install needed).
@@ -72,7 +90,7 @@ jobs:
           # -j writes the committed JSON snapshot (jobs.json) for the React UI.
           node dist/cli/index.js run -j .jobhopper/exports/jobs.json
 
-      # Judge the market tabs against the committed profile (cv.txt / preferences
+      # Judge the market tabs against the profile restored from the secret (cv.txt / preferences
       # / constraints under .jobhopper/profile/). Verdicts are surfaced in the
       # React UI via the committed jobs.json snapshot — that is the single place
       # to read verdicts (the static HTML dashboards don't carry verdicts).
@@ -134,6 +152,11 @@ jobs:
           git config user.name "jobhopper-bot"
           git config user.email "actions@github.com"
           git add .jobhopper
+          # Never publish the profile (CV, preferences) even if .gitignore regresses.
+          if git diff --cached --name-only | grep -q '^\.jobhopper/profile/'; then
+            echo "::error::refusing to commit .jobhopper/profile/*"
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "no changes"
           else
