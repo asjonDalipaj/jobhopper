@@ -1097,12 +1097,17 @@ program
   .option('--history <path>', 'an older snapshot that still has the text of rejected jobs')
   .option('--out <dir>', 'output folder (kept out of git)', '.jobhopper/calibration')
   .option('--seed <n>', 'sampling seed', '1')
-  .action((opts: { snapshot: string; history?: string; out: string; seed: string }) => {
+  .option('--exclude <path>', 'a set.json from an earlier batch whose jobs must not be sampled again')
+  .option('--applied <n>', 'how many applied jobs to include', '17')
+  .option('--sizes <list>', 'strong,fair,weak,no sample sizes', '6,12,12,13')
+  .action((opts: { snapshot: string; history?: string; out: string; seed: string; exclude?: string; applied: string; sizes: string }) => {
     const load = (file: string) => JSON.parse(readFileSync(resolve(file), 'utf8')) as CalibrationRow[];
     // The current snapshot wins; the history only supplies rows it no longer lists.
     const byKey = new Map<string, CalibrationRow>();
     for (const row of [...(opts.history ? load(opts.history) : []), ...load(opts.snapshot)]) byKey.set(`${row.source}:${row.external_id}`, row);
-    const set = buildCalibrationSet([...byKey.values()], { applied: 17, perBucket: { strong: 6, fair: 12, weak: 12, no: 13 }, seed: Number(opts.seed) });
+    const [strong = 0, fair = 0, weak = 0, no = 0] = opts.sizes.split(',').map(Number);
+    const exclude = new Set(opts.exclude ? load(opts.exclude).map((row) => `${row.source}:${row.external_id}`) : []);
+    const set = buildCalibrationSet([...byKey.values()], { applied: Number(opts.applied), perBucket: { strong, fair, weak, no }, seed: Number(opts.seed), exclude });
     const out = resolve(opts.out);
     mkdirSync(out, { recursive: true });
     // set.json keeps the judge's verdict for scoring later; the page never shows it.

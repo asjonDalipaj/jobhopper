@@ -80,3 +80,11 @@ test('scoreVerdicts ignores unrated or unjudged pairs and survives an empty set'
   assert.equal(s.exact, 0);
   assert.deepEqual(s.worst, []);
 });
+
+test('jobs already rated in an earlier batch are never sampled again', () => {
+  const exclude = new Set(rows.filter((r) => r.verdict === 'fair' && !r.applied_at).slice(0, 30).map((r) => `${r.source}:${r.external_id}`));
+  const set = buildCalibrationSet(rows, { applied: 0, perBucket: { strong: 3, fair: 10, weak: 5, no: 5 }, exclude });
+  assert.ok(set.every((r) => !exclude.has(`${r.source}:${r.external_id}`)));
+  assert.equal(set.filter((r) => r.applied_at).length, 0);
+  assert.equal(set.filter((r) => r.verdict === 'fair').length, 10);
+});

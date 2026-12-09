@@ -26,6 +26,8 @@ export interface CalibrationOptions {
   applied: number;
   perBucket: Record<Bucket, number>;
   seed?: number;
+  /** `source:external_id` of jobs rated in an earlier batch: a fresh batch is a fair test only if it is new. */
+  exclude?: ReadonlySet<string>;
 }
 
 /** Small seeded generator (mulberry32): the same data and seed always give the same set. */
@@ -51,7 +53,7 @@ function shuffled<T>(items: T[], rand: () => number): T[] {
 export function buildCalibrationSet<T extends CalibrationRow>(rows: T[], options: CalibrationOptions): T[] {
   const rand = seeded(options.seed ?? 1);
   // Only postings with enough text to rate, one card per posting, from the employer's own board.
-  const eligible = rows.filter((r) => r.group_lead !== false && isJudgeable(r));
+  const eligible = rows.filter((r) => r.group_lead !== false && isJudgeable(r) && !options.exclude?.has(`${r.source}:${r.external_id}`));
   const applied = shuffled(eligible.filter((r) => r.applied_at), rand).slice(0, options.applied);
   const picked = [...applied];
   for (const bucket of Object.keys(options.perBucket) as Bucket[]) {
