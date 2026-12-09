@@ -46,8 +46,8 @@ test('pendingSnapshotRows selects unjudged rows, caps, and can rejudge', () => {
   const description = 'x'.repeat(700); // under 600 characters a row is a stub and never queued
   const rows = [
     row({ external_id: 'a', description }),
-    row({ external_id: 'b', description, verdict: 'weak' }),
-    row({ external_id: 'c', description, verdict: 'no' }),
+    row({ external_id: 'b', description, verdict: 'weak', reasoning: 'r' }),
+    row({ external_id: 'c', description, verdict: 'no', reasoning: 'r' }),
     row({ external_id: 'd', description }),
   ];
   assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['a', 'd']);
@@ -66,4 +66,14 @@ test('since limits a re-judge to rows posted (or first seen) on or after that da
   const ids = (since?: string) => pendingSnapshotRows(rows, { rejudge: true, since }).map((r) => r.external_id);
   assert.deepEqual(ids('2026-12-02'), ['new', 'seen']);
   assert.deepEqual(ids(), ['new', 'old', 'seen', 'undated']);
+});
+
+test('a verdict with no explanation is queued again, even without --rejudge', () => {
+  const description = 'x'.repeat(700);
+  const rows = [
+    row({ external_id: 'ok', description, verdict: 'fair', reasoning: 'because' }),
+    row({ external_id: 'blank', description, verdict: 'strong', reasoning: '' }),
+    row({ external_id: 'missing', description, verdict: 'weak' }),
+  ];
+  assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['blank', 'missing']);
 });

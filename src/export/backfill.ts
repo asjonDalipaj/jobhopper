@@ -50,7 +50,7 @@ export function pendingSnapshotRows(
 ): SnapshotRow[] {
   // `since` (YYYY-MM-DD) keeps rows posted, or else first seen, on or after that day; undated rows drop out.
   const recent = (row: SnapshotRow) => !options.since || String(row.posted_at ?? row.first_seen ?? '').slice(0, 10) >= options.since;
-  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict));
+  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning));
   return pending.slice(0, options.limit ?? 50);
 }
 

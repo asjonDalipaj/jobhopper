@@ -157,7 +157,7 @@ Return a single JSON object with exactly these keys:
 {
   "verdict": "no" | "weak" | "fair" | "strong",
   "fit": integer 0-100, inside the verdict's band: no 0-24, weak 25-49, fair 50-74, strong 75-100,
-  "reasoning": "a concise paragraph (3-6 sentences) explaining the verdict, naming specific matches and gaps",
+  "reasoning": "(this exact key name) a concise paragraph (3-6 sentences) explaining the verdict, naming specific matches and gaps",
   "matches": ["2-5 bullet strings listing what fits the candidate"],
   "gaps": ["2-5 bullet strings listing what the candidate lacks or would stretch to fit"]
 }
@@ -222,7 +222,8 @@ export function parseVerdict(raw: string): JudgeResult {
   return {
     verdict,
     score: Number.isFinite(fit) ? Math.min(high, Math.max(low, Math.round(fit))) : bandScore(verdict),
-    reasoning: String(json.reasoning ?? ''),
+    // Some models write "reason"; an explanation under either key is the explanation.
+    reasoning: String(json.reasoning ?? (json as { reason?: unknown }).reason ?? ''),
     matches: Array.isArray(json.matches) ? json.matches.map(String) : [],
     gaps: Array.isArray(json.gaps) ? json.gaps.map(String) : [],
     model: '',

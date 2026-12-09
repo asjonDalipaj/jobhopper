@@ -63,3 +63,9 @@ test('a fresh verdict brings its own score; a thin row loses both together', () 
   const [thin] = flagThinRows([{ description: 'short', verdict: 'fair', score: 70, reasoning: 'r' }]);
   assert.deepEqual([thin?.verdict, thin?.score], [null, null]);
 });
+
+test('the explanation is kept when the model names the key "reason" instead of "reasoning"', () => {
+  const r = parseVerdict(JSON.stringify({ verdict: 'strong', fit: 85, reason: 'Remote and a close match.', matches: ['a'], gaps: [] }));
+  assert.equal(r.reasoning, 'Remote and a close match.');
+  assert.equal(parseVerdict(JSON.stringify({ verdict: 'fair', reasoning: 'direct' })).reasoning, 'direct');
+});
