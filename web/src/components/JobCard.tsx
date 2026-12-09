@@ -77,6 +77,11 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
         <span className="font-medium text-ink">{job.company}</span>
         <span aria-hidden="true">·</span>
         <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>
+        {job.group_locations && job.group_locations.length > 1 && (
+          <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium text-ink-soft" title={`Also posted in:\n${job.group_locations.join('\n')}\n\nThe verdict shown is the best across these copies.`}>
+            +{job.group_locations.length - 1} more
+          </span>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 text-xs text-ink-soft">

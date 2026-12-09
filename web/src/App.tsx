@@ -6,8 +6,8 @@ import { JobCard } from './components/JobCard';
 import { SAMPLE_JOBS } from './data/mockJobs';
 import { matchesLocation, getLocationFilterOptions } from './data/locations';
 import type { Job, FilterState } from './types';
-import { toLocalDay, isNewJob, sortJobs } from './utils';
-import { appliedKey, loadApplied, saveApplied } from './utils/applied';
+import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
+import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
 import { ApplyToast } from './components/ApplyToast';
 import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
@@ -75,8 +75,7 @@ export function App() {
   };
 
   /** localStorage wins (device-specific), snapshot value as fallback. */
-  const effectiveAppliedAt = (job: Job): string | null =>
-    applied[appliedKey(job)] ?? job.applied_at ?? null;
+  const effectiveAppliedAt = (job: Job): string | null => appliedAtFor(job, applied);
 
   const prepStateFor = (job: Job): 'none' | 'ready' | 'running' | 'waiting' | 'submitted' => {
     const run = preps[prepKey(job)];
@@ -138,7 +137,7 @@ export function App() {
       try {
         const injected = (window as unknown as { __INITIAL_JOBS__?: Job[] }).__INITIAL_JOBS__;
         if (Array.isArray(injected) && injected.length > 0) {
-          setJobs(sortJobs(injected));
+          setJobs(sortJobs(leadJobs(injected)));
           setLoading(false);
           return;
         }
@@ -147,7 +146,7 @@ export function App() {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            setJobs(sortJobs(data));
+            setJobs(sortJobs(leadJobs(data)));
             setLoading(false);
             return;
           }
@@ -162,7 +161,7 @@ export function App() {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            setJobs(sortJobs(data));
+            setJobs(sortJobs(leadJobs(data)));
             setLoading(false);
             return;
           }
@@ -206,11 +205,12 @@ export function App() {
     }
 
     if (filters.applied !== 'all') {
-      const isApplied = Boolean(applied[appliedKey(job)] ?? job.applied_at);
+      const isApplied = Boolean(appliedAtFor(job, applied));
       if (filters.applied === 'applied' ? !isApplied : isApplied) return false;
     }
 
-    if (filters.country && !matchesLocation(job.location, filters.country)) return false;
+    // A grouped card matches a region when any of its copies does.
+    if (filters.country && !matchesLocation([job.location, ...(job.group_locations ?? [])].join('; '), filters.country)) return false;
 
     if (filters.dateFrom || filters.dateTo) {
       const postedDate = toLocalDay(job.posted_at);

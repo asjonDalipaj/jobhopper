@@ -83,3 +83,8 @@ test('replacing a stub description drops the verdict that was judged on the stub
   upsertJob({ ...base, externalId: 't-2', description: text(800) });
   assert.equal(getJudgment(id), undefined);
 });
+
+test('the Salary line is not counted as posting text, even with markup around the body', () => {
+  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(570)}</p>`), true);
+  assert.equal(isThinDescription(`Salary: EUR 50,000-60,000 Yearly\n\n<p>${text(610)}</p>`), false);
+});

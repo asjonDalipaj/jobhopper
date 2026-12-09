@@ -25,6 +25,11 @@ export function formatDate(dateStr?: string | null): string {
  * (snapshot-driven, scan-to-scan).
  */
 const NEW_SINCE_MS = 3 * 24 * 60 * 60 * 1000;
+/** One card per posting: copies that differ only by location are hidden behind their group's lead. */
+export function leadJobs<T extends { group_lead?: boolean }>(jobs: T[]): T[] {
+  return jobs.filter((job) => job.group_lead !== false);
+}
+
 /** Newest posted first; undated rows last. ISO strings compare lexicographically. */
 export function sortJobs<T extends { posted_at?: string | null; first_seen?: string | null }>(jobs: T[]): T[] {
   const time = (value?: string | null) => {

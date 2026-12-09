@@ -10,6 +10,19 @@ export function appliedKey(job: { source: string; external_id: string }): string
   return `${job.source}-${job.external_id}`;
 }
 
+/**
+ * When the user applied to a job, looking at every copy of its group: the card shows
+ * the group's lead, which can change between snapshots, but the copy applied to
+ * (localStorage) may be a different one. localStorage wins over the snapshot value.
+ */
+export function appliedAtFor(
+  job: { source: string; external_id: string; applied_at?: string | null; group_members?: string[] },
+  applied: Record<string, string>,
+): string | null {
+  const keys = [appliedKey(job), ...(job.group_members ?? [])];
+  return keys.map((key) => applied[key]).find(Boolean) ?? job.applied_at ?? null;
+}
+
 export function loadApplied(): Record<string, string> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

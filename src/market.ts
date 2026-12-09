@@ -62,7 +62,7 @@ const THIN_DESCRIPTION_CHARS = 600;
 export function isThinDescription(description: string | null | undefined): boolean {
   // The adapters' "Salary: ..." line is not posting text.
   // Greenhouse stores HTML: count the words, not the tags.
-  return stripHtml(description ?? '').replace(/^Salary:[^\n]*\n+/, '').trim().length < THIN_DESCRIPTION_CHARS;
+  return stripHtml((description ?? '').replace(/^Salary:[^\n]*\n+/, '')).trim().length < THIN_DESCRIPTION_CHARS;
 }
 
 /** Only direct postings with enough text are worth a judge call. */

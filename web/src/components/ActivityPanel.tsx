@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Activity } from 'lucide-react';
 import type { Job, Verdict } from '../types';
+import { appliedAtFor } from '../utils/applied';
 
 interface ActivityPanelProps {
   /** All loaded jobs (unfiltered — the panel shows totals, not the view). */
@@ -33,7 +34,7 @@ export const ActivityPanel: React.FC<ActivityPanelProps> = ({ jobs, appliedAtByK
     const weeks = Array.from({ length: WEEKS_SHOWN }, (_, i) => thisWeek - (WEEKS_SHOWN - 1 - i) * 7 * 86400000);
 
     const appliedList = jobs
-      .map((job) => appliedAtByKey[`${job.source}-${job.external_id}`] ?? job.applied_at ?? null)
+      .map((job) => appliedAtFor(job, appliedAtByKey))
       .filter((t): t is string => Boolean(t));
     const appliedTimes = appliedList.map((t) => new Date(t).getTime()).filter((t) => !Number.isNaN(t));
 

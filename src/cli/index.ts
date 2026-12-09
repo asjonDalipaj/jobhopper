@@ -21,6 +21,7 @@ import { runJob, runAllJobs } from '../jobs/run.js';
 import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, flagThinRows, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
 import { isJudgeable } from '../market.js';
+import { groupRows } from '../export/group.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
 import { resolveJudgeProvider } from '../judge/provider.js';
@@ -943,7 +944,7 @@ program
           row.first_seen = nowISO;
         }
       }
-      const merged = flagThinRows(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
+      const merged = groupRows(flagThinRows(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope))));
       exportJobsToJsonFile(merged, jsonPath);
       const newCount = merged.filter((r) => !prevFirstSeen.has(`${r.source}:${r.external_id}`)).length;
       console.log(dim('->') + ` ${dim('wrote JSON snapshot')} ${pc.cyan(jsonPath)}` + (existing.length ? dim(` (${newCount} new since last snapshot)`) : ''));

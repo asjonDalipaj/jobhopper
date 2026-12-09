@@ -18,6 +18,11 @@ export interface Job {
   reasoning?: string | null;
   /** Too little posting text to judge fit: no verdict until the board returns more. */
   thin_description?: boolean;
+  /** Copies of one posting in other locations: only the lead is shown, with the list. */
+  group_lead?: boolean;
+  group_locations?: string[];
+  /** `source-external_id` of every copy, so an applied copy still marks the lead. */
+  group_members?: string[];
   /** ISO date the user applied, synced from the local DB snapshot. */
   applied_at?: string | null;
   /** ISO date the row first appeared in a snapshot (cross-run, scan-to-scan). */

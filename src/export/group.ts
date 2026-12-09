@@ -1,0 +1,79 @@
+import { createHash } from 'node:crypto';
+import { isThinDescription } from '../market.js';
+import { stripHtml } from '../sources/html.js';
+
+const RANK: Record<string, number> = { strong: 4, fair: 3, weak: 2, no: 1 };
+
+interface Groupable {
+  source: string;
+  external_id: string;
+  company: string;
+  title: string;
+  location: string;
+  description?: string | null;
+  verdict?: string | null;
+  applied_at?: string | null;
+  first_seen?: string | null;
+}
+
+export interface GroupFields {
+  /** Same company + normalised title + posting text; null for stubs, which are never merged. */
+  group_key: string | null;
+  /** The one row of its group the UI shows. Every other row stays in the file but is hidden. */
+  group_lead: boolean;
+  /** Lead of a group of copies only: where they are, and their `source-external_id` keys. */
+  group_locations?: string[];
+  group_members?: string[];
+}
+
+/**
+ * Deliberately not keyed on source: the same text on two boards is one posting.
+ * "+", "#" and "." stay in the title so C++, C# and .NET are not C or NET.
+ */
+function groupKey(row: Groupable): string | null {
+  if (isThinDescription(row.description)) return null;
+  const title = row.title.toLowerCase().replace(/[^a-z0-9+#.]+/g, ' ').trim();
+  const body = stripHtml((row.description ?? '').replace(/^Salary:[^\n]*\n+/, '')).replace(/\s+/g, ' ').toLowerCase();
+  return createHash('sha1').update(`${row.company.toLowerCase().trim()}|${title}|${body}`).digest('hex').slice(0, 16);
+}
+
+const memberKey = (r: Groupable) => `${r.source}-${r.external_id}`;
+
+/**
+ * Applied first, then the best verdict, then the oldest sighting (then id): the lead
+ * only changes when the group really changes, so a card does not hop between runs.
+ */
+function leadOf<T extends Groupable>(members: T[]): T {
+  const score = (r: T) => (r.applied_at ? 10 : 0) + (RANK[r.verdict ?? ''] ?? 0);
+  const first = (r: T) => r.first_seen ?? '9999';
+  return members.reduce((best, r) => {
+    if (score(r) !== score(best)) return score(r) > score(best) ? r : best;
+    if (first(r) !== first(best)) return first(r) < first(best) ? r : best;
+    return r.external_id < best.external_id ? r : best;
+  });
+}
+
+/**
+ * Mark copies of one posting that differ only by location. Nothing is removed or
+ * merged: each row keeps its own verdict (a verdict can depend on the location),
+ * and the UI shows the group's lead with the full location list. Group fields are
+ * recomputed from scratch, so ones left on a re-read row never survive.
+ */
+export function groupRows<T extends Groupable>(rows: T[]): Array<T & GroupFields> {
+  const keys = rows.map(groupKey);
+  const members = new Map<string, T[]>();
+  rows.forEach((row, i) => {
+    const key = keys[i];
+    if (key) (members.get(key) ?? members.set(key, []).get(key)!).push(row);
+  });
+  return rows.map((row, i) => {
+    const { group_locations: _l, group_members: _m, ...clean } = row as T & Partial<GroupFields>;
+    const key = keys[i] ?? null;
+    if (!key) return { ...(clean as T), group_key: null, group_lead: true };
+    const list = members.get(key)!;
+    // Compared by identity: `rows` must not be cloned before this point.
+    if (leadOf(list) !== row) return { ...(clean as T), group_key: key, group_lead: false };
+    const locations = [row.location, ...list.filter((r) => r !== row).map((r) => r.location)];
+    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey) };
+  });
+}
