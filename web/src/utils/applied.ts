@@ -20,7 +20,9 @@ export function appliedAtFor(
   applied: Record<string, string>,
 ): string | null {
   const keys = [appliedKey(job), ...(job.group_members ?? [])];
-  return keys.map((key) => applied[key]).find(Boolean) ?? job.applied_at ?? null;
+  // '' is a tombstone left by Undo: it outranks a snapshot that still carries the old flag.
+  const own = keys.map((key) => applied[key]).find((value) => value !== undefined);
+  return own === undefined ? (job.applied_at ?? null) : own || null;
 }
 
 export function loadApplied(): Record<string, string> {

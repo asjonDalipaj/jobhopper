@@ -113,7 +113,7 @@ export function App() {
     const keys = [appliedKey(job), ...(job.group_members ?? [])];
     setApplied((prev) => {
       const next = { ...prev };
-      for (const key of keys) delete next[key];
+      for (const key of keys) next[key] = '';
       saveApplied(next);
       return next;
     });

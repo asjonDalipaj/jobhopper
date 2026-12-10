@@ -8,14 +8,14 @@ let _db: DatabaseSync | null = null;
 export function getDb(): DatabaseSync {
   if (_db !== null) return _db;
   ensureDirs();
-  _db = new DatabaseSync(getPaths().db);
-  _db.exec('PRAGMA journal_mode = WAL;');
-  _db.exec('PRAGMA foreign_keys = ON;');
-  _db.exec(SCHEMA);
+  const db = new DatabaseSync(getPaths().db);
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec(SCHEMA);
   // One country rule for the scan gate and SQL: "Milano" is Italy in both.
   // Without this, the country filter falls back to LIKE '%Italy%' and silently
   // drops every posting that names only a city.
-  _db.function('matches_country', { deterministic: true }, (location, country) => {
+  db.function('matches_country', { deterministic: true }, (location, country) => {
     const loc = typeof location === 'string' ? location : '';
     const ctry = typeof country === 'string' ? country : '';
     return matchesCountry(loc, ctry) ? 1 : 0;
@@ -38,17 +38,19 @@ export function getDb(): DatabaseSync {
     'eligibility TEXT',
   ]) {
     try {
-      _db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
+      db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
     } catch (err) {
       if (!/duplicate column/i.test(String(err))) throw err;
     }
   }
   // Existing databases predate the 0-100 fit score.
   try {
-    _db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
+    db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
   } catch (err) {
     if (!/duplicate column/i.test(String(err))) throw err;
   }
+  // Cached only once fully migrated: a failed migration must not leave a half-open handle for the next call.
+  _db = db;
   return _db;
 }
 
