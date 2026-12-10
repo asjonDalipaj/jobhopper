@@ -81,14 +81,19 @@ const SIGN: Partial<Record<(typeof FEATURES)[number], 1 | -1>> = {
   consultancy: -1, recruiter: -1, public: -1, hybrid_onsite: -1, workplace_unknown: -1, needs_permit: -1, remote: 1, scope_wide: 1, pay_stated: 1,
 };
 
-/** `fit` with the sign rules applied: weights that break one are zeroed and the fit repeated without them. */
+/**
+ * `fit` with the sign rules applied: the weight that breaks one worst is zeroed and the fit repeated. A zeroed
+ * column has a zero right-hand side and only the ridge diagonal, so its weight comes out exactly 0. The rule is
+ * "never on the wrong side", not a penalty: hybrid ends level with "unknown", below remote only through remote's weight.
+ */
 function fitSigned(x: number[][], y: number[]): number[] {
   const off = new Set<number>();
   for (;;) {
     const w = fit(x.map((row) => row.map((v, i) => (off.has(i) ? 0 : v))), y);
-    const bad = FEATURES.map((name, i) => ({ i, sign: SIGN[name] })).filter(({ i, sign }) => sign && !off.has(i) && w[i]! * sign < -1e-9);
+    // Only the worst offender per pass: dropping it moves the others, and a feature must not be lost to a collinear partner.
+    const bad = FEATURES.map((name, i) => ({ i, wrong: -w[i]! * (SIGN[name] ?? 0) })).filter(({ i, wrong }) => !off.has(i) && wrong > 1e-9);
     if (!bad.length) return w;
-    for (const { i } of bad) off.add(i);
+    off.add(bad.reduce((a, b) => (b.wrong > a.wrong ? b : a)).i);
   }
 }
 

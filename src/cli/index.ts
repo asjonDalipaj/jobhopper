@@ -1136,7 +1136,9 @@ program
     const rows = new Map<string, Keyed>();
     const levels = new Map<string, number>();
     const LEVELS: Record<string, number> = { no: 0, weak: 1, fair: 2, strong: 3 };
-    const dirs = opts.dirs ? opts.dirs.split(',') : readdirSync('.jobhopper').filter((name) => name.startsWith('calibration') && statSync(join('.jobhopper', name)).isDirectory()).map((name) => join('.jobhopper', name));
+    const home = resolve('.jobhopper');
+    // Sorted, so a job rated in two folders always resolves the same way (the later folder wins).
+    const dirs = opts.dirs ? opts.dirs.split(',') : (existsSync(home) ? readdirSync(home) : []).filter((name) => /^calibration(-\w+)?$/.test(name)).sort().map((name) => join(home, name));
     for (const dir of dirs) {
       for (const row of read<Keyed[]>(join(dir, 'set.json'), [])) rows.set(`${row.source}:${row.external_id}`, row);
       for (const r of read<Array<{ job: string; rating: string | null }>>(join(dir, 'ratings.json'), [])) if (r.rating && Object.hasOwn(LEVELS, r.rating)) levels.set(r.job, LEVELS[r.rating]!);

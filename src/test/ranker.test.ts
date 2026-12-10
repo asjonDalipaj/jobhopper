@@ -65,6 +65,7 @@ test('a stated preference is never contradicted: hybrid ratings that look good s
   // Hybrid jobs happen to be rated higher in this sample; the candidate has said hybrid is a no.
   const data = world(90).map((s, i) => ({ ...s, row: { ...s.row, workplace_type: i % 4 === 0 ? 'Hybrid' : 'Remote' }, level: i % 4 === 0 ? Math.min(3, s.level + 1) : s.level }));
   const out = trainRanker(data);
-  const hybrid = out.model?.weights[FEATURES.indexOf('hybrid_onsite')] ?? 0;
+  assert.ok(out.model, out.reason);
+  const hybrid = out.model!.weights[FEATURES.indexOf('hybrid_onsite')]!;
   assert.ok(hybrid <= 1e-9, `hybrid weight ${hybrid}`);
 });
