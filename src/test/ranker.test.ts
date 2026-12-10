@@ -60,3 +60,11 @@ test('an old or damaged model file gives no score instead of NaN', () => {
   assert.equal(learnedScore({ ...out.model!, weights: out.model!.weights.slice(1) }, sample({})), null);
   assert.equal(learnedScore({ ...out.model!, bias: NaN }, sample({})), null);
 });
+
+test('a stated preference is never contradicted: hybrid ratings that look good still get no positive weight', () => {
+  // Hybrid jobs happen to be rated higher in this sample; the candidate has said hybrid is a no.
+  const data = world(90).map((s, i) => ({ ...s, row: { ...s.row, workplace_type: i % 4 === 0 ? 'Hybrid' : 'Remote' }, level: i % 4 === 0 ? Math.min(3, s.level + 1) : s.level }));
+  const out = trainRanker(data);
+  const hybrid = out.model?.weights[FEATURES.indexOf('hybrid_onsite')] ?? 0;
+  assert.ok(hybrid <= 1e-9, `hybrid weight ${hybrid}`);
+});

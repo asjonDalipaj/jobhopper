@@ -9,7 +9,7 @@ import { storeJudgment, listJudgments, getJudgment } from '../db/judgments-repo.
 import { createTab, listTabs, addToTab, getTabJobs, deleteTab, getTab } from '../db/tabs-repo.js';
 import { scanCompanies } from '../sources/scan.js';
 import { DEFAULT_COMPANIES } from '../sources/companies.js';
-import { readFileSync, existsSync, writeFileSync, renameSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync, renameSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { getPaths, ensureDirs } from '../storage/paths.js';
 import { importCvPdf, readCvText, readProfileDoc, writeProfileDoc, profileFiles } from '../profile/cv.js';
@@ -1129,14 +1129,15 @@ program
   .command('train-ranker')
   .description("Train the tiny re-ranker on your hand ratings; a model is saved only if it beats the judge on held-out ratings")
   .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
-  .option('--dirs <list>', 'calibration folders holding set.json and ratings.json, comma separated', '.jobhopper/calibration,.jobhopper/calibration-2,.jobhopper/calibration-app')
+  .option('--dirs <list>', 'calibration folders holding set.json and ratings.json, comma separated (default: every .jobhopper/calibration*)')
   .action((opts: { snapshot: string; dirs: string }) => {
     const read = <T>(path: string, fallback: T): T => (existsSync(resolve(path)) ? (JSON.parse(readFileSync(resolve(path), 'utf8')) as T) : fallback);
     type Keyed = RankRow & { source: string; external_id: string };
     const rows = new Map<string, Keyed>();
     const levels = new Map<string, number>();
     const LEVELS: Record<string, number> = { no: 0, weak: 1, fair: 2, strong: 3 };
-    for (const dir of opts.dirs.split(',')) {
+    const dirs = opts.dirs ? opts.dirs.split(',') : readdirSync('.jobhopper').filter((name) => name.startsWith('calibration') && statSync(join('.jobhopper', name)).isDirectory()).map((name) => join('.jobhopper', name));
+    for (const dir of dirs) {
       for (const row of read<Keyed[]>(join(dir, 'set.json'), [])) rows.set(`${row.source}:${row.external_id}`, row);
       for (const r of read<Array<{ job: string; rating: string | null }>>(join(dir, 'ratings.json'), [])) if (r.rating && Object.hasOwn(LEVELS, r.rating)) levels.set(r.job, LEVELS[r.rating]!);
     }
@@ -1156,7 +1157,7 @@ program
     });
     if (stale) console.log(dim(`${stale} rated job(s) left out: no eligibility facts (they left the snapshot before extraction).`));
     const { model, reason } = trainRanker(samples);
-    console.log(`${samples.length} rated jobs found in ${opts.dirs}`);
+    console.log(`${samples.length} rated jobs found in ${dirs.join(', ')}`);
     const target = join(getPaths().profileDir, 'ranker.json');
     const old = readJson<RankerModel | null>(target, null);
     if (!model) {

@@ -25,7 +25,7 @@ const RIDGE = 2;
 const MARGIN = 0.03;
 
 export const FEATURES = [
-  'base', 'consultancy', 'recruiter', 'public', 'remote', 'hybrid_onsite', 'scope_wide', 'scope_narrow',
+  'base', 'consultancy', 'recruiter', 'public', 'remote', 'hybrid_onsite', 'workplace_unknown', 'scope_wide', 'scope_narrow',
   'needs_permit', 'lang_required', 'senior_plus', 'manager', 'junior_mid', 'pay_stated',
 ] as const;
 
@@ -39,7 +39,7 @@ export function features(row: RankRow): number[] {
   return [
     base / 100,
     flag(cls === 'consultancy'), flag(cls === 'recruiter'), flag(cls === 'public'),
-    flag(row.workplace_type === 'Remote'), flag(row.workplace_type === 'Hybrid' || row.workplace_type === 'On-site'),
+    flag(row.workplace_type === 'Remote'), flag(row.workplace_type === 'Hybrid' || row.workplace_type === 'On-site'), flag(!row.workplace_type),
     flag(e?.remote_scope === 'worldwide' || e?.remote_scope === 'eu'), flag(e?.remote_scope === 'one_country' || e?.remote_scope === 'listed_countries'),
     flag(e?.requires_work_authorization && e.visa_sponsorship !== true), flag(e?.required_languages?.length),
     flag(e?.seniority === 'senior' || e?.seniority === 'staff' || e?.seniority === 'lead'), flag(e?.seniority === 'manager'), flag(e?.seniority === 'junior' || e?.seniority === 'mid'),
@@ -70,6 +70,26 @@ export function pairwiseAccuracy(pred: number[], y: number[]): number {
     }
   }
   return pairs ? good / pairs : 0.5;
+}
+
+/**
+ * Preferences the candidate has stated outright, as the sign a weight may have. With a few dozen ratings a
+ * stray fit can contradict them (the first one liked hybrid roles); a feature whose weight lands on the
+ * wrong side is dropped and the rest refitted, so the model never argues against a stated rule.
+ */
+const SIGN: Partial<Record<(typeof FEATURES)[number], 1 | -1>> = {
+  consultancy: -1, recruiter: -1, public: -1, hybrid_onsite: -1, workplace_unknown: -1, needs_permit: -1, remote: 1, scope_wide: 1, pay_stated: 1,
+};
+
+/** `fit` with the sign rules applied: weights that break one are zeroed and the fit repeated without them. */
+function fitSigned(x: number[][], y: number[]): number[] {
+  const off = new Set<number>();
+  for (;;) {
+    const w = fit(x.map((row) => row.map((v, i) => (off.has(i) ? 0 : v))), y);
+    const bad = FEATURES.map((name, i) => ({ i, sign: SIGN[name] })).filter(({ i, sign }) => sign && !off.has(i) && w[i]! * sign < -1e-9);
+    if (!bad.length) return w;
+    for (const { i } of bad) off.add(i);
+  }
 }
 
 /** Ridge fit by the normal equations; the bias is not penalised. Returns [weights..., bias]. */
@@ -127,7 +147,7 @@ export function trainRanker(samples: Array<{ row: RankRow; level: number; /** Co
     const test = samples.map((_, i) => i).filter((i) => fold[i] === f);
     const train = samples.map((_, i) => i).filter((i) => fold[i] !== f);
     if (test.length < 2 || train.length < MIN_RATINGS / 2) continue;
-    const w = fit(train.map((i) => x[i]!), train.map((i) => y[i]!));
+    const w = fitSigned(train.map((i) => x[i]!), train.map((i) => y[i]!));
     accuracy.model.push(pairwiseAccuracy(test.map((i) => dot(w.slice(0, -1), x[i]!) + w[w.length - 1]!), test.map((i) => y[i]!)));
     accuracy.baseline.push(pairwiseAccuracy(test.map((i) => x[i]![0]!), test.map((i) => y[i]!)));
   }
@@ -136,7 +156,7 @@ export function trainRanker(samples: Array<{ row: RankRow; level: number; /** Co
   if (cv.model < cv.baseline + MARGIN) {
     return { model: null, reason: `The model does not beat the judge's own order on held-out ratings (${cv.model.toFixed(3)} vs ${cv.baseline.toFixed(3)}), so the judge order stays.` };
   }
-  const w = fit(x, y);
+  const w = fitSigned(x, y);
   if (!w.every(Number.isFinite)) return { model: null, reason: 'The fit produced non-finite weights, so no model.' };
   return { model: { features: [...FEATURES], weights: w.slice(0, -1), bias: w[w.length - 1]!, trained: samples.length, cv, trainedAt: new Date().toISOString() } };
 }
