@@ -485,6 +485,23 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   wd('Tnsi', 'tnsi', 'wd1', 'Search'),
   wd('Xylem', 'xylem', 'wd5', 'xylem-careers'),
 
+  // Fourth batch: careers pages that load their board client-side (fingerprinted in a browser), verified live 2026-12-10.
+  as('Clickup', 'clickup'),
+  gh('Ably', 'ably30'),
+  gh('Ably (ablyus)', 'ablyus'),
+  gh('Addepar', 'addepar1'),
+  gh('Chainguard', 'chainguard'),
+  gh('Duettocloud', 'duettoresearch'),
+  gh('Emnify', 'emnify'),
+  gh('Hiddenlayer', 'hiddenlayer'),
+  gh('Housecallpro', 'housecall'),
+  gh('Kimchi', 'kimchi'),
+  gh('Lithic', 'lithic'),
+  gh('Livelyme', 'lively43'),
+  lv('Boardintelligence', 'boardintelligence'),
+  sr('Dhis2', 'DHIS2'),
+  tt('Cameramatics', 'cameramatics-1639649453'),
+
   // SuccessFactors, screened 2026-11-30 -------------------------------------------
   // 88 of 92 candidate hosts served a feed (4 returned 404). Together they list
   // 47,643 postings, of which ~1% survive the market + role gates (measured on a
