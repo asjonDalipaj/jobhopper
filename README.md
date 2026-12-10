@@ -136,7 +136,7 @@ tab create/list/add/get/rm         shortlists
 export [tab] [-o out.html]         clickable HTML dashboard
 run [-j] [-o out.html]             run job-search tabs from jobs.json
 watch [--interval 15] [--publish]  scan/judge locally every N minutes (--publish aligns the hosted board)
-backfill --snapshot <path>         judge unjudged snapshot rows (--rejudge --since-days N for recent ones)
+backfill --snapshot <path>         judge unjudged snapshot rows (--rejudge --since-days N for recent ones; --unscored scores strong/fair rows that have none)
 classify-companies                 classify each employer once (product/consultancy/recruiter/public)
 logos                              resolve company logos into the snapshot folder
 calibrate [--exclude set.json]     build a blind rating set from the snapshot
@@ -304,7 +304,7 @@ The apply/prep flow needs the local `jobhopper ui` bridge on `:3333`; the hosted
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `scheduled-scan.yml` | dispatch worker (3h) + manual | `scan -a --verify`, `run -j` per market tab, `judge --tab ... --quick`, `backfill --limit 200`, commits the snapshot |
+| `scheduled-scan.yml` | dispatch worker (3h) + manual | `scan -a --verify`, `run -j` per market tab, `judge --tab ... --quick`, `backfill --limit 200`, `backfill --unscored --limit 40`, commits the snapshot |
 | `deploy-worker.yml` | push to `workers/**` + manual | deploys the Cloudflare Worker that triggers the scan every 3h |
 | `deploy-pages.yml` | after a scan, pushes touching `web/**` or the snapshot | builds `web/`, copies `jobs.json`, deploys to Cloudflare Pages |
 | `discover-boards.yml` | monthly + manual | imports the dataset, probes candidates, commits the report |

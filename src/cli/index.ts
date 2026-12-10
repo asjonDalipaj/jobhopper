@@ -617,9 +617,14 @@ program
   .option('--limit <n>', 'max rows to judge', '50')
   .option('--rejudge', 'also re-judge rows that already have a verdict')
   .option('--since-days <n>', 'only rows posted (or first seen) in the last n days')
+  .option('--unscored', 'only strong and fair rows that have no score yet (full model, so it cannot be combined with --quick)')
   .option('--quick', 'use the cheaper quick model')
-  .action(async (opts: { snapshot: string; limit: string; rejudge?: boolean; sinceDays?: string; quick?: boolean }) => {
+  .action(async (opts: { snapshot: string; limit: string; rejudge?: boolean; sinceDays?: string; quick?: boolean; unscored?: boolean }) => {
     requireKey();
+    if (opts.unscored && opts.quick) {
+      console.error(pc.red('--unscored needs the full model: a quick score is never stored.'));
+      process.exit(1);
+    }
     const path = resolve(opts.snapshot);
     if (!existsSync(path)) {
       console.error(pc.red(`No snapshot at ${path}.`));
@@ -629,6 +634,7 @@ program
     const limit = Number(opts.limit);
     const pending = pendingSnapshotRows(rows, {
       rejudge: Boolean(opts.rejudge),
+      unscored: Boolean(opts.unscored),
       limit,
       since: opts.sinceDays ? new Date(Date.now() - Number(opts.sinceDays) * 86_400_000).toISOString().slice(0, 10) : undefined,
     });
@@ -648,7 +654,7 @@ program
           const result = await judgePosting(snapshotTarget(row), { quick: Boolean(opts.quick) });
           row.verdict = result.verdict;
           row.reasoning = result.reasoning;
-          row.score = result.score;
+          if (!opts.quick) row.score = result.score; // a quick score is not comparable, so it is never stored
           judged += 1;
           console.log(`${verdictColor(result.verdict.toUpperCase())}  ${row.company} — ${row.title}  ${dim(`[${result.model}]`)}`);
         } catch (err) {

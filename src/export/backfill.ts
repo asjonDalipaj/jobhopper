@@ -48,12 +48,15 @@ export function snapshotTarget(row: SnapshotRow): JudgeTarget {
  */
 export function pendingSnapshotRows(
   rows: SnapshotRow[],
-  options: { rejudge?: boolean; limit?: number; since?: string } = {},
+  options: { rejudge?: boolean; limit?: number; since?: string; unscored?: boolean } = {},
 ): SnapshotRow[] {
   // `since` (YYYY-MM-DD) keeps rows posted, or else first seen, on or after that day; undated rows drop out.
   const recent = (row: SnapshotRow) => !options.since || String(row.posted_at ?? row.first_seen ?? '').slice(0, 10) >= options.since;
   // A gate rejection naming a country the gate no longer rejects is stale (the gate was loosened).
   const staleGate = (row: SnapshotRow) => row.reasoning?.startsWith('Not reachable:') === true && !reachable(snapshotTarget(row)).reason;
+  // Strong and fair rows judged by the quick model carry no score (its numbers are not comparable): only a full judgment fills it.
+  const unscored = (row: SnapshotRow) => (row.verdict === 'strong' || row.verdict === 'fair') && row.score == null;
+  if (options.unscored) return rows.filter((row) => isJudgeable(row) && recent(row) && unscored(row)).slice(0, options.limit ?? 50);
   const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning || staleGate(row)));
   return pending.slice(0, options.limit ?? 50);
 }

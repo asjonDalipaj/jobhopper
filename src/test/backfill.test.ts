@@ -94,3 +94,16 @@ test('rows never extracted are queued before rows that only lack eligibility', (
 test('a snapshot row hands its employer class to the judge', () => {
   assert.equal(snapshotTarget(row({ external_id: 'x', employer_class: 'consultancy' }) as never).employerClass, 'consultancy');
 });
+
+test('unscored selects strong and fair rows with no score, which only a full-model judgment can give', () => {
+  const description = 'x'.repeat(700);
+  const rows = [
+    row({ external_id: 'a', description, verdict: 'fair', reasoning: 'r', score: null }),
+    row({ external_id: 'b', description, verdict: 'fair', reasoning: 'r', score: 66 }),
+    row({ external_id: 'c', description, verdict: 'strong', reasoning: 'r', score: null }),
+    row({ external_id: 'd', description, verdict: 'weak', reasoning: 'r', score: null }),
+    row({ external_id: 'e', description, verdict: null }),
+  ];
+  assert.deepEqual(pendingSnapshotRows(rows, { unscored: true }).map((r) => r.external_id), ['a', 'c']);
+  assert.deepEqual(pendingSnapshotRows(rows, { unscored: true, limit: 1 }).map((r) => r.external_id), ['a']);
+});

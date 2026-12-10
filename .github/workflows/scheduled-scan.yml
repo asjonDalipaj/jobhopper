@@ -153,6 +153,9 @@ jobs:
           # Rows the market tabs never reach (no target country, or outside a
           # tab's window) still get a verdict here.
           node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --quick --limit 200
+          # Strong and fair rows the quick model judged have no score (its numbers are not comparable), so the
+          # fair band would sort flat. The full model scores them, a few dozen per run.
+          node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --unscored --limit 40
 
       - name: Re-judge every snapshot row (full model)
         if: inputs.rejudge == true
