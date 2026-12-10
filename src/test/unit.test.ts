@@ -7,7 +7,7 @@ import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
 import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, isLowYieldTitle, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { judgeLimit } from '../sources/scan.js';
-import { mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
+import { mergeSnapshotRows, normalizePostedAt, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
 import { metadataFromRow } from '../db/seed.js';
 
@@ -673,4 +673,20 @@ test('isLowYieldTitle names the SuccessFactors title families that never produce
     assert.equal(isLowYieldTitle(t), false, t);
   }
   assert.equal(isLowYieldTitle(null), false);
+});
+
+test('normalizePostedAt turns every timestamp form into UTC ISO and leaves dates and junk alone', () => {
+  assert.equal(normalizePostedAt('2026-12-10T04:02:39-05:00'), '2026-12-10T09:02:39.000Z');
+  assert.equal(normalizePostedAt('2026-12-07T09:03:20.289+00:00'), '2026-12-07T09:03:20.289Z');
+  assert.equal(normalizePostedAt('2026-12-10T11:13:48.603Z'), '2026-12-10T11:13:48.603Z');
+  assert.equal(normalizePostedAt('2026-11-24 08:23:12 UTC'), '2026-11-24T08:23:12.000Z');
+  assert.equal(normalizePostedAt('2026-12-07'), '2026-12-07', 'a date without a time stays a date');
+  assert.equal(normalizePostedAt(null), null);
+  assert.equal(normalizePostedAt('soon'), 'soon', 'unparsable text is kept, not erased');
+});
+
+test('mergeSnapshotRows writes posted_at in one format', () => {
+  const base = { source: 'greenhouse', external_id: '1', company: 'A', title: 'T', location: 'X' };
+  const merged = mergeSnapshotRows([{ ...base, posted_at: '2026-12-10T04:02:39-05:00' }] as never, [] as never) as unknown as Array<{ posted_at: string }>;
+  assert.equal(merged[0]!.posted_at, '2026-12-10T09:02:39.000Z');
 });

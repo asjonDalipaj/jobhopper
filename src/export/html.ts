@@ -244,6 +244,14 @@ export function snapshotMetadata(row: {
   };
 }
 
+/** One timestamp format for the snapshot: UTC ISO for anything with a time, dates and unparsable text as they came. */
+export function normalizePostedAt(value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const ms = Date.parse(value.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) UTC$/, '$1T$2Z'));
+  return Number.isNaN(ms) ? value : new Date(ms).toISOString();
+}
+
 /** Absent from the board this long, beyond any gap between runs, before a returning posting counts as having come back. */
 const REAPPEAR_AFTER_MS = 2 * 86_400_000;
 
@@ -310,7 +318,10 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     if (lastSeen !== (row.last_seen ?? null)) merged = { ...merged, last_seen: lastSeen };
     byKey.set(key, merged);
   }
-  return Array.from(byKey.values());
+  return Array.from(byKey.values(), (row) => {
+    const posted = (row as { posted_at?: string | null }).posted_at;
+    return posted ? { ...row, posted_at: normalizePostedAt(posted) } : row;
+  });
 }
 
 /**

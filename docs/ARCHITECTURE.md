@@ -180,3 +180,5 @@ Known gap: calibration ratings of jobs that left the snapshot before eligibility
 `reappeared` on a snapshot row counts how often a posting was absent from its board for 2+ days beyond the gap between runs and then returned (`mergeSnapshotRows`, from `last_seen`); the app shows it as a "Vanished and came back" chip. It is a warning, never a filter.
 
 SuccessFactors is the weakest source (3% strong or fair): its feeds are local employer offices, mostly hybrid. `isLowYieldTitle` (`src/market.ts`) drops, for that source only and before the judge is paid, the title families that produced no strong or fair role in the measured sample (devops, security, qa/test, embedded, Dutch 'ontwikkelaar'). Re-measure with `board-roi` before widening it.
+
+`posted_at` is written in one format: a UTC ISO timestamp when the source gave a time, the bare date when it gave only a date, unparsable text untouched (`normalizePostedAt`, applied by `mergeSnapshotRows`, so old rows are rewritten on the next export). Logo files (87 KB for 89 companies) are not pruned; the cost does not justify the code.
