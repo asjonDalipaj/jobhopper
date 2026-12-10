@@ -43,7 +43,7 @@ export function fitChips(job: Job): FitChip[] {
     chips.push({ facet: 'Real', label: `Open ${open} days`, tone: 'warn', title: `Dated ${open} days ago and still listed (some boards date a posting by its last update): roles open this long are often slow, filled quietly or kept up as a pipeline` });
   }
 
-  if ((job.source === 'workday' || job.source === 'successfactors') && !job.group_members?.length) {
+  if ((job.source === 'workday' || job.source === 'successfactors') && (job.group_members?.length ?? 1) <= 1) {
     chips.push({ facet: 'Effort', label: 'Usually needs an account', tone: 'neutral', title: `Applying goes through the employer's own ${job.source === 'workday' ? 'Workday' : 'SuccessFactors'} portal, which in most tenants means creating an account and re-entering your CV` });
   }
 
