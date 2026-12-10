@@ -502,6 +502,18 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   sr('Dhis2', 'DHIS2'),
   tt('Cameramatics', 'cameramatics-1639649453'),
 
+  // Fifth batch: boards embedded in careers pages whose fingerprint missed the board name (found by reading the embed URLs), verified live 2026-12-11.
+  gh('Backblaze', 'backblaze'),
+  gh('Fairmarkit', 'fairmarkit'),
+  gh('Givedirectly', 'givedirectly'),
+  gh('Newsweek', 'newsweek'),
+  gh('Privacy', 'privacy'),
+  gh('Prolific', 'prolific'),
+  gh('Simscale', 'simscale'),
+  gh('Traxion', 'workattraxion'),
+  gh('Zenrows', 'zenrows'),
+  sr('Westerndigital', 'westerndigital'),
+
   // SuccessFactors, screened 2026-11-30 -------------------------------------------
   // 88 of 92 candidate hosts served a feed (4 returned 404). Together they list
   // 47,643 postings, of which ~1% survive the market + role gates (measured on a
