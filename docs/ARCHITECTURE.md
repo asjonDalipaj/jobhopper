@@ -172,3 +172,7 @@ The rejected ledger (`rejected.json`) keeps identity, dates and workplace only, 
 
 Known gap: calibration ratings of jobs that left the snapshot before eligibility facts were stored (24 of 115 at the time of writing) cannot train the re-ranker, because their features are unknown. New ratings are taken while the posting is still listed, so the gap does not grow.
 
+
+## Which boards are scanned
+
+`jobhopper board-roi` reports, per source and per company, the share of judged postings that came out strong or fair (rejected postings count as misses). `jobhopper boards proposals` lists the registered companies with at least 10 judged postings and none strong or fair; the scheduled scan prints that list in its run summary. Nothing demotes by itself: `boards demote "<name>"` writes the company into `exports/board-state.json`, `scan` then skips it (an explicit `scan -c` still fetches it), and `boards restore` undoes it. A demoted board is listed for a re-check after 30 days. Names that appear only in postings (some SuccessFactors tenants) match no registry entry and cannot be demoted by name.

@@ -156,6 +156,8 @@ jobs:
           # Strong and fair rows the quick model judged have no score (its numbers are not comparable), so the
           # fair band would sort flat. The full model scores them, a few dozen per run.
           node dist/cli/index.js backfill --snapshot .jobhopper/exports/jobs.json --unscored --limit 40 || echo "::warning::unscored backfill failed; the next scan retries it"
+          # Report only: which boards would be demoted (a human approves with `jobhopper boards demote`).
+          { echo '### Board proposals'; echo '```'; node dist/cli/index.js boards proposals || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Re-judge every snapshot row (full model)
         if: inputs.rejudge == true

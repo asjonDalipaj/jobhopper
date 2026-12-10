@@ -136,6 +136,7 @@ tab create/list/add/get/rm         shortlists
 export [tab] [-o out.html]         clickable HTML dashboard
 run [-j] [-o out.html]             run job-search tabs from jobs.json
 watch [--interval 15] [--publish]  scan/judge locally every N minutes (--publish aligns the hosted board)
+boards proposals|demote|restore      which company boards stay in the scan: silent ones are proposed (10+ judged, none strong or fair), a human approves
 backfill --snapshot <path>         judge unjudged snapshot rows (--rejudge --since-days N for recent ones; --unscored scores strong/fair rows that have none)
 classify-companies                 classify each employer once (product/consultancy/recruiter/public)
 logos                              resolve company logos into the snapshot folder
