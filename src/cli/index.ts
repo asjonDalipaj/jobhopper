@@ -980,8 +980,11 @@ program
       const registry = readJson<CompanyRegistry>(join(dirname(jsonPath), 'companies.json'), {});
       const ranker = readJson<RankerModel | null>(join(getPaths().profileDir, 'ranker.json'), null);
       const merged = groupRows(flagThinRows(shown)).map((row) => {
-        const classed = attachClass({ ...row, logo: logoFile(logoIndex, row.company) }, registry);
-        // The learned order is private (weights come from the profile); without a model rows carry none.
+        // A learned score carried over from an older snapshot is dropped: it is recomputed or absent.
+        const { learned: _stale, ...current } = row as typeof row & { learned?: number | null };
+        const classed = attachClass({ ...current, logo: logoFile(logoIndex, row.company) }, registry);
+        // The weights are private, but the score is a function of public fields: a few hundred rows
+        // would let anyone fit the weights back. It only ships when a model is packed into the profile secret.
         return ranker ? { ...classed, learned: row.verdict ? learnedScore(ranker, classed as RankRow) : null } : classed;
       });
       exportJobsToJsonFile(merged, jsonPath);
@@ -1127,7 +1130,7 @@ program
 
 program
   .command('train-ranker')
-  .description('Train the tiny re-ranker on your hand ratings; it replaces the old one only if it beats the judge on held-out ratings')
+  .description("Train the tiny re-ranker on your hand ratings; a model is saved only if it beats the judge on held-out ratings")
   .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
   .option('--dirs <list>', 'calibration folders holding set.json and ratings.json, comma separated', '.jobhopper/calibration,.jobhopper/calibration-2,.jobhopper/calibration-app')
   .action((opts: { snapshot: string; dirs: string }) => {
@@ -1142,14 +1145,29 @@ program
     }
     // The current snapshot has the freshest score and facts; a set row only covers a job that left it.
     for (const row of read<Keyed[]>(opts.snapshot, [])) if (levels.has(`${row.source}:${row.external_id}`)) rows.set(`${row.source}:${row.external_id}`, row);
-    const samples = [...levels].filter(([job]) => rows.has(job)).map(([job, level]) => ({ row: rows.get(job)!, level }));
+    // A job that left the snapshot only has its old set.json row: no employer class or eligibility, so it would
+    // teach the model "no information". Attach the class; leave out rows that still lack the facts.
+    const registry = readJson<CompanyRegistry>(join(dirname(opts.snapshot), 'companies.json'), {});
+    let stale = 0;
+    const samples = [...levels].filter(([job]) => rows.has(job)).flatMap(([job, level]) => {
+      const row = attachClass(rows.get(job)! as never, registry) as Keyed & { company?: string; title?: string; eligibility?: unknown };
+      if (!row.eligibility) {
+        stale++;
+        return [];
+      }
+      return [{ row, level, group: `${row.company}|${row.title}`.toLowerCase() }];
+    });
+    if (stale) console.log(dim(`${stale} rated job(s) left out: no eligibility facts (they left the snapshot before extraction).`));
     const { model, reason } = trainRanker(samples);
     console.log(`${samples.length} rated jobs found in ${opts.dirs}`);
+    const target = join(getPaths().profileDir, 'ranker.json');
+    const old = readJson<RankerModel | null>(target, null);
     if (!model) {
       console.log(pc.yellow(`No new model. ${reason}`));
+      if (old) console.log(dim(`The existing model stays (trained on ${old.trained}, held-out ${old.cv.model.toFixed(3)} vs judge ${old.cv.baseline.toFixed(3)}).`));
       return;
     }
-    const target = join(getPaths().profileDir, 'ranker.json');
+    if (old) console.log(dim(`Replacing a model trained on ${old.trained} ratings (held-out ${old.cv.model.toFixed(3)} vs judge ${old.cv.baseline.toFixed(3)}).`));
     writeFileSync(target, `${JSON.stringify(model, null, 2)}\n`, 'utf8');
     console.log(pc.green(`Model saved to ${target}`));
     console.log(`  held-out pairwise accuracy: model ${model.cv.model.toFixed(3)} vs judge ${model.cv.baseline.toFixed(3)}`);

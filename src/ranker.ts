@@ -21,8 +21,8 @@ export interface RankRow {
 export const MIN_RATINGS = 30;
 const FOLDS = 5;
 const RIDGE = 2;
-/** A model must beat the judge's order by this much (pairwise accuracy) on held-out ratings. */
-const MARGIN = 0.01;
+/** A model must beat the judge's order by this much (pairwise accuracy) on held-out ratings: with ~85 ratings the noise alone is about 0.03. */
+const MARGIN = 0.03;
 
 export const FEATURES = [
   'base', 'consultancy', 'recruiter', 'public', 'remote', 'hybrid_onsite', 'scope_wide', 'scope_narrow',
@@ -102,26 +102,41 @@ export function predictLevel(model: RankerModel, row: RankRow): number {
   return Math.min(3, Math.max(0, dot(model.weights, features(row)) + model.bias));
 }
 
-/** 0-100, comparable with the judge's score. */
-export const learnedScore = (model: RankerModel, row: RankRow): number => Math.round((predictLevel(model, row) / 3) * 100);
+/** 0-100, comparable with the judge's score; null when the model does not fit this code's features (an old file) or is not finite. */
+export function learnedScore(model: RankerModel, row: RankRow): number | null {
+  if (model.weights?.length !== FEATURES.length || ![...model.weights, model.bias].every(Number.isFinite)) return null;
+  return Math.round((predictLevel(model, row) / 3) * 100);
+}
 
-export function trainRanker(samples: Array<{ row: RankRow; level: number }>): { model: RankerModel | null; reason?: string } {
+/** Stable 0..FOLDS-1 from a string, so copies of one posting never straddle train and test. */
+function foldOf(key: string): number {
+  let h = 2166136261;
+  for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0) % FOLDS;
+}
+
+export function trainRanker(samples: Array<{ row: RankRow; level: number; /** Copies of one posting share it (company + title). */ group?: string }>): { model: RankerModel | null; reason?: string } {
   if (samples.length < MIN_RATINGS) return { model: null, reason: `${samples.length} ratings: needs at least ${MIN_RATINGS} before it trains.` };
   const x = samples.map((s) => features(s.row));
   const y = samples.map((s) => s.level);
-  // Held-out predictions: every rating is predicted by a model that never saw it.
-  const held = new Array<number>(samples.length).fill(0);
+  // Folds by hashed group, so they are shuffled and near-copies stay together. Each fold is scored on its own
+  // (a model's outputs are only comparable with its own) and the folds are averaged.
+  const fold = samples.map((s, i) => foldOf(s.group ?? String(i)));
+  const accuracy = { model: [] as number[], baseline: [] as number[] };
   for (let f = 0; f < FOLDS; f++) {
-    const train = samples.map((_, i) => i).filter((i) => i % FOLDS !== f);
+    const test = samples.map((_, i) => i).filter((i) => fold[i] === f);
+    const train = samples.map((_, i) => i).filter((i) => fold[i] !== f);
+    if (test.length < 2 || train.length < MIN_RATINGS / 2) continue;
     const w = fit(train.map((i) => x[i]!), train.map((i) => y[i]!));
-    samples.forEach((_, i) => {
-      if (i % FOLDS === f) held[i] = dot(w.slice(0, -1), x[i]!) + w[w.length - 1]!;
-    });
+    accuracy.model.push(pairwiseAccuracy(test.map((i) => dot(w.slice(0, -1), x[i]!) + w[w.length - 1]!), test.map((i) => y[i]!)));
+    accuracy.baseline.push(pairwiseAccuracy(test.map((i) => x[i]![0]!), test.map((i) => y[i]!)));
   }
-  const cv = { model: pairwiseAccuracy(held, y), baseline: pairwiseAccuracy(x.map((row) => row[0]!), y) };
+  const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0.5);
+  const cv = { model: mean(accuracy.model), baseline: mean(accuracy.baseline) };
   if (cv.model < cv.baseline + MARGIN) {
     return { model: null, reason: `The model does not beat the judge's own order on held-out ratings (${cv.model.toFixed(3)} vs ${cv.baseline.toFixed(3)}), so the judge order stays.` };
   }
   const w = fit(x, y);
+  if (!w.every(Number.isFinite)) return { model: null, reason: 'The fit produced non-finite weights, so no model.' };
   return { model: { features: [...FEATURES], weights: w.slice(0, -1), bias: w[w.length - 1]!, trained: samples.length, cv, trainedAt: new Date().toISOString() } };
 }

@@ -42,7 +42,7 @@ test('a preference the judge misses is learned, and the model only ships because
   const product = predictLevel(out.model!, sample({ score: 60 }));
   const agency = predictLevel(out.model!, sample({ score: 60, employer_class: 'consultancy' }));
   assert.ok(agency < product);
-  assert.ok(learnedScore(out.model!, sample({ score: 60 })) >= 0 && learnedScore(out.model!, sample({ score: 60 })) <= 100);
+  assert.ok(learnedScore(out.model!, sample({ score: 60 })) !== null);
 });
 
 test('ratings that only echo the judge teach nothing: no model, so the judge order stays', () => {
@@ -53,4 +53,10 @@ test('ratings that only echo the judge teach nothing: no model, so the judge ord
   const out = trainRanker(echo);
   assert.equal(out.model, null);
   assert.match(out.reason ?? '', /does not beat/);
+});
+
+test('an old or damaged model file gives no score instead of NaN', () => {
+  const out = trainRanker(world(90));
+  assert.equal(learnedScore({ ...out.model!, weights: out.model!.weights.slice(1) }, sample({})), null);
+  assert.equal(learnedScore({ ...out.model!, bias: NaN }, sample({})), null);
 });
