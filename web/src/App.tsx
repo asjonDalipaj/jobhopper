@@ -10,6 +10,7 @@ import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
 import { hasPay } from './utils/fitChips';
 import { askReason, loadRatings, ratingKey, ratingsExport, saveRatings, MAX_ASKS_PER_VISIT, type AskReason, type Rating, type RatingMap } from './utils/calibrationPrompt';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
+import { companyKey, isHidden, loadHidden, saveHidden, toggleHidden, type HiddenMap } from './utils/hiddenCompanies';
 import { feedbackKey, loadFeedback, saveFeedback, toggleThumb, type Thumb, type FeedbackMap } from './utils/feedback';
 import { loadFilters, saveFilters } from './utils/filterUrl';
 import { ApplyToast } from './components/ApplyToast';
@@ -48,6 +49,19 @@ export function App() {
   const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
   const [feedback, setFeedback] = useState<FeedbackMap>(() => loadFeedback());
+  const [hidden, setHidden] = useState<HiddenMap>(() => loadHidden());
+  const [showHidden, setShowHidden] = useState(false);
+  const [justHid, setJustHid] = useState<string | null>(null);
+  const toggleCompany = (company: string) => {
+    setHidden((prev) => toggleHidden(prev, company, toLocalDay(new Date().toISOString())));
+    setJustHid(isHidden(hidden, company) ? null : company);
+  };
+  useEffect(() => saveHidden(hidden), [hidden]);
+  useEffect(() => {
+    if (!justHid) return;
+    const timer = window.setTimeout(() => setJustHid(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [justHid]);
   const [ratings, setRatings] = useState<RatingMap>(() => loadRatings());
   /** Cards that asked "was the verdict right?" on this visit (capped), and why. */
   const [asks, setAsks] = useState<Record<string, AskReason>>({});
@@ -273,6 +287,8 @@ export function App() {
   }, []);
 
   const filteredJobs = useMemo(() => jobs.filter((job) => {
+    // A company you hid stays hidden, except postings you already applied to: those are live applications.
+    if (isHidden(hidden, job.company) && !appliedAtFor(job, applied)) return false;
     if (filters.verdict === 'relevant') {
       // The default view: rejected roles stay out of the way, unjudged ones stay in.
       if (job.verdict === 'no') return false;
@@ -320,7 +336,22 @@ export function App() {
     }
 
     return true;
-  }), [jobs, filters, applied]);
+  }), [jobs, filters, applied, hidden]);
+
+  // What the hidden companies would have added: lets the person see what is being left out, and why.
+  const hiddenRows = useMemo(() => {
+    const counts = new Map<string, { name: string; count: number }>();
+    for (const job of jobs) {
+      if (!isHidden(hidden, job.company) || appliedAtFor(job, applied)) continue;
+      const entry = counts.get(companyKey(job.company)) ?? { name: job.company, count: 0 };
+      entry.count += 1;
+      counts.set(companyKey(job.company), entry);
+    }
+    // A company hidden before it appears in this snapshot still shows, so it can be brought back.
+    for (const key of Object.keys(hidden)) if (!counts.has(key)) counts.set(key, { name: key, count: 0 });
+    return [...counts.entries()].map(([key, v]) => ({ key, ...v })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [jobs, hidden, applied]);
+  const hiddenAway = hiddenRows.reduce((n, r) => n + r.count, 0);
 
   // `jobs` is already newest-first and Array.sort is stable, so equal scores stay in date order.
   const rankedJobs = useMemo(
@@ -495,7 +526,25 @@ export function App() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
-                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
+                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length - hiddenAway} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
+                {hiddenRows.length > 0 && (
+                  <div className="mt-1 text-xs text-ink-soft">
+                    <button type="button" onClick={() => setShowHidden((v) => !v)} aria-expanded={showHidden} className="underline decoration-dotted underline-offset-2 hover:text-ink">
+                      {hiddenRows.length} {hiddenRows.length === 1 ? 'company' : 'companies'} hidden by you ({hiddenAway} postings)
+                    </button>
+                    {showHidden && (
+                      <ul className="mt-1 flex flex-wrap gap-1.5">
+                        {hiddenRows.map((row) => (
+                          <li key={row.key}>
+                            <button type="button" onClick={() => toggleCompany(row.name)} aria-label={`Show ${row.name} again`} title="Hidden because you chose to; click to bring it back" className="rounded-md border border-line bg-surface px-2 py-1 hover:text-ink">
+                              {row.name}{row.count > 0 ? ` · ${row.count}` : ''} <span aria-hidden="true">✕</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
                 {prepProbed && prepBase === null && (
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
                 )}
@@ -518,7 +567,7 @@ export function App() {
               <LoadingBoard />
             ) : filteredJobs.length > 0 ? (
               <div ref={gridRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
+                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} onHideCompany={toggleCompany} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
@@ -549,6 +598,12 @@ export function App() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {justHid && (
+          <div role="status" className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2 text-sm shadow-lg">
+            <span>Hid {justHid}</span>
+            <button type="button" onClick={() => toggleCompany(justHid)} className="font-medium underline underline-offset-2">Undo</button>
+          </div>
+        )}
         {toastJob && (
           <ApplyToast
             key={appliedKey(toastJob)}

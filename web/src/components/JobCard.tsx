@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
+import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2, EyeOff } from 'lucide-react';
 import type { Job } from '../types';
 import type { Thumb } from '../utils/feedback';
 import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingEntry } from '../utils/calibrationPrompt';
@@ -25,6 +25,8 @@ interface JobCardProps {
   onPrep?: (job: Job) => void;
   /** Marks the job applied, or clears a mark made on this device. */
   onToggleApplied: (job: Job) => void;
+  /** Hides every posting of this company on this device. */
+  onHideCompany: (company: string) => void;
   /** This device's 👍/👎 on the job, if any. */
   thumb?: Thumb;
   onThumb: (job: Job, thumb: Thumb) => void;
@@ -41,7 +43,7 @@ const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-t
 
 const TONE: Record<ChipTone, string> = { good: 'bg-mint/70', warn: 'bg-butter/80', neutral: 'bg-white/65' };
 
-export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
+export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, onHideCompany, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
   const [expanded, setExpanded] = useState(false);
   const tint = cardTints[index % cardTints.length];
   const isNewRow = isNewJob(job);
@@ -179,6 +181,14 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
             className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
           >
             <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onHideCompany(job.company)}
+            title={`Hide every posting from ${job.company}; bring it back from the Hidden list`}
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
+          >
+            <EyeOff className="h-3.5 w-3.5" /> Hide company
           </button>
           <div className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this match">
             {(['up', 'down'] as const).map((value) => (
