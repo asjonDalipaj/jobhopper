@@ -39,9 +39,18 @@ export interface JudgeTarget extends SalaryLike {
   url?: string | null;
   /** Extracted facts (object from a snapshot row, JSON string from a DB row); drive the reachable gate. */
   applied_at?: string | null;
+  /** product | consultancy | recruiter | public | other, from the companies registry (absent before a company is classified). */
+  employerClass?: string | null;
   eligibility?: unknown;
   locations?: unknown;
   normalized_locations?: unknown;
+}
+
+/** The employer's class as a fact for the judge: the rubric treats consultancies and product companies differently. */
+export function employerFact(cls?: string | null): string | null {
+  if (cls === 'product') return 'The employer is a product company';
+  if (cls === 'consultancy' || cls === 'recruiter' || cls === 'public') return `The employer is a ${cls === 'public' ? 'public-sector body' : cls === 'recruiter' ? 'recruiter or staffing agency' : 'consultancy'}, not a product company`;
+  return null;
 }
 
 /** Human-readable salary line for the judge; null when the columns are empty. */
@@ -258,7 +267,7 @@ export async function judgePosting(
     return { verdict: 'no', score: 0, reasoning: `Not reachable: ${gate.reason}.`, matches: [], gaps: [], model: 'gate', raw: '' };
   }
   const profile = gatherProfile();
-  const userPrompt = buildUserPrompt(target, profile, gate.facts);
+  const userPrompt = buildUserPrompt(target, profile, [...gate.facts, employerFact(target.employerClass)].filter((f): f is string => Boolean(f)));
 
   const { content, model } = await chatJson({
     messages: [

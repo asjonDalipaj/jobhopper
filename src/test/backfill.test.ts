@@ -35,6 +35,7 @@ test('snapshotTarget maps a snapshot row to the judge payload', () => {
     salaryCurrency: 'EUR',
     salaryFrequency: 'Yearly',
     applied_at: null,
+    employerClass: null,
     eligibility: undefined,
     locations: undefined,
   });
@@ -88,4 +89,8 @@ test('rows never extracted are queued before rows that only lack eligibility', (
   const description = 'x'.repeat(700);
   const rows = [row({ external_id: 'topup', description, extraction_model: 'm' }), row({ external_id: 'fresh', description })];
   assert.deepEqual(pendingMetadataRows(rows, 1).map((r) => r.external_id), ['fresh']);
+});
+
+test('a snapshot row hands its employer class to the judge', () => {
+  assert.equal(snapshotTarget(row({ external_id: 'x', employer_class: 'consultancy' }) as never).employerClass, 'consultancy');
 });

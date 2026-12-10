@@ -36,6 +36,7 @@ export function snapshotTarget(row: SnapshotRow): JudgeTarget {
     salaryCurrency: row.salary_currency ?? null,
     salaryFrequency: row.salary_frequency ?? null,
     applied_at: typeof row.applied_at === 'string' ? row.applied_at : null,
+    employerClass: typeof row.employer_class === 'string' ? row.employer_class : null,
     eligibility: row.eligibility,
     locations: row.locations,
   };

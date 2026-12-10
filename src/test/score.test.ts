@@ -81,3 +81,11 @@ test('a quick judgment does not erase the score of an earlier full one', () => {
   storeJudgment({ jobId: id, verdict: 'fair', reasoning: 'r', model: 'q', quick: true });
   assert.equal(listJobs({ limit: 20 }).find((r) => r.external_id === 's-3')?.score, 66);
 });
+
+test('the judge is told what kind of employer it is, because the rubric depends on it', async () => {
+  const { employerFact } = await import('../judge/openrouter.js');
+  assert.match(employerFact('consultancy') ?? '', /consultancy/);
+  assert.match(employerFact('product') ?? '', /product company/);
+  assert.equal(employerFact('other'), null);
+  assert.equal(employerFact(undefined), null);
+});
