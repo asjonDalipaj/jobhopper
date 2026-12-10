@@ -346,9 +346,10 @@ const STEM_MATCHERS = ENGINEERING_STEMS.map(stemMatcher);
 /**
  * Title families the SuccessFactors boards (local employer offices, mostly hybrid) filled with rows the judge
  * never rated strong or fair: devops 0 of 49, security 0 of 33, qa/test 0 of 33, embedded 0 of 8, Dutch-language
- * 'ontwikkelaar' 0 of 13 (measured 2026-12-10). Applied to that source only, before the judge is paid.
+ * 'ontwikkelaar' 0 of 13 (measured 2026-12-10 with `board-roi`). Matched on the role head, so 'Backend Engineer, Security
+ * Platform' or 'Software Engineer (Test-Driven)' still pass. Applied to that source only, before the judge is paid.
  */
-const LOW_YIELD_TITLE = /\b(devops|security|cybersecurity|qa|tester|testing|test|embedded|ontwikkelaar)\b/iu;
+const LOW_YIELD_TITLE = /\b(devsecops|devops|(cyber)?security (engineer|architect|analyst|specialist)|(qa|test(ing)?)( \w+)? (engineer|analyst|lead)|tester|embedded (software|systems?) engineer)\b|ontwikkelaar/i;
 export function isLowYieldTitle(title: string | null | undefined): boolean {
   return !!title && LOW_YIELD_TITLE.test(title);
 }

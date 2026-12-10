@@ -666,10 +666,10 @@ test('mergeSnapshotRows does not count a reappearance after an outage that hid e
 });
 
 test('isLowYieldTitle names the SuccessFactors title families that never produced a strong or fair role', () => {
-  for (const t of ['Medior DevOps Engineer Linux (NL)', 'Cybersecurity Engineer', 'QA Test Engineer', 'Embedded Software Engineer', 'Senior Ontwikkelaar Java', 'Security Architect']) {
+  for (const t of ['Medior DevOps Engineer Linux (NL)', 'Cybersecurity Engineer', 'QA Test Engineer', 'Embedded Software Engineer', 'Senior Ontwikkelaar Java', 'Softwareontwikkelaar', 'Security Architect', 'QA Test Engineer', 'DevSecOps Engineer']) {
     assert.equal(isLowYieldTitle(t), true, t);
   }
-  for (const t of ['Senior Software Developer (NL)', 'Backend Engineer', 'Data Engineer Consultant', 'Cloud Engineer for AI Solutions', 'Desarrollador Senior Front', 'Software Integration Engineer Cyber']) {
+  for (const t of ['Senior Software Developer (NL)', 'Backend Engineer', 'Data Engineer Consultant', 'Cloud Engineer for AI Solutions', 'Desarrollador Senior Front', 'Software Integration Engineer Cyber', 'Software Engineer, Security Platform', 'Software Engineer (Test-Driven)', 'Data Engineer Test', 'Latest Contest Protest Engineer', 'Software Engineer, Embedded Analytics']) {
     assert.equal(isLowYieldTitle(t), false, t);
   }
   assert.equal(isLowYieldTitle(null), false);

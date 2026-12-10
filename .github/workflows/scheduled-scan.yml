@@ -197,6 +197,8 @@ jobs:
             # Whole files, not hunks: a line-by-line merge of two JSON snapshots can interleave rows.
             git pull --rebase origin main || {
               git checkout --theirs .jobhopper/exports
+              # board-state.json is edited by hand, never by a run: the pushed copy wins.
+              git checkout origin/main -- .jobhopper/exports/board-state.json || true
               git add .jobhopper/exports
               GIT_EDITOR=true git rebase --continue
             }
