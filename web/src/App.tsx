@@ -16,6 +16,7 @@ import { ApplyToast } from './components/ApplyToast';
 import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
 import { ActivityPanel } from './components/ActivityPanel';
+import { LoadingBoard } from './components/LoadingBoard';
 import { CountUp } from './components/CountUp';
 import { useFlipList } from './utils/useFlipList';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
@@ -328,7 +329,7 @@ export function App() {
   );
 
   const gridRef = useRef<HTMLDivElement>(null);
-  useFlipList(gridRef, rankedJobs.map(ratingKey));
+  useFlipList(gridRef, rankedJobs.map(ratingKey), filters.sort);
 
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
 
@@ -512,8 +513,9 @@ export function App() {
               {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
+            <p role="status" className="sr-only">{loading ? 'Loading roles…' : `${filteredJobs.length} roles shown`}</p>
             {loading ? (
-              <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
+              <LoadingBoard />
             ) : filteredJobs.length > 0 ? (
               <div ref={gridRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}

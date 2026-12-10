@@ -8,10 +8,10 @@ type FlipState = ReturnType<FlipPlugin['getState']>;
 const VIEW_MARGIN = 160;
 const CARD = 'article[data-flip-id]';
 
-interface Memo { shown: string | null; before: FlipState | null; ready: { gsap: Gsap; Flip: FlipPlugin } | null; leaving: HTMLElement[] }
+interface Memo { mode: string | null; shown: string | null; before: FlipState | null; beforeFor: string | null; ready: { gsap: Gsap; Flip: FlipPlugin } | null; leaving: HTMLElement[] }
 
 /** One animated list per page, so its bookkeeping lives at module level: it is written while rendering, which refs and state forbid. */
-const memo: Memo = { shown: null, before: null, ready: null, leaving: [] };
+const memo: Memo = { mode: null, shown: null, before: null, beforeFor: null, ready: null, leaving: [] };
 
 let engine: Promise<{ gsap: Gsap; Flip: FlipPlugin }> | undefined;
 /** GSAP and its Flip plugin load on first use, so the first paint does not pay for them. */
@@ -45,8 +45,9 @@ function ghostOf(card: HTMLElement): HTMLElement {
 }
 
 /** Read the old list off the page before React replaces it. Needs the engine loaded and motion allowed, else the change just happens. */
-function captureOldList(root: HTMLElement, nextKeys: Set<string>): void {
+function captureOldList(root: HTMLElement, nextKeys: Set<string>, signature: string): void {
   memo.before = null;
+  memo.beforeFor = signature; // a snapshot from a render React discarded must never animate a later, different list
   memo.leaving = [];
   if (!memo.ready || reducedMotion()) return;
   const old = cardsInView(root);
@@ -63,19 +64,21 @@ function captureOldList(root: HTMLElement, nextKeys: Set<string>): void {
  * the ones that stay slide to their new place, the new ones grow in. Cards out of view just move.
  * The old positions are read while rendering, which is when the DOM still shows the old list.
  */
-export function useFlipList(root: RefObject<HTMLElement | null>, keys: string[]): void {
+export function useFlipList(root: RefObject<HTMLElement | null>, keys: string[], mode: string): void {
   const signature = keys.join('|');
 
-  if (memo.shown !== null && memo.shown !== signature && root.current) captureOldList(root.current, new Set(keys));
+  if (memo.shown !== null && memo.shown !== signature && root.current) captureOldList(root.current, new Set(keys), signature);
 
   useLayoutEffect(() => {
     void loadEngine().then((loaded) => { memo.ready = loaded; });
   }, []);
 
   useLayoutEffect(() => {
-    const state = memo.before;
+    const state = memo.beforeFor === signature ? memo.before : null;
     memo.before = null;
     memo.shown = signature;
+    const shuffle = memo.mode !== null && memo.mode !== mode;
+    memo.mode = mode;
     const ghosts = memo.leaving;
     memo.leaving = [];
     if (!state || !memo.ready || !root.current) return;
@@ -86,10 +89,12 @@ export function useFlipList(root: RefObject<HTMLElement | null>, keys: string[])
       targets: cardsInView(root.current),
       duration: 0.7,
       ease: 'back.out(1.5)',
-      stagger: { amount: 0.18 },
+      // A new sort order is a reshuffle: the cards set off in random order and half-turn on the way.
+      stagger: shuffle ? { amount: 0.35, from: 'random' } : { amount: 0.18 },
+      spin: shuffle ? (i: number) => (i % 2 ? 0.5 : -0.5) : false,
       scale: true,
       prune: true,
       onEnter: (entering) => gsap.fromTo(entering, { opacity: 0, scale: 0.6, rotation: (i: number) => (i % 2 ? 7 : -7), y: 40 }, { opacity: 1, scale: 1, rotation: 0, y: 0, duration: 0.7, ease: 'back.out(1.8)', stagger: { amount: 0.4 }, clearProps: 'opacity,transform' }),
     });
-  }, [signature, root]);
+  }, [signature, mode, root]);
 }

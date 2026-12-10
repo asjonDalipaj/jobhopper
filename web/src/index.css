@@ -204,3 +204,13 @@
 }
 @keyframes shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(8deg); } 94% { transform: rotate(-4deg); } }
+
+/* ---- Loading board: bars the colour of the card, breathing in turn. Still under reduced motion. ---- */
+.skeleton-bar { background: rgba(255, 255, 255, 0.6); }
+.dark .skeleton-bar { background: rgba(255, 255, 255, 0.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-card { animation: skeleton-breathe 1.4s ease-in-out infinite; }
+  .skeleton-bar { animation: skeleton-glow 1.4s ease-in-out infinite; }
+}
+@keyframes skeleton-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.985); } }
+@keyframes skeleton-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
