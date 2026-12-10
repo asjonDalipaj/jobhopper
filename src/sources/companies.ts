@@ -1,4 +1,4 @@
-export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors';
+export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors';
 
 export interface CompanyEntry {
   name: string;
@@ -14,6 +14,9 @@ function lv(name: string, token: string): CompanyEntry {
 }
 function tt(name: string, token: string): CompanyEntry {
   return { name, ats: 'teamtailor', token };
+}
+function pe(name: string, token: string): CompanyEntry {
+  return { name, ats: 'personio', token };
 }
 function wk(name: string, token: string): CompanyEntry {
   return { name, ats: 'workable', token };
@@ -458,4 +461,23 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   // Wikidata P856 -> airbus.com -> /careers -> browser fingerprint -> Workday CXS request
   // in the network traffic (static HTML: nothing). 2,000 postings; 499 Spain, 7 Italy, 1 NL.
   wd('Airbus', 'ag', 'wd3', 'Airbus'),
+  // Personio public XML feeds (EU mid-market); each verified live with at least two engineering roles.
+  pe('Fairphone', 'fairphone'),
+  pe('OKAPI:Orbits', 'okapiorbits'),
+  pe('isolutions', 'isolutions'),
+  pe('contentpass', 'contentpass'),
+  pe('1KOMMA5°', '1komma5grad'),
+  pe('Boardwise', 'boardwise'),
+  pe('Mercanis', 'mercanis'),
+  pe('Logicc', 'logicc'),
+  pe('exmox', 'exmox-gmbh'),
+  pe('JobLeads', 'jobleads'),
+  pe('Polarise', 'polarise'),
+  pe('Gnosis', 'gnosis'),
+  pe('Pro4all', 'pro4all'),
+  pe('Sungrow Europe', 'sungrow-emea'),
+  pe('Lobster', 'lobster-data-gmbh'),
+  pe('Entrix', 'entrix'),
+  pe('Hai Robotics Europe', 'hairoboticseurope'),
+  pe('Otto Group one.O Spain', 'otto-group-solution-provider-spain-sl-1'),
 ];

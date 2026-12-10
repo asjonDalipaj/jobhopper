@@ -33,6 +33,7 @@ const URL_PATTERNS: Array<[ats: string, pattern: RegExp]> = [
   // on a minified page (measured 46s on 9 MB with long alphanumeric runs).
   ['teamtailor', /([a-z0-9][a-z0-9-]{0,62})\.teamtailor\.com/gi],
   ['recruitee', /([a-z0-9][a-z0-9-]{0,62})\.recruitee\.com/gi],
+  ['personio', /([a-z0-9][a-z0-9-]{0,62})\.jobs\.personio\.(?:de|com)/gi],
   ['workable', /apply\.workable\.com\/([a-z0-9_-]{1,63})\//gi],
 ];
 

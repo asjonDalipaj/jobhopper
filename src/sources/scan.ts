@@ -6,6 +6,7 @@ import { lever } from './lever.js';
 import { ashby } from './ashby.js';
 import { workable } from './workable.js';
 import { teamtailor } from './teamtailor.js';
+import { personio } from './personio.js';
 import { recruitee } from './recruitee.js';
 import { smartrecruiters } from './smartrecruiters.js';
 import { workday } from './workday.js';
@@ -30,6 +31,7 @@ const SOURCES: Record<string, JobSource> = {
   ashby,
   workable,
   teamtailor,
+  personio,
   recruitee,
   smartrecruiters,
   workday,
