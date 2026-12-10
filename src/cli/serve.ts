@@ -147,7 +147,8 @@ export function startWebServer(port = 3333): void {
         ? exportsSnapshot
         : distCopy;
       if (existsSync(target)) {
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        // The board's main data: never cached, or a browser keeps showing the board from before the last export.
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         try {
           res.end(JSON.stringify(withLearned(JSON.parse(readFileSync(target, 'utf8')) as Array<Record<string, unknown>>)));
         } catch {

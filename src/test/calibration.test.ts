@@ -138,3 +138,12 @@ test('the newest in-app answer wins whatever order the files are merged in', () 
   // A rating with no time (an old file) never beats a dated one.
   assert.equal(importRatings([a!], [newer, { job: key, rating: 'no', note: '' }]).ratings[0]?.rating, 'strong');
 });
+
+test('answers are ordered by their real time, not their text: mixed offsets and junk dates', () => {
+  const [a] = many('fair', 1);
+  const key = `${a!.source}:${a!.external_id}`;
+  const later = { job: key, rating: 'strong', note: '', at: '2026-12-10T09:30:00+01:00' }; // 08:30Z
+  const earlier = { job: key, rating: 'weak', note: '', at: '2026-12-10T08:45:00Z' }; // later in UTC than `later`
+  assert.equal(importRatings([a!], [later, earlier]).ratings[0]?.rating, 'weak');
+  assert.equal(importRatings([a!], [earlier, { job: key, rating: 'no', note: '', at: 'garbage' }]).ratings[0]?.rating, 'weak');
+});

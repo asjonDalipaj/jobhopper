@@ -26,7 +26,7 @@ export interface GroupFields {
   /** Lead of a group of copies only: where they are, and their `source-external_id` keys. */
   group_locations?: string[];
   group_members?: string[];
-  /** Lead only: how many extra times the same posting was listed in one place (0 = never reposted). */
+  /** Lead only: extra listings of the same posting in one place on one board, a week or more apart (0 = none). */
   repost_count?: number;
   /** Lead only: the earliest posted_at among the copies. */
   group_first_posted?: string | null;
@@ -41,6 +41,23 @@ function groupKey(row: Groupable): string | null {
   const title = row.title.toLowerCase().replace(/[^a-z0-9+#.]+/g, ' ').trim();
   const body = stripHtml((row.description ?? '').replace(/^Salary:[^\n]*\n+/, '')).replace(/\s+/g, ' ').toLowerCase();
   return createHash('sha1').update(`${row.company.toLowerCase().trim()}|${title}|${body}`).digest('hex').slice(0, 16);
+}
+
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+
+/**
+ * A repost is the same text listed again, in the same place on the same board, at least a week after the first
+ * listing. Other boards carrying the same job are not reposts, and neither are two openings posted together.
+ */
+function repostCount(list: Groupable[]): number {
+  const buckets = new Map<string, number[]>();
+  for (const r of list) {
+    const at = Date.parse(r.posted_at ?? '');
+    if (Number.isNaN(at)) continue;
+    const key = `${r.source}|${r.location.trim().toLowerCase()}`;
+    (buckets.get(key) ?? buckets.set(key, []).get(key)!).push(at);
+  }
+  return Math.max(0, ...[...buckets.values()].map((times) => (Math.max(...times) - Math.min(...times) >= WEEK_MS ? times.length - 1 : 0)));
 }
 
 const memberKey = (r: Groupable) => `${r.source}-${r.external_id}`;
@@ -86,11 +103,7 @@ export function groupRows<T extends Groupable>(rows: T[]): Array<T & GroupFields
     // Compared by identity: `rows` must not be cloned before this point.
     if (leadOf(list) !== row) return { ...(clean as T), group_key: key, group_lead: false };
     const locations = [row.location, ...list.filter((r) => r !== row).map((r) => r.location)];
-    // The same text listed again in one place is a repost (a role that stays open and keeps coming back).
-    const perPlace = new Map<string, number>();
-    for (const r of list) perPlace.set(r.location.trim().toLowerCase(), (perPlace.get(r.location.trim().toLowerCase()) ?? 0) + 1);
-    const dated = list.map((r) => r.posted_at).filter((d): d is string => Boolean(d) && !Number.isNaN(Date.parse(d!)));
-    const first = dated.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
-    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey), repost_count: Math.max(...perPlace.values()) - 1, group_first_posted: first };
+    const dated = list.map((r) => r.posted_at).filter((d): d is string => Boolean(d) && !Number.isNaN(Date.parse(d!))).sort((a, b) => Date.parse(a) - Date.parse(b));
+    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey), repost_count: repostCount(list), group_first_posted: dated[0] ?? null };
   });
 }

@@ -225,7 +225,6 @@ export function App() {
           setLoading(false);
           return;
         }
-
       } catch {
         // No injected data.
       }

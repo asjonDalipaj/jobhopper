@@ -109,3 +109,10 @@ test('copies in different places are not reposts, and a lone posting carries no 
   const alone = groupRows([row('x', { description: 'short' })])[0]!;
   assert.equal('repost_count' in alone, false);
 });
+
+test('the same job on two boards, or two openings posted the same day, is not a repost', () => {
+  const lead = (copies: ReturnType<typeof row>[]) => groupRows(copies).find((r) => r.group_lead)!;
+  assert.equal(lead([row('a', { location: 'Amsterdam', posted_at: '2026-12-08' }), row('b', { source: 'aggregator-jooble', location: 'Amsterdam', posted_at: '2026-11-01' })]).repost_count, 0);
+  assert.equal(lead([row('a', { location: 'Amsterdam', posted_at: '2026-12-08' }), row('b', { location: 'Amsterdam', posted_at: '2026-12-08' })]).repost_count, 0);
+  assert.equal(lead([row('a', { location: 'Amsterdam', posted_at: '2026-12-08' }), row('b', { location: 'amsterdam ', posted_at: '2026-11-20' })]).repost_count, 1);
+});
