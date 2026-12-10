@@ -3,15 +3,19 @@
  * but every claim has to survive the fact gate in facts.ts.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { chatJson } from '../judge/client.js';
+import { getPaths } from '../storage/paths.js';
 import { stripHtml } from '../sources/html.js';
 import type { CvDocument } from './schema.js';
 import type { TailorPlan } from './render.js';
 import type { TailorJob } from './tailor.js';
 
 const MAX_JD_CHARS = 8000;
-const MIN_WORDS = 140;
-const MAX_WORDS = 300;
+// A short letter: a person reads it in half a minute.
+const MIN_WORDS = 90;
+const MAX_WORDS = 190;
 
 export interface LetterResult {
   salutation: string;
@@ -22,7 +26,7 @@ export interface LetterResult {
   errors: string[];
 }
 
-export function buildLetterPrompt(job: TailorJob, doc: CvDocument, plan: TailorPlan): string {
+export function buildLetterPrompt(job: TailorJob, doc: CvDocument, plan: TailorPlan, voice?: string): string {
   const summary = plan.summary || doc.summary;
   const posting = [
     `Company: ${job.company}`,
@@ -48,6 +52,9 @@ export function buildLetterPrompt(job: TailorJob, doc: CvDocument, plan: TailorP
     ),
     '=== ANGLE ALREADY CHOSEN FOR THIS APPLICATION ===',
     summary,
+    ...(voice?.trim()
+      ? ['=== VOICE SAMPLE (the candidate\'s own writing: match its warmth, rhythm and word choice; do not copy its sentences or its facts) ===', voice.trim().slice(0, 3000)]
+      : []),
     '=== JOB POSTING ===',
     posting,
     '',
@@ -62,12 +69,12 @@ const SYSTEM_PROMPT = `You write one cover letter for one job posting, for a can
 Return ONLY a JSON object:
 {
   "salutation": "Dear <company> hiring team,",
-  "paragraphs": ["four or five short paragraphs"],
+  "paragraphs": ["three short paragraphs"],
   "signoff": "Kind regards,"
 }
 
 Rules:
-- 140 to 300 words total across the paragraphs. Short sentences. Plain professional English.
+- About 120 to 170 words in total across the paragraphs (never over 190). Short sentences. Warm and conversational, like a note to a person you would like to meet, not a form letter. Contractions are fine. English only.
 - Open with why this specific role, not with "I am writing to apply".
 - Use at most two concrete things from the CV that match the posting. No inventory of skills.
 - If the posting clearly asks for something the CV lacks, you may give one sentence naming it plainly as something to learn. At most one. Do not apologise or dwell.
@@ -76,14 +83,25 @@ Rules:
 - Copy technology and product names exactly as the posting spells them.
 - Never write "sits at the intersection", "at the intersection of", "converged", or any sentence that describes where a role "sits". State what you did and what you would do.
 - No em dashes or en dashes. Use commas, periods, colons or parentheses.
-- Banned: passionate, leverage, spearheaded, robust, seamless, showcase, dynamic, landscape, "I am excited", "aligns with my", "proven track record".
+- Banned: passionate, leverage, leveraged, spearheaded, robust, seamless, showcase, dynamic, landscape, results-driven, cutting-edge, meticulous, delve, furthermore, "I am excited", "aligns with my", "proven track record", "in today's fast-paced world", "not just X, but Y", and one-line dramatic closers.
+- If a VOICE SAMPLE is given, write the way it sounds. A small personal detail is welcome when the CV or the sample supports it; never invent one.
 - Do not restate the CV. Do not mention "this letter".`;
 
 const CLICHES: Array<[RegExp, string]> = [
   [/at the intersection/i, 'marketing construction'],
   [/\bconverged\b/i, 'marketing construction'],
   [/\bpassionate\b/i, 'banned word'],
-  [/\bleverage\b/i, 'banned word'],
+  [/\bleverag(e|ed|es|ing)\b/i, 'banned word'],
+  [/\bspearhead(ed|s|ing)?\b/i, 'banned word'],
+  [/\bresults-driven\b/i, 'banned word'],
+  [/\bcutting-edge\b/i, 'banned word'],
+  [/\bmeticulous(ly)?\b/i, 'banned word'],
+  [/\bdelve\b/i, 'banned word'],
+  [/\bfurthermore\b/i, 'banned word'],
+  [/in today.s (fast-paced|world)/i, 'cliche'],
+  [/\bnot just\b[^.]{0,60}\b(but|it.s|it is)\b/i, 'not-just-but construction'],
+  [/let that sink in/i, 'dramatic closer'],
+  [/\bsits (right )?(at|where|between|in the)\b/i, 'marketing construction'],
   [/\bseamless(ly)?\b/i, 'banned word'],
   [/\brobust\b/i, 'banned word'],
   [/\bshowcase\b/i, 'banned word'],
@@ -140,6 +158,12 @@ function parseJsonObject(raw: string): unknown {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+/** The candidate's own writing sample, from the private profile folder; empty when there is none. */
+function loadVoice(): string {
+  const file = join(getPaths().profileDir, 'voice.md');
+  return existsSync(file) ? readFileSync(file, 'utf8') : '';
+}
+
 export async function writeCoverLetter(
   job: TailorJob,
   doc: CvDocument,
@@ -149,7 +173,7 @@ export async function writeCoverLetter(
   const { content, model } = await chatJson({
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: buildLetterPrompt(job, doc, plan) },
+      { role: 'user', content: buildLetterPrompt(job, doc, plan, loadVoice()) },
     ],
     temperature: 0.3,
     model: options.model,
