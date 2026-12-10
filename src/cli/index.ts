@@ -571,7 +571,7 @@ program
       const rejudge = opts.rejudge as boolean;
       const pending = tabJobs.filter((j) => isJudgeable(j) && (rejudge || (!getJudgment(j.id) && isJudgeFresh(j))));
       if (!rejudge && pending.length < tabJobs.length) {
-        console.log(dim(`Skipping ${tabJobs.length - pending.length} already-judged job(s); pass --rejudge to redo them.`));
+        console.log(dim(`Skipping ${tabJobs.length - pending.length} job(s) already judged or past the 7-day window; pass --rejudge to redo them.`));
       }
       targets.push(...pending.map((j) => j.id));
     } else if (opts.all) {

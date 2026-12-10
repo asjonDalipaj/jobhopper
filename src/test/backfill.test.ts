@@ -102,9 +102,10 @@ test('pendingSnapshotRows only queues postings still inside the 7-day judge wind
     row({ external_id: 'new', description, posted_at: ago(2) }),
     row({ external_id: 'old', description, posted_at: ago(12) }),
     row({ external_id: 'oldjudged', description, posted_at: ago(12), verdict: 'weak', reasoning: 'r' }),
+    row({ external_id: 'noreason', description, posted_at: ago(12), verdict: 'weak' }),
   ];
-  assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['new']);
-  assert.deepEqual(pendingSnapshotRows(rows, { rejudge: true }).map((r) => r.external_id), ['new', 'old', 'oldjudged']);
+  assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['new', 'noreason'], 'a verdict without reasoning is repaired at any age');
+  assert.deepEqual(pendingSnapshotRows(rows, { rejudge: true }).map((r) => r.external_id), ['new', 'old', 'oldjudged', 'noreason']);
 });
 
 test('unscored selects strong and fair rows with no score, which only a full-model judgment can give', () => {

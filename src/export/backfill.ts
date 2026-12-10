@@ -61,7 +61,9 @@ export function pendingSnapshotRows(
   const unscored = (row: SnapshotRow) => (row.verdict === 'strong' || row.verdict === 'fair') && row.score == null && !row.applied_at;
   if (options.unscored) return rows.filter((row) => isJudgeable(row) && recent(row) && unscored(row)).slice(0, options.limit ?? 50);
   // First-time judging only covers postings inside the judge window; an explicit re-judge picks its own rows.
-  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || ((!row.verdict || !row.reasoning) && isJudgeFresh(row)) || staleGate(row)));
+  // A row with a verdict but no reasoning is always repaired; a row with no verdict waits only while it is young enough to judge.
+  const firstTime = (row: SnapshotRow) => (!row.verdict && isJudgeFresh(row)) || (!!row.verdict && !row.reasoning);
+  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || firstTime(row) || staleGate(row)));
   return pending.slice(0, options.limit ?? 50);
 }
 
