@@ -5,7 +5,7 @@ import { stripHtml, htmlToPlainText } from '../sources/html.js';
 import { guessWorkplace, guessEmployment } from '../sources/types.js';
 import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
-import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
+import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, isLowYieldTitle, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { judgeLimit } from '../sources/scan.js';
 import { mergeSnapshotRows, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
@@ -663,4 +663,14 @@ test('mergeSnapshotRows does not count a reappearance after an outage that hid e
   const fresh = [seenRow('a', '2026-12-16T03:00:00Z'), seenRow('b', '2026-12-16T03:00:00Z')];
   const merged = mergeSnapshotRows(existing, fresh) as unknown as Array<{ reappeared?: number }>;
   assert.ok(merged.every((r) => !r.reappeared), 'a six-day gap between runs is the pipeline, not the posting');
+});
+
+test('isLowYieldTitle names the SuccessFactors title families that never produced a strong or fair role', () => {
+  for (const t of ['Medior DevOps Engineer Linux (NL)', 'Cybersecurity Engineer', 'QA Test Engineer', 'Embedded Software Engineer', 'Senior Ontwikkelaar Java', 'Security Architect']) {
+    assert.equal(isLowYieldTitle(t), true, t);
+  }
+  for (const t of ['Senior Software Developer (NL)', 'Backend Engineer', 'Data Engineer Consultant', 'Cloud Engineer for AI Solutions', 'Desarrollador Senior Front', 'Software Integration Engineer Cyber']) {
+    assert.equal(isLowYieldTitle(t), false, t);
+  }
+  assert.equal(isLowYieldTitle(null), false);
 });

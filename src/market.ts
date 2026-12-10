@@ -343,6 +343,16 @@ const stemMatcher = (stem: string) => new RegExp(`(^|[^\\p{L}])${escapeRegExp(st
 const KEYWORD_MATCHERS = [...ENGINEERING_KEYWORDS, ...MUSIC_KEYWORDS].map(wordMatcher);
 const STEM_MATCHERS = ENGINEERING_STEMS.map(stemMatcher);
 
+/**
+ * Title families the SuccessFactors boards (local employer offices, mostly hybrid) filled with rows the judge
+ * never rated strong or fair: devops 0 of 49, security 0 of 33, qa/test 0 of 33, embedded 0 of 8, Dutch-language
+ * 'ontwikkelaar' 0 of 13 (measured 2026-12-10). Applied to that source only, before the judge is paid.
+ */
+const LOW_YIELD_TITLE = /\b(devops|security|cybersecurity|qa|tester|testing|test|embedded|ontwikkelaar)\b/iu;
+export function isLowYieldTitle(title: string | null | undefined): boolean {
+  return !!title && LOW_YIELD_TITLE.test(title);
+}
+
 /** True when title is a software-engineering or music-production role. */
 export function isRelevantRole(title: string | null | undefined): boolean {
   if (!title) return false;

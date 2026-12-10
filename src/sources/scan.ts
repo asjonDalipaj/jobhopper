@@ -19,7 +19,7 @@ import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
+import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -90,7 +90,7 @@ function passesMarketFilter(
     skipped.stale++;
     return false;
   }
-  if (!isRelevantRole(job.title)) {
+  if (!isRelevantRole(job.title) || (job.source === 'successfactors' && isLowYieldTitle(job.title))) {
     skipped.offRole++;
     return false;
   }
