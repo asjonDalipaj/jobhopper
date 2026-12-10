@@ -36,3 +36,8 @@ test('rewriteRequest names the hits and keeps the facts, only when there are hit
   assert.match(req, /Passionate engineer/);
   assert.match(req, /JSON/);
 });
+
+test('lintText leaves technical uses of dynamic and robust alone', () => {
+  assert.deepEqual(lintText('Built dynamic SQL for the reporting jobs and robust statistics for outliers.'), []);
+  assert.ok(lintText('A dynamic, robust team player.').length > 0);
+});

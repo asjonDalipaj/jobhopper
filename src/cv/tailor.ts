@@ -10,6 +10,7 @@ import type { CvDocument } from './schema.js';
 import { normalizeLine } from './schema.js';
 import type { TailorPlan } from './render.js';
 import { lintText } from './lint.js';
+import { authorisedPercents, authorisedYears, percentsIn, yearsIn } from './facts.js';
 
 const MAX_JD_CHARS = 9000;
 
@@ -220,21 +221,37 @@ export async function tailorCv(job: TailorJob, doc: CvDocument, options: { model
   });
   const parsed = parseJsonObject(content) as Record<string, unknown>;
   let { plan, errors, fixes } = validatePlan(parsed, doc);
+  const warnings = [...errors];
 
   // One second pass: a headline or summary with boilerplate is rewritten once, then flagged if it still has any.
+  // The model sees the same CV and posting again, and a rewrite that adds a year or a figure the CV lacks is refused.
   const request = rewriteRequest(plan);
   if (request) {
     try {
-      const again = await chatJson({ messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: request }], temperature: 0.2, model: options.model });
-      const rewritten = validatePlan({ ...parsed, ...(parseJsonObject(again.content) as Record<string, unknown>) }, doc);
-      if (rewriteRequest(rewritten.plan) === null) {
+      const again = await chatJson({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: buildTailorPrompt(job, doc) },
+          { role: 'assistant', content },
+          { role: 'user', content: request },
+        ],
+        temperature: 0.2,
+        model: options.model,
+      });
+      const next = parseJsonObject(again.content) as Record<string, unknown>;
+      const filled = ['headline', 'summary'].every((key) => typeof next[key] === 'string' && (next[key] as string).trim());
+      const rewritten = validatePlan({ ...parsed, ...next }, doc);
+      const text = `${rewritten.plan.headline ?? ''} ${rewritten.plan.summary ?? ''}`;
+      const stray = [...yearsIn(text).filter((y) => !authorisedYears(doc).has(y)), ...percentsIn(text).filter((p) => !authorisedPercents(doc).has(p))];
+      if (!filled) warnings.push('second pass returned an empty headline or summary; kept the first draft');
+      else if (stray.length) warnings.push(`second pass added ${stray.join(', ')}, which the CV does not have; kept the first draft`);
+      else if (rewriteRequest(rewritten.plan) !== null) warnings.push('headline or summary still reads as boilerplate after one rewrite');
+      else {
         plan = rewritten.plan;
         fixes = [...fixes, ...rewritten.fixes, 'headline and summary rewritten once to remove boilerplate'];
-      } else {
-        errors = [...errors, 'headline or summary still reads as boilerplate after one rewrite'];
       }
-    } catch {
-      errors = [...errors, 'second pass failed; headline and summary kept as drafted'];
+    } catch (err) {
+      warnings.push(`second pass failed (${err instanceof Error ? err.message : String(err)}); headline and summary kept as drafted`);
     }
   }
 
@@ -243,7 +260,7 @@ export async function tailorCv(job: TailorJob, doc: CvDocument, options: { model
     rationale: String(parsed.rationale ?? '').trim(),
     keywords: plan.keywords ?? [],
     model,
-    warnings: errors,
+    warnings,
     fixes,
   };
 }

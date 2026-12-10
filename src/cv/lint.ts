@@ -7,7 +7,7 @@ import type { CvDocument } from './schema.js';
 const TELLS: Array<[RegExp, string]> = [
   [/at the intersection/i, 'marketing construction'],
   [/\bconverged\b/i, 'marketing construction'],
-  [/\b(passionate|excited|seamless(ly)?|robust|showcase|dynamic|synerg\w+)\b/i, 'banned word'],
+  [/\b(passionate|excited|seamless(ly)?|synerg\w+)\b|\brobust\b(?! (statistics|to ))|\bshowcase\b|\bdynamic\b(?! (sql|programming|dispatch|typing|array|dns|routing))/i, 'banned word'],
   [/\b(leverag(e|ed|es|ing)|spearhead(ed|s|ing)?|results-(driven|oriented)|cutting-edge|meticulous(ly)?|delv(e|ed|es|ing)|furthermore)\b/i, 'banned word'],
   [/\b(world-class|best-in-class|detail-oriented|hard-?working|self-starter|go-getter|team player|thought leader)\b/i, 'boilerplate'],
   [/\bresponsible for\b/i, 'boilerplate: say what you did'],

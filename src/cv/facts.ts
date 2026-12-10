@@ -20,11 +20,11 @@ const YEAR = /\b(?:19|20)\d{2}\b/g;
 const PERCENT = /\b(\d{1,2}(?:\.\d+)?)\s?%/g;
 const EM_OR_EN_DASH = /[—–]/;
 
-function yearsIn(text: string): string[] {
+export function yearsIn(text: string): string[] {
   return [...new Set(text.match(YEAR) ?? [])];
 }
 
-function percentsIn(text: string): string[] {
+export function percentsIn(text: string): string[] {
   return [...new Set((text.match(PERCENT) ?? []).map((m) => m.replace(/\s/g, '')))];
 }
 
