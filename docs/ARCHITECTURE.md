@@ -164,3 +164,10 @@ live checks.
 The company index is grown offline from the open JobHive dataset — see
 [COMPANY-INDEX.md](COMPANY-INDEX.md). It produces a candidate report; adding a
 board to `companies.ts` is still a reviewed, manual step.
+
+## Re-evaluating rejections, and what is not recoverable
+
+The rejected ledger (`rejected.json`) keeps identity, dates and workplace only, never the text, so a rejection cannot be re-judged from it directly. `jobhopper rejected` lists it; `--match` and `--workplace` narrow it, and `--revive` removes the matches so the next scan finds any that are still on their boards as new and judges them with the current rules. Run it after a rubric or gate change that could have wrongly rejected a group of postings.
+
+Known gap: calibration ratings of jobs that left the snapshot before eligibility facts were stored (24 of 115 at the time of writing) cannot train the re-ranker, because their features are unknown. New ratings are taken while the posting is still listed, so the gap does not grow.
+

@@ -57,3 +57,18 @@ test('mergeLedger adds new entries and lets the newer one win a repeated key', (
   assert.deepEqual(merged.map((r) => r.external_id).sort(), ['a', 'b', 'c']);
   assert.equal(merged.find((r) => r.external_id === 'a')?.last_seen, '2026-12-09');
 });
+
+test('reviveFromLedger drops the entries a filter matches, so the next scan judges them again', async () => {
+  const { reviveFromLedger } = await import('../export/rejected.js');
+  const { ledger } = splitRejected([
+    row('a', { verdict: 'no', company: 'Mozilla', title: 'Senior Machine Learning Engineer', location: 'Remote US' }),
+    row('b', { verdict: 'no', company: 'Acme', title: 'Backend Engineer', location: 'Remote, Portugal', workplace_type: 'Remote' }),
+    row('c', { verdict: 'no', company: 'Acme', title: 'Sales Lead', location: 'Berlin, Germany' }),
+  ]);
+  const byTitle = reviveFromLedger(ledger, { match: /backend/i });
+  assert.deepEqual(byTitle.revived.map((e) => e.external_id), ['b']);
+  assert.deepEqual(byTitle.kept.map((e) => e.external_id), ['a', 'c']);
+  assert.deepEqual(reviveFromLedger(ledger, { match: /portugal|germany/i }).revived.map((e) => e.external_id), ['b', 'c']);
+  assert.deepEqual(reviveFromLedger(ledger, { workplace: 'remote' }).revived.map((e) => e.external_id), ['b']);
+  assert.equal(reviveFromLedger(ledger, {}).revived.length, 0, 'no filter revives nothing');
+});

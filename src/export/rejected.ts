@@ -58,3 +58,20 @@ export function splitRejected<T extends Splittable>(rows: T[]): { shown: T[]; le
   }
   return { shown, ledger };
 }
+
+/**
+ * Take entries out of the ledger so the next scan finds them new and judges them again
+ * (a posting still on its board comes back; one that is gone stays gone). An empty filter revives nothing.
+ */
+export function reviveFromLedger(
+  ledger: LedgerEntry[],
+  filter: { match?: RegExp; workplace?: string },
+): { revived: LedgerEntry[]; kept: LedgerEntry[] } {
+  const wanted = (e: LedgerEntry): boolean => {
+    if (!filter.match && !filter.workplace) return false;
+    if (filter.match && !filter.match.test(`${e.company} | ${e.title} | ${e.location}`)) return false;
+    if (filter.workplace && (e.workplace_type ?? '').toLowerCase().replace('-', '') !== filter.workplace.toLowerCase().replace('-', '')) return false;
+    return true;
+  };
+  return { revived: ledger.filter(wanted), kept: ledger.filter((e) => !wanted(e)) };
+}

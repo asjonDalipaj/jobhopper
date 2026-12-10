@@ -22,7 +22,7 @@ import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotSc
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
 import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
-import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
+import { splitRejected, mergeLedger, reviveFromLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
 import { FEATURES, trainRanker, type RankerModel, type RankRow } from '../ranker.js';
 import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
@@ -1092,6 +1092,44 @@ program
       renameSync(`${registryPath}.tmp`, registryPath);
     }
     console.log(`${dim('->')} companies: ${Object.keys(registry).length - before} new, ${Object.keys(registry).length} classified`);
+  });
+
+program
+  .command('rejected')
+  .description('Look at the rejected ledger and, with --revive, put entries back so the next scan judges them again')
+  .option('--ledger <path>', 'rejected ledger', '.jobhopper/exports/rejected.json')
+  .option('--match <regex>', 'only entries whose "company | title | location" matches (case-insensitive)')
+  .option('--workplace <type>', 'only entries with this workplace type (remote, hybrid, onsite)')
+  .option('--revive', 'remove the matching entries from the ledger (default: just list them)')
+  .action((opts: { ledger: string; match?: string; workplace?: string; revive?: boolean }) => {
+    const path = resolve(opts.ledger);
+    if (!existsSync(path)) {
+      console.error(pc.red(`No ledger at ${path}.`));
+      process.exit(1);
+    }
+    const ledger = JSON.parse(readFileSync(path, 'utf8')) as LedgerEntry[];
+    let match: RegExp | undefined;
+    try {
+      match = opts.match ? new RegExp(opts.match, 'i') : undefined;
+    } catch {
+      console.error(pc.red(`--match is not a valid regular expression: ${opts.match}`));
+      process.exit(1);
+    }
+    if (!match && !opts.workplace) {
+      const byWork = new Map<string, number>();
+      for (const e of ledger) byWork.set(e.workplace_type ?? 'unknown', (byWork.get(e.workplace_type ?? 'unknown') ?? 0) + 1);
+      console.log(`${ledger.length} rejected. By workplace: ${[...byWork].map(([k, v]) => `${k} ${v}`).join(', ')}`);
+      console.log(dim('Narrow it with --match <regex> and/or --workplace <type>; add --revive to put the matches back.'));
+      return;
+    }
+    const { revived, kept } = reviveFromLedger(ledger, { match, workplace: opts.workplace });
+    for (const e of revived.slice(0, 40)) console.log(`${e.company} — ${e.title}  ${dim(`${e.location} [${e.workplace_type ?? '?'}]`)}`);
+    if (revived.length > 40) console.log(dim(`…and ${revived.length - 40} more`));
+    console.log(`${revived.length} match.`);
+    if (opts.revive && revived.length) {
+      exportJobsToJsonFile(kept, path);
+      console.log(pc.green(`Removed from the ledger; the next scan will judge any that are still on their boards.`));
+    }
   });
 
 program
