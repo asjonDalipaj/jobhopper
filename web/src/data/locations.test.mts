@@ -19,3 +19,18 @@ test('a code that is not in country position is not a country', () => {
   assert.equal(countries('Customer Support (IT)'), '');
   assert.equal(countries('IT Support, London'), 'United Kingdom');
 });
+
+test('a bare province code, a department or a Canadian province adds no wrong country', () => {
+  assert.equal(countries('Siena, SI'), '', 'SI is a province, not Slovenia');
+  assert.equal(countries('Firenze, FI'), 'Italy', 'the city decides; FI is not Finland');
+  assert.equal(countries('Groningen, GR'), 'Netherlands', 'GR is not Greece');
+  assert.equal(countries('Bern, BE'), 'Switzerland', 'BE is not Belgium');
+  for (const place of ['Chieti, CH', 'Remote, PT', 'Support/IT', "St. John's, NL"]) assert.equal(countries(place), '', place);
+});
+
+test('a code and its postcode in one part, US states and lowercase codes', () => {
+  assert.equal(countries('NL 1012 AB'), 'Netherlands');
+  assert.equal(countries('Austin, TX, US'), 'United States');
+  assert.equal(countries('Wilmington, DE'), '', 'DE is Delaware here, not Germany');
+  assert.equal(countries('amersfoort, nl'), '', 'codes are upper-case only');
+});

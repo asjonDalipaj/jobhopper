@@ -719,15 +719,16 @@ for (const [country, entry] of Object.entries(COUNTRY_ALIASES)) {
 
 /**
  * ISO country codes as feeds write them in country position: "Amersfoort, NL, 3818 LN", "Parma, IT", or just "ES".
- * Only unambiguous ones, and only as the last part of a place ("Siena, SI, IT" is Italy: SI is a province, not Slovenia;
- * "Groningen, GR, Netherlands" is the Netherlands). "CA", "IN" and "DE" (also states and words) are left out.
+ * Only codes that are not also a province, canton or common word in the target markets: "Siena, SI" is a province
+ * (Slovenia's code), "Chieti, CH", "Firenze, FI", "Groningen, GR" likewise, and PT, SE, BE, AT, NO, FR are words or provinces too.
+ * Matched case-sensitively, as the last part of a place, so a code that a real country follows ("Siena, SI, IT") adds nothing.
  */
 const ISO_CODES: Record<string, string> = {
-  NL: 'Netherlands', ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', IE: 'Ireland', PL: 'Poland', SE: 'Sweden', BE: 'Belgium',
-  AT: 'Austria', CH: 'Switzerland', DK: 'Denmark', NO: 'Norway', FI: 'Finland', GB: 'United Kingdom', UK: 'United Kingdom',
-  CZ: 'Czech Republic', RO: 'Romania', HU: 'Hungary', GR: 'Greece', EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', SK: 'Slovakia',
-  SI: 'Slovenia', HR: 'Croatia', BG: 'Bulgaria', LU: 'Luxembourg', US: 'United States', SG: 'Singapore', AU: 'Australia', JP: 'Japan',
+  NL: 'Netherlands', ES: 'Spain', IT: 'Italy', GB: 'United Kingdom', US: 'United States', IE: 'Ireland', PL: 'Poland', DK: 'Denmark',
 };
+
+/** Newfoundland and Labrador is "NL" too. */
+const CANADIAN_NL = /newfoundland|labrador|st\.? john'?s|canada/i;
 
 interface PlacesResult {
   countries: Set<string>;
@@ -754,11 +755,13 @@ function extractPlaces(raw: string): PlacesResult {
   for (const [token, continent] of continentTokenIndex) {
     if (boundaryHit(hay, token)) continents.add(continent);
   }
-  for (const place of raw.split(/[;/|·]+/)) {
+  for (const place of raw.split(/[;|·]+/)) {
     const parts = place.split(',').map((part) => part.trim()).filter(Boolean);
-    while (parts.length > 1 && /\d/.test(parts[parts.length - 1]!)) parts.pop(); // a trailing postcode
-    const country = ISO_CODES[parts[parts.length - 1] ?? ''];
-    if (country && countryByContinent.has(country)) {
+    while (parts.length > 1 && /^[A-Z]{0,2}[\s-]?\d[\dA-Za-z\s-]{2,8}$/.test(parts[parts.length - 1]!)) parts.pop(); // a trailing postcode
+    const last = parts[parts.length - 1] ?? '';
+    const code = /^[A-Z]{2}$/.test(last) ? last : /^([A-Z]{2})[\s-]+\d/.exec(last)?.[1] ?? '';
+    const country = ISO_CODES[code];
+    if (country && !(code === 'NL' && CANADIAN_NL.test(place))) {
       countries.add(country);
       continents.add(countryByContinent.get(country)!);
     }
