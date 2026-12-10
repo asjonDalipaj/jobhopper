@@ -39,18 +39,35 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
    and maintains `jobs_fts` (FTS5, porter). `searchJobs`/`listJobs` query them;
    target-country filters use the `matches_country` SQL function registered in
    `src/db/connection.ts`.
-5. **Judge** — `judgePosting` (`src/judge/openrouter.ts`) builds the prompt from
-   `cv.txt`, `background.md`, `preferences.md`, `constraints.md`, calls
-   OpenRouter (or DeepSeek when only `DEEPSEEK_API_KEY` is set), and stores `strong|fair|weak|no` + reasoning in `judgments`.
+5. **Enrich** — `backfill` asks the quick model for structured metadata
+   (`src/judge/openrouter.ts`, `EXTRACTION_PROMPT`): category, skills, pay and the
+   **eligibility block** (`src/eligibility.ts`): `remote_scope`
+   (`worldwide|eu|listed_countries|one_country`), work authorisation, visa
+   sponsorship, required non-English languages, seniority. A row with
+   `extraction_model` but no `eligibility` is queued again. Companies are classified once
+   per employer (`src/export/companies.ts`: `product|consultancy|recruiter|public|other`,
+   cached in `companies.json`, hand corrections in `company-overrides.json`) and attached to rows as
+   `employer_class`. Logos (`src/export/logos.ts`) are resolved per company into `logos/`.
+6. **Judge** — `judgePosting` (`src/judge/openrouter.ts`) first runs the
+   **reachable gate** (`src/reachable.ts`): a remote role restricted to countries
+   outside Europe is rejected with model `gate` and no model call (never for applied jobs). Otherwise it builds the
+   prompt from `cv.txt`, `background.md`, `preferences.md`, `constraints.md` and the private `rubric.md`
+   (anchored examples of strong/fair/weak/no), plus the extracted facts, calls
+   OpenRouter (or DeepSeek when only `DEEPSEEK_API_KEY` is set), and stores `strong|fair|weak|no`, a
+   0-100 `fit` score clamped into the verdict's band (no 0-24, weak 25-49, fair 50-74, strong 75-100)
+   and the reasoning in `judgments`. Quick-model scores are not stored (another scale).
    `scan` quick-judges new rows and removes `no` rows; `judge --rejudge`
-   rescans existing verdicts; `backfill` judges unjudged snapshot rows.
-6. **Publish** — `run -j` (`src/cli/index.ts` + `src/jobs/run.ts`) writes a
+   rescans existing verdicts; `backfill` judges unjudged snapshot rows, and
+   `--since-days N` limits a re-judge to recent rows.
+7. **Publish** — `run -j` (`src/cli/index.ts` + `src/jobs/run.ts`) writes a
    `jobs.json` snapshot and HTML dashboards. `mergeSnapshotRows` keeps the
    previous snapshot, refreshes verdicts/applied state, preserves
    `first_seen`, then `inSnapshotScope` drops rows that no longer pass the
-   market + role gate (applied rows are always kept). CI commits the snapshot;
-   `deploy-pages.yml` builds `web/` with it.
-7. **Web** — `web/src/App.tsx` loads `/jobs.json` (static) or `/api/jobs` when a
+   market + role gate (applied rows are always kept). Copies of one posting in several
+   locations are grouped (`src/export/group.ts`): one lead per group, chosen by applied,
+   verdict, a location the candidate can work from, fit score, then age. CI commits the snapshot;
+   `deploy-pages.yml` builds `web/` with it. A last-step rebase conflict keeps the run's own files.
+8. **Web** — `web/src/App.tsx` loads `/jobs.json` (static) or `/api/jobs` when a
    local `jobhopper ui` bridge is reachable on `:3333`. The bridge is required
    for prep/apply; the hosted page is read-only.
 
@@ -67,7 +84,9 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
 | `src/db/` | Schema, jobs/judgments/tabs repositories |
 | `src/judge/` | Provider resolver, OpenAI-compatible client, model defaults, prompts |
 | `src/jobs/` | Tab definitions and `run -j` |
-| `src/export/` | Snapshot merge/scope, HTML, backfill |
+| `src/export/` | Snapshot merge/scope, grouping, HTML, backfill, companies registry, logos, calibration |
+| `src/eligibility.ts`, `src/reachable.ts` | Eligibility schema and the foreign-remote gate |
+| `src/ranker.ts` | The tiny learned re-ranker (ridge regression, held-out gate) |
 | `src/apply/` | CV/letter prep, Greenhouse fill, browser resolution |
 | `web/` | React + Tailwind UI |
 | `scripts/` | Offline discovery/import (dataset, boards) |
@@ -77,7 +96,7 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
 - `jobs` — one row per `(source, external_id)`; `posted_at` is ISO; `tags`,
   `category`, `normalized_locations` are optional enrichment.
 - `jobs_fts` — FTS5 mirror maintained by the repository layer.
-- `judgments` — one row per job (`UNIQUE(job_id)`): verdict, reasoning, model,
+- `judgments` — one row per job (`UNIQUE(job_id)`): verdict, 0-100 `score`, reasoning, model,
   quick flag, timestamp.
 - `tabs` / `tab_items` — named shortlists.
 
@@ -93,6 +112,27 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
   re-run `judge --rejudge`.
 - **No auto-submit.** `src/apply/greenhouse.ts` fills and stops for review.
 
+## Feedback loop (calibration and the learned order)
+
+The judge is measured against the candidate's own ratings, and the ratings come from three places:
+
+1. `jobhopper calibrate` builds a blind rating page (`rate.html`) from a sample the judge has not seen
+   (`--exclude` an earlier set); `calibrate-score` re-judges the set and reports exact and within-one
+   agreement, bias and the score spread per verdict.
+2. In the app, a few opened cards ask "was the verdict right?" (score near a band edge, a good verdict on a
+   usually-rejected employer or terms, or a stable 1-in-5 sample, at most 6 per visit). Answers live in
+   `localStorage`; **Download ratings** gives `ratings.json`, and `jobhopper calibration-import` turns it
+   into a folder `calibrate-score` reads. 👍/👎 votes are stored the same way (`feedback.json`) but are not training labels.
+3. `jobhopper train-ranker` fits a ridge regression (14 facts: judge score, employer class, remote scope,
+   level, pay...) to the ratings. It saves `ranker.json` only with at least 30 ratings and only if its
+   held-out pairwise accuracy beats the judge's own order by 0.03 (folds hashed by company + title). Rows
+   then carry a `learned` score and the app offers "Learned order (experimental)". The weights are private
+   (profile folder, shipped to CI in the profile secret); note `learned` is a function of public fields, so
+   publishing it lets anyone fit the weights back.
+
+Private inputs (`rubric.md`, `ranker.json`) are packed by `scripts/profile-secret.sh` into the
+`JOBHOPPER_PROFILE_B64` secret; they never enter the public repo.
+
 ## Where to change what
 
 | I want to… | Touch |
@@ -103,6 +143,9 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
 | add a company board | one line in `src/sources/companies.ts` |
 | add an ATS | [ADDING-A-SOURCE.md](ADDING-A-SOURCE.md) |
 | change the judge prompt/model | `src/judge/openrouter.ts`, `src/config/config.ts` |
+| change what "reachable" means | `FOREIGN_COUNTRIES` in `src/reachable.ts` |
+| reclassify an employer | `.jobhopper/exports/company-overrides.json` (always wins over the model) |
+| change the quick-read chips / filters | `web/src/utils/fitChips.ts`, `web/src/App.tsx` |
 | change the web UI | `web/src/` (`npm run web:dev`) |
 | change the snapshot shape | `src/export/html.ts` + `run -j` in `src/cli/index.ts` |
 | change CI scanning | `.github/workflows/scheduled-scan.yml` |

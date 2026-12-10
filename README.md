@@ -37,7 +37,13 @@ and it's yours.
 - **Local SQLite + FTS5.** Search, filters, shortlists ("tabs"), and verdicts
   stay on disk.
 - **BYO AI.** The judge reads `cv.txt`, `background.md`, `preferences.md` and
-  `constraints.md` and returns `strong` / `fair` / `weak` / `no` with a reason.
+  `constraints.md` (plus an optional private `rubric.md` of your own examples) and returns
+  `strong` / `fair` / `weak` / `no`, a 0-100 fit score and a reason. Structured facts (remote
+  scope, work authorisation, languages, seniority) and a per-employer class (product, consultancy,
+  recruiter, public) sharpen it, and remote roles locked to countries outside Europe are rejected up front.
+- **A feedback loop.** Cards show a four-chip quick read (employer, reachability, level, pay), you can
+  👍/👎 them and answer "was the verdict right?" on a few, and a tiny re-ranker learns from your ratings
+  once it can beat the judge's own order.
 - **A static snapshot + web UI.** CI exports `.jobhopper/exports/jobs.json`;
   the React app on Cloudflare Pages reads it, so the phone works without a
   server. Locally, `jobhopper ui` serves the same app with a live API.
@@ -130,7 +136,13 @@ tab create/list/add/get/rm         shortlists
 export [tab] [-o out.html]         clickable HTML dashboard
 run [-j] [-o out.html]             run job-search tabs from jobs.json
 watch [--interval 15] [--publish]  scan/judge locally every N minutes (--publish aligns the hosted board)
-backfill --snapshot <path>         judge unjudged snapshot rows
+backfill --snapshot <path>         judge unjudged snapshot rows (--rejudge --since-days N for recent ones)
+classify-companies                 classify each employer once (product/consultancy/recruiter/public)
+logos                              resolve company logos into the snapshot folder
+calibrate [--exclude set.json]     build a blind rating set from the snapshot
+calibrate-score [--dir <folder>]   re-judge a rated set; agreement, bias, score spread
+calibration-import <ratings.json>  add ratings downloaded from the app to a calibration folder
+train-ranker                       fit the tiny learned re-ranker on your ratings (saved only if it beats the judge)
 status                             DB / config status
 ui [-p <port>]                     local web app + API
 ```
@@ -198,6 +210,9 @@ Key invariants:
   row that already has a verdict is never judged twice.
 - **Verdicts are per job row**, with the model that produced them.
 - **Applying never auto-submits.** The fill flow stops for a human review.
+- **The judge is measured, not trusted.** Verdicts carry a 0-100 fit score; `calibrate-score` compares
+  them with your hand ratings, and a few cards in the app ask for corrections while you browse
+  (see `docs/ARCHITECTURE.md`, "Feedback loop").
 
 ## Repository map
 
@@ -209,7 +224,8 @@ Key invariants:
 | `src/db/` | SQLite schema, jobs/judgments/tabs repositories |
 | `src/judge/` | Provider resolver + OpenAI-compatible client, models, prompts |
 | `src/jobs/` | Tab definitions and `run -j` |
-| `src/export/` | Snapshot merge/scope, HTML dashboards, backfill |
+| `src/export/` | Snapshot merge/scope, grouping, HTML dashboards, backfill, companies, logos, calibration |
+| `src/eligibility.ts`, `src/reachable.ts`, `src/ranker.ts` | Eligibility schema, foreign-remote gate, learned re-ranker |
 | `src/apply/` | CV/letter prep, Greenhouse fill, browser resolution |
 | `web/` | React + Tailwind app (Pages build reads `/jobs.json`) |
 | `scripts/` | Offline discovery/import utilities |
@@ -334,6 +350,10 @@ Tests are fixture-driven and live in `src/test/`; they cover the pure seams
   (`jobhopper.db`, `profile/`).
 - Outbound traffic: public ATS/aggregator APIs on `scan`, and
   [openrouter.ai](https://openrouter.ai) on `judge` (your key, your profile).
+- The repository is public; your profile is not. `rubric.md` (your calibrated examples), `ranker.json`
+  and the calibration folders stay in `.jobhopper/profile/` and `.jobhopper/calibration*` (git-ignored) and
+  reach CI only through the `JOBHOPPER_PROFILE_B64` secret (`scripts/profile-secret.sh`).
+- Thumbs and in-app ratings stay in your browser until you download them.
 - No account, no tracking, no SaaS middleman.
 
 ## License
