@@ -38,6 +38,10 @@ export function fitChips(job: Job): FitChip[] {
     chips.push({ facet: 'Real', label: `Reposted ×${job.repost_count + 1}`, tone: 'warn', title: `The same posting was listed ${job.repost_count + 1} times here${since ? `, first on ${since}` : ''}: a role that keeps coming back may not be urgent` });
   }
 
+  if (job.reappeared) {
+    chips.push({ facet: 'Real', label: `Vanished and came back${job.reappeared > 1 ? ` ×${job.reappeared}` : ''}`, tone: 'warn', title: 'This posting dropped off the board for days and then returned: a sign it is kept up as a pipeline rather than filled' });
+  }
+
   const open = openDays(job);
   if (open !== null && open >= LONG_OPEN_DAYS && !job.repost_count) {
     chips.push({ facet: 'Real', label: `Open ${open} days`, tone: 'warn', title: `Dated ${open} days ago and still listed (some boards date a posting by its last update): roles open this long are often slow, filled quietly or kept up as a pipeline` });

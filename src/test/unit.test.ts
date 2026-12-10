@@ -641,3 +641,26 @@ test('mergeSnapshotRows keeps the committed score when a fresh row repeats the v
   const changed = mergeSnapshotRows([{ ...base, verdict: 'fair', score: 66 }] as never, [{ ...base, verdict: 'weak', score: null }] as never);
   assert.equal(changed[0]!.score, null, 'a changed verdict does not inherit the old score');
 });
+
+const seenRow = (id: string, lastSeen: string, extra: Record<string, unknown> = {}) =>
+  ({ source: 'greenhouse', external_id: id, company: 'A', title: 'T', location: 'X', first_seen: '2026-11-01T00:00:00Z', last_seen: lastSeen, ...extra }) as never;
+
+test('mergeSnapshotRows counts a posting that vanished for days and came back, not an ordinary re-sighting', () => {
+  const existing = [seenRow('gone', '2026-12-10T00:00:00Z'), seenRow('steady', '2026-12-16T00:00:00Z'), seenRow('other', '2026-12-16T00:00:00Z')];
+  const fresh = [seenRow('gone', '2026-12-16T03:00:00Z'), seenRow('steady', '2026-12-16T03:00:00Z')];
+  const merged = mergeSnapshotRows(existing, fresh) as unknown as Array<{ external_id: string; reappeared?: number }>;
+  assert.equal(merged.find((r) => r.external_id === 'gone')!.reappeared, 1);
+  assert.ok(!merged.find((r) => r.external_id === 'steady')!.reappeared);
+  const again = mergeSnapshotRows(
+    [seenRow('gone', '2026-12-10T00:00:00Z', { reappeared: 1 }), seenRow('x', '2026-12-16T00:00:00Z')],
+    [seenRow('gone', '2026-12-16T03:00:00Z'), seenRow('x', '2026-12-16T03:00:00Z')],
+  ) as unknown as Array<{ external_id: string; reappeared?: number }>;
+  assert.equal(again.find((r) => r.external_id === 'gone')!.reappeared, 2, 'the count carries and grows');
+});
+
+test('mergeSnapshotRows does not count a reappearance after an outage that hid every row', () => {
+  const existing = [seenRow('a', '2026-12-10T00:00:00Z'), seenRow('b', '2026-12-10T00:00:00Z')];
+  const fresh = [seenRow('a', '2026-12-16T03:00:00Z'), seenRow('b', '2026-12-16T03:00:00Z')];
+  const merged = mergeSnapshotRows(existing, fresh) as unknown as Array<{ reappeared?: number }>;
+  assert.ok(merged.every((r) => !r.reappeared), 'a six-day gap between runs is the pipeline, not the posting');
+});

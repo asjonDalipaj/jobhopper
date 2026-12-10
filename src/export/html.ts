@@ -244,18 +244,24 @@ export function snapshotMetadata(row: {
   };
 }
 
+/** Absent from the board this long, beyond any gap between runs, before a returning posting counts as having come back. */
+const REAPPEAR_AFTER_MS = 2 * 86_400_000;
+
 /**
  * Merge fresh DB rows into the committed snapshot without losing history.
  * Every existing row is kept, unless a fresh row has the same source+external_id,
  * in which case the fresh row wins. A committed verdict/reasoning is kept when the
  * fresh row has none, so a re-export never erases a judgment.
  */
-export function mergeSnapshotRows<T extends { source: string; external_id: string; description?: string | null; verdict?: string | null; reasoning?: string | null; score?: number | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null } & SnapshotMetadata>(
+export function mergeSnapshotRows<T extends { source: string; external_id: string; description?: string | null; verdict?: string | null; reasoning?: string | null; score?: number | null; model?: string | null; applied_at?: string | null; first_seen?: string | null; last_seen?: string | null; reappeared?: number } & SnapshotMetadata>(
   existing: T[],
   fresh: T[],
 ): T[] {
   const byKey = new Map<string, T>();
   for (const row of existing) byKey.set(`${row.source}:${row.external_id}`, row);
+  // How long the pipeline itself was quiet between the two runs: a posting's absence only counts beyond that.
+  const newest = (rows: T[]) => Math.max(0, ...rows.map((r) => Date.parse(r.last_seen ?? '')).filter((t) => !Number.isNaN(t)));
+  const runGap = Math.max(0, newest(fresh) - newest(existing));
   for (const row of fresh) {
     const key = `${row.source}:${row.external_id}`;
     const prev = byKey.get(key);
@@ -269,6 +275,10 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     // A run that does not re-see a row must not rewind its liveness clock.
     const lastSeen = maxIso(row.last_seen, prev?.last_seen);
     let merged = row;
+    // Gone from its board for days and back again: the signature of a posting kept up as a pipeline.
+    const away = Date.parse(row.last_seen ?? '') - Date.parse(prev?.last_seen ?? '');
+    const returned = Number.isFinite(away) && away - runGap >= REAPPEAR_AFTER_MS;
+    if (prev && (returned || prev.reappeared)) merged = { ...merged, reappeared: (prev.reappeared ?? 0) + (returned ? 1 : 0) };
     // A board that returns a stub today must not shrink text we already hold, or the
     // verdict paid for on the full text is lost and bought again tomorrow.
     if (prev && isThinDescription(row.description) && (prev.description?.length ?? 0) > (row.description?.length ?? 0)) {

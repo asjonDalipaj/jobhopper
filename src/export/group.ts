@@ -28,6 +28,8 @@ export interface GroupFields {
   group_members?: string[];
   /** Lead only: extra listings of the same posting in one place on one board, a week or more apart (0 = none). */
   repost_count?: number;
+  /** Lead only: the most times any copy vanished from its board for days and came back. */
+  reappeared?: number;
   /** Lead only: the earliest posted_at among the copies. */
   group_first_posted?: string | null;
 }
@@ -104,6 +106,6 @@ export function groupRows<T extends Groupable>(rows: T[]): Array<T & GroupFields
     if (leadOf(list) !== row) return { ...(clean as T), group_key: key, group_lead: false };
     const locations = [row.location, ...list.filter((r) => r !== row).map((r) => r.location)];
     const dated = list.map((r) => r.posted_at).filter((d): d is string => Boolean(d) && !Number.isNaN(Date.parse(d!))).sort((a, b) => Date.parse(a) - Date.parse(b));
-    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey), repost_count: repostCount(list), group_first_posted: dated[0] ?? null };
+    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey), repost_count: repostCount(list), group_first_posted: dated[0] ?? null, reappeared: Math.max(0, ...list.map((r) => (r as { reappeared?: number }).reappeared ?? 0)) };
   });
 }

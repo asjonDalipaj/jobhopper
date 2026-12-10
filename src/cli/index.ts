@@ -375,9 +375,7 @@ program
   .option('--days <n>', 'only ingest postings newer than n days (default: the 30-day floor)', Number)
   .action(async (opts: { company?: string; aggregators?: boolean; verify?: boolean; judge?: boolean; days?: number }) => {
     ensureDirs();
-    const boardStatePath = join(getPaths().exportsDir, 'board-state.json');
-    const boardState: BoardState = existsSync(boardStatePath) ? (JSON.parse(readFileSync(boardStatePath, 'utf8')) as BoardState) : { demoted: {} };
-    let list = activeCompanies(DEFAULT_COMPANIES, boardState);
+    let list = activeCompanies(DEFAULT_COMPANIES, loadBoardState(join(getPaths().exportsDir, 'board-state.json')));
     if (list.length < DEFAULT_COMPANIES.length) console.log(dim(`  ${DEFAULT_COMPANIES.length - list.length} demoted board(s) skipped (jobhopper boards proposals).`));
     if (opts.company) {
       const hit = DEFAULT_COMPANIES.find((c) => c.name.toLowerCase() === opts.company!.toLowerCase());

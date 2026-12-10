@@ -116,3 +116,8 @@ test('the same job on two boards, or two openings posted the same day, is not a 
   assert.equal(lead([row('a', { location: 'Amsterdam', posted_at: '2026-12-08' }), row('b', { location: 'Amsterdam', posted_at: '2026-12-08' })]).repost_count, 0);
   assert.equal(lead([row('a', { location: 'Amsterdam', posted_at: '2026-12-08' }), row('b', { location: 'amsterdam ', posted_at: '2026-11-20' })]).repost_count, 1);
 });
+
+test('a group lead carries the largest reappearance count of its copies', () => {
+  const lead = groupRows([row('a', { location: 'Amsterdam', reappeared: 0 }), row('b', { location: 'Utrecht', reappeared: 2 })]).find((r) => r.group_lead)!;
+  assert.equal((lead as unknown as { reappeared: number }).reappeared, 2);
+});
