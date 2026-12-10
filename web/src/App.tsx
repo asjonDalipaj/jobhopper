@@ -226,17 +226,8 @@ export function App() {
           return;
         }
 
-        const res = await fetch('/api/jobs');
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            setJobs(sortJobs(leadJobs(data)));
-            setLoading(false);
-            return;
-          }
-        }
       } catch {
-        // Local server not running or static mode.
+        // No injected data.
       }
 
       // Hosted (static) deploy: the build copies the committed snapshot to /jobs.json.
@@ -254,6 +245,22 @@ export function App() {
         }
       } catch {
         // Snapshot missing; fall through to sample data.
+      }
+
+      // No snapshot (a fresh checkout): fall back to the local database through `jobhopper ui`. It has no
+      // employer class, eligibility or grouping, so the snapshot is always preferred when it exists.
+      try {
+        const res = await fetch('/api/jobs');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setJobs(sortJobs(leadJobs(data)));
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Local server not running.
       }
 
       setJobs(sortJobs(SAMPLE_JOBS));

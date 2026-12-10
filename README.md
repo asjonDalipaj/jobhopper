@@ -294,9 +294,10 @@ npm run web:dev      # Vite dev server (proxy to the API)
 npm run build:web    # produce web/dist for Pages
 ```
 
-The hosted app fetches `/jobs.json`; when a local `jobhopper ui` is reachable
-on `:3333`, it uses the live API instead (the "bridge"). The apply/prep flow
-needs that bridge; the hosted page alone is read-only.
+The app reads the snapshot (`/jobs.json`) everywhere, so the local board shows the same grouping, employer
+class, chips and scores as the hosted one; `jobhopper ui` also serves it with the private learned order added.
+The local database (`/api/jobs`) is only a fallback when no snapshot exists, because it carries none of that.
+The apply/prep flow needs the local `jobhopper ui` bridge on `:3333`; the hosted page alone is read-only.
 
 ## CI/CD
 

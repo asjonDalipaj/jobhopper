@@ -57,6 +57,9 @@ export interface Job {
     seniority: 'junior' | 'mid' | 'senior' | 'staff' | 'lead' | 'manager' | null;
   } | null;
   extraction_model?: string | null;
+  /** Lead of a group of copies: times the same posting was listed again in one place, and when it first appeared. */
+  repost_count?: number;
+  group_first_posted?: string | null;
   /** 0-100 from the private learned re-ranker; absent when no model was trained. */
   learned?: number | null;
 }

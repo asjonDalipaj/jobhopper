@@ -90,3 +90,22 @@ test('equal verdict and location: the higher fit score leads', () => {
   const copies = [row('a', { verdict: 'fair', score: 55 }), row('b', { verdict: 'fair', score: 70 })];
   assert.equal(leadId(copies), 'b');
 });
+
+test('the same posting listed again in the same place is a repost, with the date it first appeared', () => {
+  const copies = [
+    row('a', { location: 'Amsterdam', posted_at: '2026-12-08T09:00:00Z' }),
+    row('b', { location: 'Amsterdam', posted_at: '2026-11-25T09:00:00Z' }),
+    row('c', { location: 'Amsterdam', posted_at: '2026-11-18T09:00:00Z' }),
+    row('d', { location: 'Maastricht', posted_at: '2026-12-01T09:00:00Z' }),
+  ];
+  const lead = groupRows(copies).find((r) => r.group_lead)!;
+  assert.equal(lead.repost_count, 2);
+  assert.equal(lead.group_first_posted, '2026-11-18T09:00:00Z');
+});
+
+test('copies in different places are not reposts, and a lone posting carries no repost fields', () => {
+  const lead = groupRows([row('a', { location: 'Madrid', posted_at: '2026-12-08' }), row('b', { location: 'Berlin', posted_at: '2026-11-01' })]).find((r) => r.group_lead)!;
+  assert.equal(lead.repost_count, 0);
+  const alone = groupRows([row('x', { description: 'short' })])[0]!;
+  assert.equal('repost_count' in alone, false);
+});

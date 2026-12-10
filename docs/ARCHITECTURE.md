@@ -67,9 +67,10 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
    locations are grouped (`src/export/group.ts`): one lead per group, chosen by applied,
    verdict, a location the candidate can work from, fit score, then age. CI commits the snapshot;
    `deploy-pages.yml` builds `web/` with it. A last-step rebase conflict keeps the run's own files.
-8. **Web** — `web/src/App.tsx` loads `/jobs.json` (static) or `/api/jobs` when a
-   local `jobhopper ui` bridge is reachable on `:3333`. The bridge is required
-   for prep/apply; the hosted page is read-only.
+8. **Web** — `web/src/App.tsx` loads `/jobs.json` (the snapshot); `/api/jobs` (the local database) is only a
+   fallback when no snapshot exists, since it has no employer class, eligibility or grouping. The local
+   `jobhopper ui` bridge on `:3333` is required for prep/apply; the hosted page is read-only. A lead row also
+   carries `repost_count` and `group_first_posted` (the same posting listed again in one place).
 
 ## Modules
 

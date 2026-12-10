@@ -15,6 +15,7 @@ interface Groupable {
   score?: number | null;
   applied_at?: string | null;
   first_seen?: string | null;
+  posted_at?: string | null;
 }
 
 export interface GroupFields {
@@ -25,6 +26,10 @@ export interface GroupFields {
   /** Lead of a group of copies only: where they are, and their `source-external_id` keys. */
   group_locations?: string[];
   group_members?: string[];
+  /** Lead only: how many extra times the same posting was listed in one place (0 = never reposted). */
+  repost_count?: number;
+  /** Lead only: the earliest posted_at among the copies. */
+  group_first_posted?: string | null;
 }
 
 /**
@@ -74,13 +79,18 @@ export function groupRows<T extends Groupable>(rows: T[]): Array<T & GroupFields
     if (key) (members.get(key) ?? members.set(key, []).get(key)!).push(row);
   });
   return rows.map((row, i) => {
-    const { group_locations: _l, group_members: _m, ...clean } = row as T & Partial<GroupFields>;
+    const { group_locations: _l, group_members: _m, repost_count: _r, group_first_posted: _f, ...clean } = row as T & Partial<GroupFields>;
     const key = keys[i] ?? null;
     if (!key) return { ...(clean as T), group_key: null, group_lead: true };
     const list = members.get(key)!;
     // Compared by identity: `rows` must not be cloned before this point.
     if (leadOf(list) !== row) return { ...(clean as T), group_key: key, group_lead: false };
     const locations = [row.location, ...list.filter((r) => r !== row).map((r) => r.location)];
-    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey) };
+    // The same text listed again in one place is a repost (a role that stays open and keeps coming back).
+    const perPlace = new Map<string, number>();
+    for (const r of list) perPlace.set(r.location.trim().toLowerCase(), (perPlace.get(r.location.trim().toLowerCase()) ?? 0) + 1);
+    const dated = list.map((r) => r.posted_at).filter((d): d is string => Boolean(d) && !Number.isNaN(Date.parse(d!)));
+    const first = dated.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+    return { ...(clean as T), group_key: key, group_lead: true, group_locations: [...new Set(locations)], group_members: list.map(memberKey), repost_count: Math.max(...perPlace.values()) - 1, group_first_posted: first };
   });
 }

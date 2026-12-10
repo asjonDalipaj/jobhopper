@@ -24,6 +24,11 @@ export function fitChips(job: Job): FitChip[] {
   else if (cls === 'consultancy' || cls === 'recruiter' || cls === 'public') chips.push({ facet: 'Real', label: cls === 'public' ? 'Public sector' : cls === 'recruiter' ? 'Recruiter' : 'Consultancy', tone: 'warn', title: 'Not a product company: the work is for a client or an agency' });
   else if (job.employer_type === 'External') chips.push({ facet: 'Real', label: 'Recruiter', tone: 'warn', title: 'Posted by a recruiter or staffing agency' });
 
+  if (job.repost_count) {
+    const since = job.group_first_posted ? new Date(job.group_first_posted).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null;
+    chips.push({ facet: 'Real', label: `Reposted ×${job.repost_count + 1}`, tone: 'warn', title: `The same posting was listed ${job.repost_count + 1} times here${since ? `, first on ${since}` : ''}: a role that keeps coming back may not be urgent` });
+  }
+
   const e = job.eligibility;
   const remote = job.workplace_type === 'Remote';
   const reach = remote ? (e?.remote_scope ? (SCOPE[e.remote_scope] ?? 'Remote') : 'Remote') : job.workplace_type;
