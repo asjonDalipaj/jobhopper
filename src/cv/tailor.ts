@@ -53,6 +53,7 @@ Hard rules:
 - Never use em dashes or en dashes. Use commas, periods, colons or parentheses.
 - Plain verbs. Never use: leverage, spearhead, passionate, robust, seamless, showcase, dynamic, results-driven, cutting-edge, meticulous, delve, furthermore, "proven track record", "team player", "responsible for".
 - Durations: say "ten years" only as the CV's own summary does. Never compute another number of years. Do not claim to be "now focused on" or "moving into" the posting's domain: say what the candidate has done, and let the posting speak for itself.
+- The headline describes the candidate: their role and strengths. Do not copy the posting's title decorations ("(International)", "(m/f/d)", seniority or team tags), the company's slogans, or flattering echoes of the company's own words.
 - Be specific: the summary names at least one concrete system, tool or change that is in the CV. No "where X, Y and Z meet" lines and no lists of three abstract nouns.
 - Reply with only the JSON object. No markdown fences, no commentary.`;
 
