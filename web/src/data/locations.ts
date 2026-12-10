@@ -611,11 +611,11 @@ const CITIES_BY_COUNTRY: Record<string, { continent: Continent; names: string[] 
  * Keys are the canonical country names; aliases are the spelling variants
  * searched for in a location string. */
 const COUNTRY_ALIASES: Record<string, { aliases: string[]; continent: Continent }> = {
-  Netherlands: { continent: 'Europe', aliases: ['netherlands', 'the netherlands', 'holland'] },
-  Germany: { continent: 'Europe', aliases: ['germany'] },
+  Netherlands: { continent: 'Europe', aliases: ['netherlands', 'the netherlands', 'holland', 'nederland'] },
+  Germany: { continent: 'Europe', aliases: ['germany', 'deutschland'] },
   France: { continent: 'Europe', aliases: ['france'] },
-  Spain: { continent: 'Europe', aliases: ['spain'] },
-  Italy: { continent: 'Europe', aliases: ['italy'] },
+  Spain: { continent: 'Europe', aliases: ['spain', 'espana'] },
+  Italy: { continent: 'Europe', aliases: ['italy', 'italia'] },
   Portugal: { continent: 'Europe', aliases: ['portugal'] },
   Sweden: { continent: 'Europe', aliases: ['sweden'] },
   Denmark: { continent: 'Europe', aliases: ['denmark'] },
@@ -717,6 +717,18 @@ for (const [country, entry] of Object.entries(COUNTRY_ALIASES)) {
   countryByContinent.set(country, entry.continent);
 }
 
+/**
+ * ISO country codes as feeds write them in country position: "Amersfoort, NL, 3818 LN", "Parma, IT", or just "ES".
+ * Only unambiguous ones, and only as the last part of a place ("Siena, SI, IT" is Italy: SI is a province, not Slovenia;
+ * "Groningen, GR, Netherlands" is the Netherlands). "CA", "IN" and "DE" (also states and words) are left out.
+ */
+const ISO_CODES: Record<string, string> = {
+  NL: 'Netherlands', ES: 'Spain', IT: 'Italy', FR: 'France', PT: 'Portugal', IE: 'Ireland', PL: 'Poland', SE: 'Sweden', BE: 'Belgium',
+  AT: 'Austria', CH: 'Switzerland', DK: 'Denmark', NO: 'Norway', FI: 'Finland', GB: 'United Kingdom', UK: 'United Kingdom',
+  CZ: 'Czech Republic', RO: 'Romania', HU: 'Hungary', GR: 'Greece', EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', SK: 'Slovakia',
+  SI: 'Slovenia', HR: 'Croatia', BG: 'Bulgaria', LU: 'Luxembourg', US: 'United States', SG: 'Singapore', AU: 'Australia', JP: 'Japan',
+};
+
 interface PlacesResult {
   countries: Set<string>;
   continents: Set<Continent>;
@@ -741,6 +753,15 @@ function extractPlaces(raw: string): PlacesResult {
   }
   for (const [token, continent] of continentTokenIndex) {
     if (boundaryHit(hay, token)) continents.add(continent);
+  }
+  for (const place of raw.split(/[;/|·]+/)) {
+    const parts = place.split(',').map((part) => part.trim()).filter(Boolean);
+    while (parts.length > 1 && /\d/.test(parts[parts.length - 1]!)) parts.pop(); // a trailing postcode
+    const country = ISO_CODES[parts[parts.length - 1] ?? ''];
+    if (country && countryByContinent.has(country)) {
+      countries.add(country);
+      continents.add(countryByContinent.get(country)!);
+    }
   }
   return { countries, continents, found: countries.size > 0 || continents.size > 0 };
 }
