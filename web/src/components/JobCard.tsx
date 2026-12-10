@@ -6,7 +6,8 @@ import type { Thumb } from '../utils/feedback';
 import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingEntry } from '../utils/calibrationPrompt';
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
-import { formatDate, isNewJob } from '../utils';
+import { isNewJob } from '../utils';
+import { relativeAge } from '../utils/cardFacts';
 import { fitChips, type ChipTone } from '../utils/fitChips';
 
 interface JobCardProps {
@@ -49,6 +50,11 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
   // only present when the posting actually names them. Guard the array: a
   // malformed row (JSON string) must degrade this card, not blank the board.
   const skills = Array.isArray(job.skills) ? job.skills : [];
+  // A board that dates nothing (SuccessFactors, Pinpoint) shows when we first saw the posting, labelled as that.
+  const posted = relativeAge(job.posted_at);
+  const seenText = posted ? '' : relativeAge(job.first_seen);
+  const ageAt = posted ? job.posted_at : job.first_seen;
+  const age = ageAt && (posted || seenText) ? { at: ageAt, text: posted || seenText, seen: !posted, full: new Date(ageAt).toLocaleString() } : null;
   const keywords = skills.length ? skills : (job.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
 
   return (
@@ -110,7 +116,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
       <div className="mt-4 flex flex-wrap gap-2 text-xs text-ink-soft">
         {job.workplace_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.workplace_type}</span>}
         {job.employment_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.employment_type}</span>}
-        {job.posted_at && <span className="inline-flex items-center gap-1 rounded-md bg-white/65 px-2.5 py-1.5"><Calendar className="h-3 w-3" />{formatDate(job.posted_at)}</span>}
+        {age && <time dateTime={age.at} title={`${age.seen ? 'First seen' : 'Posted'} ${age.full}`} className="inline-flex items-center gap-1 rounded-md bg-white/65 px-2.5 py-1.5"><Calendar className="h-3 w-3" aria-hidden="true" />{age.seen ? `First seen ${age.text.toLowerCase()}` : age.text}</time>}
       </div>
 
       <ul className="mt-2 flex flex-wrap gap-1.5 text-[11px]" aria-label="Quick read">

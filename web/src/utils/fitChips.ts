@@ -1,5 +1,6 @@
 import type { Job } from '../types';
 import { formatSalary } from '../utils';
+import { yearsLabel } from './cardFacts';
 
 export type ChipTone = 'good' | 'warn' | 'neutral';
 export interface FitChip {
@@ -61,6 +62,8 @@ export function fitChips(job: Job): FitChip[] {
   if (e?.requires_work_authorization && e.visa_sponsorship !== true) chips.push({ facet: 'Reachable', label: 'Work permit needed', tone: 'warn', title: 'The posting requires existing work authorisation' });
   if (e?.required_languages?.length) chips.push({ facet: 'Reachable', label: `Needs ${e.required_languages.map((l) => l.toUpperCase()).join('/')}`, tone: 'warn', title: 'A non-English language is required' });
 
+  const years = yearsLabel(job.experience_min_years);
+  if (years) chips.push({ facet: 'Right', label: years, tone: 'neutral', title: 'Years of experience, read from the posting text: may be inexact' });
   if (e?.seniority) chips.push({ facet: 'Right', label: String(e.seniority).replace(/^./, (c) => c.toUpperCase()), tone: 'neutral', title: 'Level the posting asks for' });
 
   const pay = formatSalary(job);
