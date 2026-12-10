@@ -16,6 +16,8 @@ import { ApplyToast } from './components/ApplyToast';
 import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
 import { ActivityPanel } from './components/ActivityPanel';
+import { CountUp } from './components/CountUp';
+import { useFlipList } from './utils/useFlipList';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
 
 /** Judged before scores existed: rank by the middle of the verdict's band, so a legacy "strong" still sorts above a "weak". */
@@ -325,6 +327,9 @@ export function App() {
     [filteredJobs, filters.sort],
   );
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  useFlipList(gridRef, rankedJobs.map(ratingKey));
+
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
 
   // A country from an old link or saved view that the data no longer has would leave the select blank
@@ -367,11 +372,11 @@ export function App() {
           </div>
           <div className="flex gap-3 text-sm">
             <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums">{filteredJobs.length}</span>
+              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.length} /></span>
               <span className="text-xs text-ink-soft">{hasActiveFilters ? `of ${jobs.length} roles` : 'roles found'}</span>
             </div>
             <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums">{filteredJobs.filter((job) => job.verdict === 'strong').length}</span>
+              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.filter((job) => job.verdict === 'strong').length} /></span>
               <span className="text-xs text-ink-soft">strong matches</span>
             </div>
           </div>
@@ -510,7 +515,7 @@ export function App() {
             {loading ? (
               <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
             ) : filteredJobs.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div ref={gridRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
               </div>
             ) : (

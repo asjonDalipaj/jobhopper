@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
 import type { Job } from '../types';
 import type { Thumb } from '../utils/feedback';
-import { RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingEntry } from '../utils/calibrationPrompt';
+import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingEntry } from '../utils/calibrationPrompt';
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { formatDate, isNewJob } from '../utils';
@@ -53,7 +53,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
 
   return (
     <motion.article
-      layout
+      data-flip-id={ratingKey(job)}
       className={`job-card group ${tint} flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-black/5 p-5 transition-shadow hover:shadow-md sm:p-6`}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
@@ -73,7 +73,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
             </span>
           )}
           {appliedAt && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-ink" title={`Marked applied ${new Date(appliedAt).toLocaleDateString()}`}>
+            <span className="chip-pop inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-ink" title={`Marked applied ${new Date(appliedAt).toLocaleDateString()}`}>
               <Check className="h-3 w-3" /> Applied
             </span>
           )}
