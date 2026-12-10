@@ -67,11 +67,9 @@ export function reviveFromLedger(
   ledger: LedgerEntry[],
   filter: { match?: RegExp; workplace?: string },
 ): { revived: LedgerEntry[]; kept: LedgerEntry[] } {
-  const wanted = (e: LedgerEntry): boolean => {
-    if (!filter.match && !filter.workplace) return false;
-    if (filter.match && !filter.match.test(`${e.company} | ${e.title} | ${e.location}`)) return false;
-    if (filter.workplace && (e.workplace_type ?? '').toLowerCase().replace('-', '') !== filter.workplace.toLowerCase().replace('-', '')) return false;
-    return true;
-  };
-  return { revived: ledger.filter(wanted), kept: ledger.filter((e) => !wanted(e)) };
+  if (!filter.match && !filter.workplace) return { revived: [], kept: ledger };
+  const norm = (value: string | null | undefined) => (value ?? '').toLowerCase().replaceAll('-', '');
+  const hit = (e: LedgerEntry) =>
+    (!filter.match || filter.match.test(`${e.company} | ${e.title} | ${e.location}`)) && (!filter.workplace || norm(e.workplace_type) === norm(filter.workplace));
+  return { revived: ledger.filter(hit), kept: ledger.filter((e) => !hit(e)) };
 }

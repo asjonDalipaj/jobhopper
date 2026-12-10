@@ -1123,12 +1123,13 @@ program
       return;
     }
     const { revived, kept } = reviveFromLedger(ledger, { match, workplace: opts.workplace });
-    for (const e of revived.slice(0, 40)) console.log(`${e.company} — ${e.title}  ${dim(`${e.location} [${e.workplace_type ?? '?'}]`)}`);
-    if (revived.length > 40) console.log(dim(`…and ${revived.length - 40} more`));
+    for (const e of opts.revive ? revived : revived.slice(0, 40)) console.log(`${e.company} — ${e.title}  ${dim(`${e.location} [${e.workplace_type ?? '?'}]`)}`);
+    if (!opts.revive && revived.length > 40) console.log(dim(`…and ${revived.length - 40} more`));
     console.log(`${revived.length} match.`);
     if (opts.revive && revived.length) {
       exportJobsToJsonFile(kept, path);
-      console.log(pc.green(`Removed from the ledger; the next scan will judge any that are still on their boards.`));
+      console.log(pc.green('Removed from the ledger.'));
+      console.log(dim('They are judged again only if their posting is still on its board (a gone posting is not recovered), and only on a scan whose database does not already hold them, so run it in CI or on a fresh database. A scan judges about 20 new postings at a time (JOBHOPPER_JUDGE_LIMIT).'));
     }
   });
 

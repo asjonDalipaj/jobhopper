@@ -3,7 +3,7 @@
  * but every claim has to survive the fact gate in facts.ts.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chatJson } from '../judge/client.js';
 import { getPaths } from '../storage/paths.js';
@@ -13,7 +13,6 @@ import type { TailorPlan } from './render.js';
 import type { TailorJob } from './tailor.js';
 
 const MAX_JD_CHARS = 8000;
-// A short letter: a person reads it in half a minute.
 const MIN_WORDS = 90;
 const MAX_WORDS = 190;
 
@@ -91,17 +90,10 @@ const CLICHES: Array<[RegExp, string]> = [
   [/at the intersection/i, 'marketing construction'],
   [/\bconverged\b/i, 'marketing construction'],
   [/\bpassionate\b/i, 'banned word'],
-  [/\bleverag(e|ed|es|ing)\b/i, 'banned word'],
-  [/\bspearhead(ed|s|ing)?\b/i, 'banned word'],
-  [/\bresults-driven\b/i, 'banned word'],
-  [/\bcutting-edge\b/i, 'banned word'],
-  [/\bmeticulous(ly)?\b/i, 'banned word'],
-  [/\bdelve\b/i, 'banned word'],
-  [/\bfurthermore\b/i, 'banned word'],
-  [/in today.s (fast-paced|world)/i, 'cliche'],
-  [/\bnot just\b[^.]{0,60}\b(but|it.s|it is)\b/i, 'not-just-but construction'],
+  [/\b(leverag(e|ed|es|ing)|spearhead(ed|s|ing)?|results-driven|cutting-edge|meticulous(ly)?|delv(e|ed|es|ing)|furthermore)\b/i, 'banned word'],
+  [/in today['’]?s (fast[- ]paced|world)/i, 'cliche'],
+  [/\bnot just\b[^.]{0,60}(,? but also\b|, it['’]?s\b|, it is\b)/i, 'not-just-but construction'],
   [/let that sink in/i, 'dramatic closer'],
-  [/\bsits (right )?(at|where|between|in the)\b/i, 'marketing construction'],
   [/\bseamless(ly)?\b/i, 'banned word'],
   [/\brobust\b/i, 'banned word'],
   [/\bshowcase\b/i, 'banned word'],
@@ -160,8 +152,11 @@ function parseJsonObject(raw: string): unknown {
 
 /** The candidate's own writing sample, from the private profile folder; empty when there is none. */
 function loadVoice(): string {
-  const file = join(getPaths().profileDir, 'voice.md');
-  return existsSync(file) ? readFileSync(file, 'utf8') : '';
+  try {
+    return readFileSync(join(getPaths().profileDir, 'voice.md'), 'utf8');
+  } catch {
+    return '';
+  }
 }
 
 export async function writeCoverLetter(

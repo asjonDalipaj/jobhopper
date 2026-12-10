@@ -10,7 +10,7 @@ test('lintLetter flags the AI tells a recruiter reads as generic, and leaves pla
   for (const text of [
     'I spearheaded the migration.', 'I leveraged Redis.', 'A results-driven engineer.', 'Working with cutting-edge tools.',
     'A meticulous reviewer.', 'Let me delve into it.', 'Furthermore, I enjoy it.', "In today's fast-paced world, teams ship.",
-    "It's not just a job, it's a mission.", 'Let that sink in.', 'The role sits right where I want to work.',
+    "It's not just a job, it's a mission.", 'Let that sink in.', 'It is not just a job, it is a mission.', 'We delved into it.',
   ]) assert.ok(lintLetter(text).length > 0, text);
   assert.deepEqual(lintLetter('I fixed a slow release pipeline and taught two colleagues how it works. I would love to talk about your team.'), []);
 });

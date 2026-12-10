@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Verdict } from '../db/types.js';
+import { getPaths } from '../storage/paths.js';
 import { chatJson } from './client.js';
 import { gatherProfile } from '../profile/cv.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
@@ -46,11 +49,31 @@ export interface JudgeTarget extends SalaryLike {
   normalized_locations?: unknown;
 }
 
-/** The employer's class as a fact for the judge: the rubric treats consultancies and product companies differently. */
-export function employerFact(cls?: string | null): string | null {
-  if (cls === 'product') return 'The employer is a product company';
-  if (cls === 'consultancy' || cls === 'recruiter' || cls === 'public') return `The employer is a ${cls === 'public' ? 'public-sector body' : cls === 'recruiter' ? 'recruiter or staffing agency' : 'consultancy'}, not a product company`;
-  return null;
+const EMPLOYER_FACT: Record<string, string> = {
+  product: 'The employer is a product company',
+  consultancy: 'The employer is a consultancy, not a product company',
+  recruiter: 'The employer is a recruiter or staffing agency, not a product company',
+  public: 'The employer is a public-sector body, not a product company',
+};
+
+/** The employer's class as facts for the judge: the rubric treats consultancies and product companies differently. */
+export function employerFact(cls?: string | null): string[] {
+  const fact = cls && Object.hasOwn(EMPLOYER_FACT, cls) ? EMPLOYER_FACT[cls] : undefined;
+  return fact ? [fact] : [];
+}
+
+let registryCache: Record<string, { class?: string }> | undefined;
+
+/** A company's class from the committed registry, for callers (scan, jobs) whose row does not carry it. */
+function registryClass(company: string): string | null {
+  if (!registryCache) {
+    try {
+      registryCache = JSON.parse(readFileSync(join(getPaths().exportsDir, 'companies.json'), 'utf8'));
+    } catch {
+      registryCache = {};
+    }
+  }
+  return Object.hasOwn(registryCache!, company) ? (registryCache![company]!.class ?? null) : null;
 }
 
 /** Human-readable salary line for the judge; null when the columns are empty. */
@@ -267,7 +290,7 @@ export async function judgePosting(
     return { verdict: 'no', score: 0, reasoning: `Not reachable: ${gate.reason}.`, matches: [], gaps: [], model: 'gate', raw: '' };
   }
   const profile = gatherProfile();
-  const userPrompt = buildUserPrompt(target, profile, [...gate.facts, employerFact(target.employerClass)].filter((f): f is string => Boolean(f)));
+  const userPrompt = buildUserPrompt(target, profile, [...gate.facts, ...employerFact(target.employerClass ?? registryClass(target.company))]);
 
   const { content, model } = await chatJson({
     messages: [

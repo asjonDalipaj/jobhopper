@@ -84,8 +84,9 @@ test('a quick judgment does not erase the score of an earlier full one', () => {
 
 test('the judge is told what kind of employer it is, because the rubric depends on it', async () => {
   const { employerFact } = await import('../judge/openrouter.js');
-  assert.match(employerFact('consultancy') ?? '', /consultancy/);
-  assert.match(employerFact('product') ?? '', /product company/);
-  assert.equal(employerFact('other'), null);
-  assert.equal(employerFact(undefined), null);
+  assert.match(employerFact('consultancy')[0] ?? '', /consultancy/);
+  assert.match(employerFact('product')[0] ?? '', /product company/);
+  assert.deepEqual(employerFact('other'), []);
+  assert.deepEqual(employerFact(undefined), []);
+  assert.deepEqual(employerFact('constructor'), [], 'a prototype key is not a class');
 });
