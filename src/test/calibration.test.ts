@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCalibrationSet, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
+import { buildCalibrationSet, importRatings, renderRatingPage, type CalibrationRow } from '../export/calibration.js';
 
 const body = (n: number) => 'x'.repeat(n);
 let n = 0;
@@ -98,4 +98,23 @@ test('scoreVerdicts reports how widely the judge spreads its scores inside each 
   ]);
   assert.deepEqual(s.spread['fair'], { n: 3, min: 55, median: 64, max: 70 });
   assert.deepEqual(s.spread['strong'], { n: 1, min: 90, median: 90, max: 90 });
+});
+
+test('in-app ratings become a rateable set: rows found by key, junk and unknown jobs dropped', () => {
+  const [a, b] = many('fair', 2);
+  const out = importRatings([a!, b!], [
+    { job: `${a!.source}:${a!.external_id}`, rating: 'weak', note: 'onsite' },
+    { job: `${b!.source}:${b!.external_id}`, rating: 'maybe' as never, note: '' },
+    { job: 'greenhouse:gone', rating: 'fair', note: '' },
+  ]);
+  assert.deepEqual(out.set.map((r) => r.external_id), [a!.external_id]);
+  assert.deepEqual(out.ratings, [{ job: `${a!.source}:${a!.external_id}`, rating: 'weak', note: 'onsite' }]);
+  assert.equal(out.skipped, 2);
+});
+
+test('a newer in-app answer replaces an older one for the same job', () => {
+  const [a] = many('fair', 1);
+  const key = `${a!.source}:${a!.external_id}`;
+  const out = importRatings([a!], [{ job: key, rating: 'weak', note: '' }, { job: key, rating: 'strong', note: 'changed my mind' }]);
+  assert.deepEqual(out.ratings.map((r) => r.rating), ['strong']);
 });

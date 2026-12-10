@@ -163,3 +163,28 @@ export function scoreVerdicts(pairs: VerdictPair[]): CalibrationScore {
     worst: errors.filter((e) => e.error !== 0).sort((a, b) => Math.abs(b.error) - Math.abs(a.error)).slice(0, 10),
   };
 }
+
+export interface ImportedRating {
+  job: string;
+  rating: string;
+  note?: string;
+}
+
+/**
+ * Turn ratings given inside the app into the folder `calibrate-score` reads: the snapshot rows they
+ * name (so the judge can be run on them again) and one clean rating per job, the last one given.
+ * Unknown jobs and ratings outside the four levels are counted, not kept.
+ */
+export function importRatings<T extends CalibrationRow>(rows: T[], given: ImportedRating[]): { set: T[]; ratings: Array<{ job: string; rating: string; note: string }>; skipped: number } {
+  const byKey = new Map(rows.map((r) => [`${r.source}:${r.external_id}`, r]));
+  const latest = new Map<string, { job: string; rating: string; note: string }>();
+  let skipped = 0;
+  for (const r of given) {
+    if (!byKey.has(r.job) || !Object.hasOwn(LEVEL, r.rating)) {
+      skipped++;
+      continue;
+    }
+    latest.set(r.job, { job: r.job, rating: r.rating, note: r.note ?? '' });
+  }
+  return { set: [...latest.keys()].map((key) => byKey.get(key)!), ratings: [...latest.values()], skipped };
+}

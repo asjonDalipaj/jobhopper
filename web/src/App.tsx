@@ -8,6 +8,7 @@ import { matchesLocation, getLocationFilterOptions } from './data/locations';
 import type { Job, FilterState } from './types';
 import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
 import { hasPay } from './utils/fitChips';
+import { askReason, loadRatings, ratingKey, ratingsExport, saveRatings, MAX_ASKS_PER_VISIT, type AskReason, type Rating, type RatingMap } from './utils/calibrationPrompt';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
 import { feedbackKey, loadFeedback, saveFeedback, toggleThumb, type Thumb, type FeedbackMap } from './utils/feedback';
 import { loadFilters, saveFilters } from './utils/filterUrl';
@@ -44,6 +45,9 @@ export function App() {
   const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
   const [feedback, setFeedback] = useState<FeedbackMap>(() => loadFeedback());
+  const [ratings, setRatings] = useState<RatingMap>(() => loadRatings());
+  /** Cards that asked "was the verdict right?" on this visit (capped), and why. */
+  const [asks, setAsks] = useState<Record<string, AskReason>>({});
   const [toastJob, setToastJob] = useState<Job | null>(null);
   const [showActivity, setShowActivity] = useState(false);
   const [prepBase, setPrepBase] = useState<string | null>(null);
@@ -91,6 +95,28 @@ export function App() {
   };
 
   const votes = Object.keys(feedback).length;
+  const answers = Object.keys(ratings).length;
+
+  /** Opening Details is the moment to ask: pick the card once per visit, up to the cap. */
+  const openJob = (job: Job) =>
+    setAsks((prev) => {
+      const key = ratingKey(job);
+      const reason = askReason(job, ratings);
+      return prev[key] || !reason || Object.keys(prev).length >= MAX_ASKS_PER_VISIT ? prev : { ...prev, [key]: reason };
+    });
+
+  const rateVerdict = (job: Job, rating: Rating, note: string) =>
+    setRatings((prev) => {
+      const next = { ...prev, [ratingKey(job)]: { rating, note, at: new Date().toISOString(), judged: job.verdict ?? null } };
+      saveRatings(next);
+      return next;
+    });
+
+  const downloadRatings = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(ratingsExport(ratings), null, 2)], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'ratings.json' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
 
   const rateJob = (job: Job, thumb: Thumb) =>
     setFeedback((prev) => {
@@ -462,6 +488,7 @@ export function App() {
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
+              {answers > 0 && <button type="button" onClick={downloadRatings} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
               {votes > 0 && <button type="button" onClick={downloadFeedback} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
               <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
@@ -477,7 +504,7 @@ export function App() {
               <div className="rounded-2xl border border-line bg-surface py-24 text-center text-sm text-ink-soft">Loading roles…</div>
             ) : filteredJobs.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} />)}
+                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">

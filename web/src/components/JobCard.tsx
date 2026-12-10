@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2 } from 'lucide-react';
 import type { Job } from '../types';
 import type { Thumb } from '../utils/feedback';
+import { RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingEntry } from '../utils/calibrationPrompt';
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { formatDate, isNewJob } from '../utils';
@@ -26,13 +27,20 @@ interface JobCardProps {
   /** This device's 👍/👎 on the job, if any. */
   thumb?: Thumb;
   onThumb: (job: Job, thumb: Thumb) => void;
+  /** Opened Details: lets the page decide whether this card asks for calibration. */
+  onOpen: (job: Job) => void;
+  /** Why this card asks "was the verdict right?", or null. */
+  askReason: AskReason | null;
+  /** This device's answer, if given. */
+  rating?: RatingEntry;
+  onRate: (job: Job, rating: Rating, note: string) => void;
 }
 
 const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-tint-lilac', 'card-tint-slate', 'card-tint-peach'];
 
 const TONE: Record<ChipTone, string> = { good: 'bg-mint/70', warn: 'bg-butter/80', neutral: 'bg-white/65' };
 
-export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, thumb, onThumb }) => {
+export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
   const [expanded, setExpanded] = useState(false);
   const tint = cardTints[index % cardTints.length];
   const isNewRow = isNewJob(job);
@@ -122,7 +130,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <button
             type="button"
-            onClick={() => setExpanded(!expanded)}
+            onClick={() => {
+              if (!expanded) onOpen(job);
+              setExpanded(!expanded);
+            }}
             aria-expanded={expanded}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-ink/50 bg-white/25 px-3 text-sm font-medium text-ink transition-colors hover:bg-white/65"
           >
@@ -188,6 +199,35 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink"><Sparkles className="h-3.5 w-3.5" />Private profile match</div>
                 <p>{job.reasoning}</p>
               </div>}
+              {job.verdict && (askReason || rating) && (
+                <fieldset className="rounded-xl border border-ink/15 bg-white/45 p-3 text-sm text-ink-soft">
+                  <legend className="px-1 text-xs font-semibold text-ink">Help calibrate</legend>
+                  <p className="mb-2">{rating ? 'Thanks, your answer is saved.' : ASK_TEXT[askReason!]} The judge said <strong className="text-ink">{job.verdict}</strong>{typeof job.score === 'number' ? ` (${job.score})` : ''}. Should it be:</p>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Your verdict">
+                    {RATINGS.map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={rating?.rating === value}
+                        onClick={() => onRate(job, value, rating?.note ?? '')}
+                        className={`min-h-9 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-white' : 'bg-white/70 text-ink hover:bg-white'}`}
+                      >
+                        {value === job.verdict ? `${value} (agree)` : value}
+                      </button>
+                    ))}
+                  </div>
+                  {rating && (
+                    <input
+                      type="text"
+                      defaultValue={rating.note}
+                      aria-label="Why (optional)"
+                      placeholder="Why? (optional)"
+                      onBlur={(event) => event.target.value !== rating.note && onRate(job, rating.rating, event.target.value)}
+                      className="mt-2 w-full rounded-lg border border-ink/15 bg-white/70 px-3 py-2 text-xs text-ink"
+                    />
+                  )}
+                </fieldset>
+              )}
               <div className="max-h-64 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-ink-soft">{job.description || 'No detailed description available.'}</div>
             </div>
           </motion.div>}

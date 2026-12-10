@@ -25,7 +25,7 @@ import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
 import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
-import { buildCalibrationSet, renderRatingPage, scoreVerdicts, type CalibrationRow } from '../export/calibration.js';
+import { buildCalibrationSet, renderRatingPage, scoreVerdicts, importRatings, type CalibrationRow, type ImportedRating } from '../export/calibration.js';
 import { stripHtml } from '../sources/html.js';
 import { startWebServer } from './serve.js';
 import { watch as watchJobs } from '../watch.js';
@@ -1086,6 +1086,29 @@ program
       renameSync(`${registryPath}.tmp`, registryPath);
     }
     console.log(`${dim('->')} companies: ${Object.keys(registry).length - before} new, ${Object.keys(registry).length} classified`);
+  });
+
+program
+  .command('calibration-import <ratings>')
+  .description('Add ratings downloaded from the app ("Download ratings") to a calibration folder that calibrate-score can read')
+  .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
+  .option('--history <path>', 'an older snapshot that still has the text of rejected jobs')
+  .option('--out <dir>', 'calibration folder (kept out of git)', '.jobhopper/calibration-app')
+  .action((file: string, opts: { snapshot: string; history?: string; out: string }) => {
+    const read = <T>(path: string, fallback: T): T => (existsSync(resolve(path)) ? (JSON.parse(readFileSync(resolve(path), 'utf8')) as T) : fallback);
+    const byKey = new Map<string, CalibrationRow>();
+    for (const row of [...(opts.history ? read<CalibrationRow[]>(opts.history, []) : []), ...read<CalibrationRow[]>(opts.snapshot, [])]) byKey.set(`${row.source}:${row.external_id}`, row);
+    const out = resolve(opts.out);
+    // Earlier imports stay: this file's answers come last, so they win for a job answered twice.
+    const earlier = read<ImportedRating[]>(join(out, 'ratings.json'), []);
+    const earlierSet = read<CalibrationRow[]>(join(out, 'set.json'), []);
+    for (const row of earlierSet) if (!byKey.has(`${row.source}:${row.external_id}`)) byKey.set(`${row.source}:${row.external_id}`, row);
+    const merged = importRatings([...byKey.values()], [...earlier, ...read<ImportedRating[]>(file, [])]);
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'set.json'), `${JSON.stringify(merged.set, null, 2)}\n`, 'utf8');
+    writeFileSync(join(out, 'ratings.json'), `${JSON.stringify(merged.ratings, null, 2)}\n`, 'utf8');
+    console.log(`${dim('->')} ${merged.ratings.length} rated job(s) in ${out}${merged.skipped ? pc.yellow(` (${merged.skipped} skipped: unknown job or bad rating)`) : ''}`);
+    console.log(dim(`Measure the judge on them: jobhopper calibrate-score --dir ${opts.out}`));
   });
 
 /* ------------------------------------------------------------------ *
