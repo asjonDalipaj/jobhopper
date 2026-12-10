@@ -164,18 +164,16 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               : 'Auto-fill & apply'}
         </button>
 
-        {/* Hidden until hover/focus; always shown on touch, and a given thumb stays visible. Snapshot applied marks can't be cleared here. */}
+        {/* Hidden until hover/focus; always shown on touch, and a given thumb stays visible. Undo on a snapshot mark clears it on this device only. */}
         <div className="mt-2 flex items-center gap-2">
-          {!job.applied_at && (
-            <button
-              type="button"
-              onClick={() => onToggleApplied(job)}
-              aria-pressed={Boolean(appliedAt)}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
-            >
-              <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => onToggleApplied(job)}
+            aria-pressed={Boolean(appliedAt)}
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
+          >
+            <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
+          </button>
           <div className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this match">
             {(['up', 'down'] as const).map((value) => (
               <button
