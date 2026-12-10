@@ -151,6 +151,9 @@ neither it nor `ranker.json` enters the public repo.
 | reclassify an employer | `.jobhopper/exports/company-overrides.json` (always wins over the model) |
 | change the quick-read chips / filters | `web/src/utils/fitChips.ts`, `web/src/App.tsx` |
 | change the web UI | `web/src/` (`npm run web:dev`) |
+| change when the auto-fill review window closes | `src/apply/confirmation.ts`: one `isConfirmationText(text, baseline)` for Ashby, Lever and Greenhouse. It ignores wording already on the page when the form opened, and matches inside a negated or future sentence (`not`, `once`, `will`...) never count. Confirmation URLs are tested on the path only (`pathOf`). Other languages are not recognised yet (see the plan) |
+| change a filter, or what the board says it left out | `web/src/utils/jobFilters.ts`: `filterRules` decides what shows, `whatEachFilterHides` counts what each filter alone keeps off (the "Left out by" line). Hidden companies (`hiddenCompanies.ts`, localStorage) are applied before the rules; applied postings stay visible |
+| change the card's age or years chip | `web/src/utils/cardFacts.ts` (`relativeAge`, `yearsLabel`); undated boards show "First seen" from `first_seen` |
 | change how cards move when filtering | `web/src/utils/useFlipList.ts` (GSAP Flip, loaded on first use; reads the old positions while rendering, so its state is module-level; a card's `data-flip-id` must equal the key passed to the hook). Hover, shine and pop effects are plain CSS at the end of `web/src/index.css`; all are off under `prefers-reduced-motion` |
 | change the snapshot shape | `src/export/html.ts` + `run -j` in `src/cli/index.ts` |
 | change CI scanning | `.github/workflows/scheduled-scan.yml` |
