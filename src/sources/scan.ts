@@ -262,7 +262,7 @@ export async function scanCompanies(
   if (options.verifyBoards) {
     const { live: l, dead } = await filterLiveCompanies(companies);
     live = l;
-    deadBoards = dead.map((c) => c.name);
+    deadBoards = dead.map((c) => `${c.name} (${c.reason})`);
   }
 
   const concurrency = options.concurrency ?? 6;

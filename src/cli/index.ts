@@ -358,7 +358,7 @@ companies
     }
     if (dead.length) {
       console.log(dim('\nThese tokens did not respond — consider fixing or removing:'));
-      for (const c of dead) console.log(dim(`  ${c.name} (${c.ats}/${c.token})`));
+      for (const c of dead) console.log(dim(`  ${c.name} (${c.ats}/${c.token}): ${c.reason}`));
     }
   });
 

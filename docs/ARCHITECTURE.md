@@ -182,6 +182,8 @@ Known gap: calibration ratings of jobs that left the snapshot before eligibility
 
 `reappeared` on a snapshot row counts how often a posting was absent from its board for 2+ days beyond the gap between runs and then returned (`mergeSnapshotRows`, from `last_seen`); the app shows it as a "Vanished and came back" chip. It is a warning, never a filter.
 
+`scan --verify` checks each board first (`boardStatus`, `src/sources/verify.ts`): Workday and Workable only answer a POST, a throttled or failing server is asked once more, and each skipped board is printed with its reason (`HTTP 403`, `unreachable`, `no feed`, `bad token`). Before 2026-12-10 the Workable check was a GET (405), so all 18 Workable boards were skipped as dead in every scan.
+
 Pinpoint and BambooHR (added 2026-12-10) follow the standard adapter shape. Pinpoint's feed has no posting dates, so `pinpoint` joins `UNDATED_SOURCES` with SuccessFactors (age comes from `first_seen`). BambooHR's list has neither text nor dates, so `bamboohrJobs` reads the detail of relevant-titled roles only (40 reads, 2 minutes); a posting whose detail fails is left out, never stored dateless, and the board reports `capped`.
 
 SuccessFactors is the weakest source (3% strong or fair): its feeds are local employer offices, mostly hybrid. `isLowYieldTitle` (`src/market.ts`) drops, for that source only and before the judge is paid, the title families that produced no strong or fair role in the measured sample (devops, security, qa/test, embedded, Dutch 'ontwikkelaar'). Re-measure with `board-roi` before widening it.

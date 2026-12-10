@@ -65,6 +65,9 @@ export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
  * Verified live: returns structured country/city per posting.
  */
+/** The list request body; the board check in verify.ts sends the same one. */
+export const WORKABLE_BODY = { query: '', location: [], department: [], worktype: [], remote: [] };
+
 export const workable: JobSource = {
   name: 'workable',
   async fetchCompany(company) {
@@ -72,7 +75,7 @@ export const workable: JobSource = {
     const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
-      body: JSON.stringify({ query: '', location: [], department: [], worktype: [], remote: [] }),
+      body: JSON.stringify(WORKABLE_BODY),
     });
     if (!res.ok) {
       throw new Error(`workable(${company.name}): HTTP ${res.status}`);
