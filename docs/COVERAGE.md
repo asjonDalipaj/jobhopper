@@ -979,3 +979,26 @@ Both reviewers ran on the feature and the first version was wrong in ways the ha
 | RoomRounds | Independent Account Executive | New York |
 
 YC still contributes zero: inside a two-day window its only fresh postings were India-remote.
+
+## The hiring.cafe search study: a board-discovery routine (2026-12-10)
+
+Searching their index while logged in, reading only result lists and company links (never apply or save), is a repeatable way to find boards we lack.
+
+**Routine.** (1) Run a search in a visible browser; the state is in the URL as `searchState=<json>` (location type, workplace types, `searchQuery`). (2) Click the numbered page links, not a "more" button: the cap is 10 pages of about 40 jobs, so one search yields at most about 400. (3) Read the company domain from each card's `/org/<domain>` link (walk up the card's parents to find it). (4) Drop domains whose name is already in `DEFAULT_COMPANIES`. (5) `scripts/probe-careers.mjs --hosts` to find the careers page, with `OUT` pointed at a scratch file so the committed export is not overwritten. (6) `scripts/fingerprint-careers.mjs` to name the ATS and token; pages that load their board client-side need `--browser`. (7) `verifyCompanyBoard` for each pair; reject any whose token does not resemble the company (Gcore resolved to `ni`, National Instruments). (8) Register, run the tests, commit.
+
+**Measured.**
+
+| Search | Their jobs | New companies vs earlier searches |
+|---|---|---|
+| software engineer, remote Europe | 3,749 | first pass |
+| software engineer, Italy | 1,000+ | 79% |
+| software engineer, Spain | | 57% |
+| AI engineer, Europe | | 46% |
+| TypeScript, Europe | | 28% |
+| SRE / observability / Node.js, Europe | | 15-26% |
+
+- Role keywords over Europe-remote saturate quickly; country searches (Italy, Spain) keep producing. Italian-language and Netherlands passes are untried.
+- Funnel: 1,092 companies in the first eight searches, 7% already ours; 864 new domains probed gave 320 careers pages, 96 board references, 55 live. A second set of eight searches gave 493 more domains, 163 careers pages, 42 live. A browser pass over pages with no static ATS gave 18 more.
+- 133 boards registered in four batches (registry 532). About 220 careers pages stay unidentified.
+- Custom careers sites with no ATS: of 34, only 2 expose job pages through a sitemap with JobPosting JSON-LD. A generic reader is not worth building; add such companies one at a time.
+- Their public tracker (7,261 submissions) shows their rules: agencies, consulting shops, non-English boards and boards with no per-job URL are rejected, and many non-US employers are deferred. Their European coverage is thin by design.
