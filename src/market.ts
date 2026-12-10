@@ -160,7 +160,7 @@ export function matchesCountry(location: string | null | undefined, country: str
  * Sources whose feeds carry no posting date at all. Kept here because the purge
  * runs without a source adapter in hand; the scan gate reads the same set.
  */
-export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors']);
+export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors', 'pinpoint']);
 
 /** The first target country a location names, or null. */
 export function targetCountryOf(location: string | null | undefined): TargetCountry | null {

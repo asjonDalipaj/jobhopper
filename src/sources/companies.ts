@@ -1,4 +1,4 @@
-export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors';
+export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr';
 
 export interface CompanyEntry {
   name: string;
@@ -26,6 +26,12 @@ function as(name: string, token: string): CompanyEntry {
 }
 function wd(name: string, tenant: string, shard: string, site: string): CompanyEntry {
   return { name, ats: 'workday', token: `${tenant}|${shard}|${site}` };
+}
+function pp(name: string, token: string): CompanyEntry {
+  return { name, ats: 'pinpoint', token };
+}
+function bb(name: string, token: string): CompanyEntry {
+  return { name, ats: 'bamboohr', token };
 }
 function rc(name: string, token: string): CompanyEntry {
   return { name, ats: 'recruitee', token };
@@ -513,6 +519,16 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   gh('Traxion', 'workattraxion'),
   gh('Zenrows', 'zenrows'),
   sr('Westerndigital', 'westerndigital'),
+
+  // Pinpoint and BambooHR boards found by reading the embed URLs in careers pages, verified live 2026-12-10.
+  pp('Surrealdb', 'surrealdb'),
+  pp('Infor', 'infor'),
+  pp('Nasstar', 'nasstar'),
+  bb('Beqom', 'beqom'),
+  bb('Webinterpret', 'webinterpret'),
+  bb('Bibliu', 'bibliu'),
+  bb('Contextlabs', 'contextlabs'),
+  bb('Deus Ex Mechanes', 'deusexmachina'),
 
   // SuccessFactors, screened 2026-11-30 -------------------------------------------
   // 88 of 92 candidate hosts served a feed (4 returned 404). Together they list

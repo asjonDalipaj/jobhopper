@@ -17,6 +17,9 @@ const USABLE_STATUS_PREFIXES = ['Supported/Already Live', 'Missing Jobs'];
  * Detect a supported ATS and its board token from a careers URL.
  * Returns null for unsupported platforms (e.g. Workday, Personio).
  */
+/** Labels the ATS vendors use for their own marketing and app hosts. */
+const VENDOR_SITES = new Set(['www', 'app', 'api', 'help', 'support', 'resources', 'developers', 'login', 'marketplace', 'documentation', 'trust', 'community', 'blog', 'status', 'cdn']);
+
 export function parseAtsUrl(url: string): { ats: AtsKind; token: string } | null {
   let parsed: URL;
   try {
@@ -29,6 +32,11 @@ export function parseAtsUrl(url: string): { ats: AtsKind; token: string } | null
   // Subdomain-hosted ATSes carry the company token in the host label, so they
   // must not require a path segment (root URLs like https://x.recruitee.com/).
   if (host.endsWith('.teamtailor.com')) return { ats: 'teamtailor', token: host.slice(0, -'.teamtailor.com'.length) };
+  for (const [ats, suffix] of [['pinpoint', '.pinpointhq.com'], ['bamboohr', '.bamboohr.com']] as const) {
+    // The vendor's own site (www., resources., login.) and nested hosts are not boards.
+    const label = host.endsWith(suffix) ? host.slice(0, -suffix.length) : '';
+    if (label) return label.includes('.') || VENDOR_SITES.has(label) ? null : { ats, token: label };
+  }
   if (host.endsWith('.recruitee.com')) return { ats: 'recruitee', token: host.slice(0, -'.recruitee.com'.length) };
 
   // Path-hosted ATSes carry the company token as the first path segment.

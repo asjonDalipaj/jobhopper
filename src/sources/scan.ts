@@ -8,6 +8,8 @@ import { workable } from './workable.js';
 import { teamtailor } from './teamtailor.js';
 import { personio } from './personio.js';
 import { recruitee } from './recruitee.js';
+import { pinpoint } from './pinpoint.js';
+import { bamboohr } from './bamboohr.js';
 import { smartrecruiters } from './smartrecruiters.js';
 import { workday } from './workday.js';
 import { successfactors } from './successfactors.js';
@@ -33,6 +35,8 @@ const SOURCES: Record<string, JobSource> = {
   teamtailor,
   personio,
   recruitee,
+  pinpoint,
+  bamboohr,
   smartrecruiters,
   workday,
   successfactors,

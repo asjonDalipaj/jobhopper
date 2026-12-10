@@ -16,7 +16,7 @@ export type LogoIndex = Record<string, LogoEntry>;
 /** Job-board hosts: the URL names the board, not the employer. */
 const BOARD_HOSTS = [
   'ashbyhq.com', 'greenhouse.io', 'lever.co', 'smartrecruiters.com', 'myworkdayjobs.com', 'teamtailor.com',
-  'recruitee.com', 'workable.com', 'jobviewtrack.com', 'careerjet.com', 'jooble.org', 'successfactors.com', 'successfactors.eu', 'cloud.sap',
+  'recruitee.com', 'pinpointhq.com', 'bamboohr.com', 'workable.com', 'jobviewtrack.com', 'careerjet.com', 'jooble.org', 'successfactors.com', 'successfactors.eu', 'cloud.sap',
   // Multi-employer sites: a job's URL names the site, not the company.
   'europa.eu', 'remoteok.com', 'remotive.com', 'wellfound.com', 'workatastartup.com', 'ycombinator.com', 'werkenvoornederland.nl',
 ];

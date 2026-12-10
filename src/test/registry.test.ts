@@ -17,3 +17,8 @@ test('the boards found through a competitor search on 2026-12-10 are registered'
   const have = new Set(DEFAULT_COMPANIES.map((c) => `${c.ats}:${c.token}`));
   for (const key of ['ashby:paddle', 'greenhouse:ledgy', 'lever:logz', 'ashby:neuralconcept', 'workday:elekta|wd3|Elekta_Careers']) assert.ok(have.has(key), key);
 });
+
+test('the Pinpoint and BambooHR boards found on 2026-12-11 are registered', () => {
+  const have = new Set(DEFAULT_COMPANIES.map((c) => `${c.ats}:${c.token}`));
+  for (const key of ['pinpoint:surrealdb', 'pinpoint:infor', 'bamboohr:beqom', 'bamboohr:webinterpret']) assert.ok(have.has(key), key);
+});

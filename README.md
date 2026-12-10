@@ -23,8 +23,8 @@ and it's yours.
 
 ## What you get
 
-- **A curated company index.** ~200 live-verified employers on Greenhouse,
-  Lever, Ashby, Workable, Teamtailor, Personio, Recruitee, SmartRecruiters, Workday and
+- **A curated company index.** ~540 live-verified employers on Greenhouse,
+  Lever, Ashby, Workable, Teamtailor, Personio, Recruitee, SmartRecruiters, Pinpoint, BambooHR, Workday and
   SuccessFactors,
   plus Italian boards imported from the open JobHive dataset (see
   [Company discovery](docs/COMPANY-INDEX.md)).
@@ -257,6 +257,8 @@ wk('Acme', 'acme'),        // Workable
 tt('Acme', 'acme'),        // Teamtailor
 pe('Acme', 'acme'),        // Personio (the acme in acme.jobs.personio.de)
 rc('Acme', 'acme'),        // Recruitee
+pp('Acme', 'acme'),        // Pinpoint (acme.pinpointhq.com)
+bb('Acme', 'acme'),        // BambooHR (acme.bamboohr.com)
 sr('Acme', 'acme'),        // SmartRecruiters
 wd('Acme', 'acme', 'wd5', 'Careers'), // Workday
 ```
