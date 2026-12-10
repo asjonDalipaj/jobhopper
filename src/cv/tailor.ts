@@ -9,6 +9,7 @@ import { stripHtml } from '../sources/html.js';
 import type { CvDocument } from './schema.js';
 import { normalizeLine } from './schema.js';
 import type { TailorPlan } from './render.js';
+import { lintText } from './lint.js';
 
 const MAX_JD_CHARS = 9000;
 
@@ -49,7 +50,9 @@ Hard rules:
 - Select, do not dump: return at most 5 bullets for the most recent employer, at most 3 for each older one. Drop bullets that do not speak to this posting.
 - headline and summary may be re-worded, but only from facts in the CV. If the posting asks for something the CV lacks, leave it out rather than implying it.
 - Never use em dashes or en dashes. Use commas, periods, colons or parentheses.
-- Plain verbs. No "leverage", "spearheaded", "passionate", "robust", "seamless", "showcase".
+- Plain verbs. Never use: leverage, spearhead, passionate, robust, seamless, showcase, dynamic, results-driven, cutting-edge, meticulous, delve, furthermore, "proven track record", "team player", "responsible for".
+- Durations: say "ten years" only as the CV's own summary does. Never compute another number of years. Do not claim to be "now focused on" or "moving into" the posting's domain: say what the candidate has done, and let the posting speak for itself.
+- Be specific: the summary names at least one concrete system, tool or change that is in the CV. No "where X, Y and Z meet" lines and no lists of three abstract nouns.
 - Reply with only the JSON object. No markdown fences, no commentary.`;
 
 export function buildTailorPrompt(job: TailorJob, doc: CvDocument): string {
@@ -193,6 +196,19 @@ function parseJsonObject(raw: string): unknown {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+/** The second-pass prompt for a headline and summary that still read as boilerplate; null when they are clean. */
+export function rewriteRequest(plan: { headline?: string; summary?: string }): string | null {
+  const hits = [...new Set(lintText(`${plan.headline ?? ''} ${plan.summary ?? ''}`))];
+  if (!hits.length) return null;
+  return [
+    `This headline and summary read as boilerplate (${hits.join(', ')}). Rewrite them in plainer, more specific words.`,
+    'Keep every fact, and add none. Say what the candidate did, with the system or tool named as the CV names it. No em or en dashes.',
+    `Headline: ${plan.headline ?? ''}`,
+    `Summary: ${plan.summary ?? ''}`,
+    'Respond with JSON only: {"headline": "...", "summary": "..."}',
+  ].join('\n');
+}
+
 export async function tailorCv(job: TailorJob, doc: CvDocument, options: { model?: string } = {}): Promise<TailorResult> {
   const { content, model } = await chatJson({
     messages: [
@@ -203,7 +219,24 @@ export async function tailorCv(job: TailorJob, doc: CvDocument, options: { model
     model: options.model,
   });
   const parsed = parseJsonObject(content) as Record<string, unknown>;
-  const { plan, errors, fixes } = validatePlan(parsed, doc);
+  let { plan, errors, fixes } = validatePlan(parsed, doc);
+
+  // One second pass: a headline or summary with boilerplate is rewritten once, then flagged if it still has any.
+  const request = rewriteRequest(plan);
+  if (request) {
+    try {
+      const again = await chatJson({ messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: request }], temperature: 0.2, model: options.model });
+      const rewritten = validatePlan({ ...parsed, ...(parseJsonObject(again.content) as Record<string, unknown>) }, doc);
+      if (rewriteRequest(rewritten.plan) === null) {
+        plan = rewritten.plan;
+        fixes = [...fixes, ...rewritten.fixes, 'headline and summary rewritten once to remove boilerplate'];
+      } else {
+        errors = [...errors, 'headline or summary still reads as boilerplate after one rewrite'];
+      }
+    } catch {
+      errors = [...errors, 'second pass failed; headline and summary kept as drafted'];
+    }
+  }
 
   return {
     plan,

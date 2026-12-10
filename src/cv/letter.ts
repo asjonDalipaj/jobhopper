@@ -9,6 +9,7 @@ import { chatJson } from '../judge/client.js';
 import { getPaths } from '../storage/paths.js';
 import { stripHtml } from '../sources/html.js';
 import type { CvDocument } from './schema.js';
+import { lintText } from './lint.js';
 import type { TailorPlan } from './render.js';
 import type { TailorJob } from './tailor.js';
 
@@ -86,27 +87,8 @@ Rules:
 - If a VOICE SAMPLE is given, write the way it sounds. A small personal detail is welcome when the CV or the sample supports it; never invent one.
 - Do not restate the CV. Do not mention "this letter".`;
 
-const CLICHES: Array<[RegExp, string]> = [
-  [/at the intersection/i, 'marketing construction'],
-  [/\bconverged\b/i, 'marketing construction'],
-  [/\bpassionate\b/i, 'banned word'],
-  [/\b(leverag(e|ed|es|ing)|spearhead(ed|s|ing)?|results-driven|cutting-edge|meticulous(ly)?|delv(e|ed|es|ing)|furthermore)\b/i, 'banned word'],
-  [/in today['’]?s (fast[- ]paced|world)/i, 'cliche'],
-  [/\bnot just\b[^.]{0,60}(,? but also\b|, it['’]?s\b|, it is\b)/i, 'not-just-but construction'],
-  [/let that sink in/i, 'dramatic closer'],
-  [/\bseamless(ly)?\b/i, 'banned word'],
-  [/\brobust\b/i, 'banned word'],
-  [/\bshowcase\b/i, 'banned word'],
-  [/\bdynamic\b/i, 'banned word'],
-  [/proven track record/i, 'cliche'],
-  [/aligns with/i, 'cliche'],
-  [/\bexcited\b/i, 'cliche'],
-];
-
 /** Cheap style pass the fact gate cannot do. Warnings only. */
-export function lintLetter(text: string): string[] {
-  return CLICHES.filter(([pattern]) => pattern.test(text)).map(([, reason]) => reason);
-}
+export const lintLetter = lintText;
 
 function repairDashes(value: string): { text: string; fixed: boolean } {
   if (!/[—–]/.test(value)) return { text: value, fixed: false };

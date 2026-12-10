@@ -36,6 +36,7 @@ import { parseCv } from '../cv/schema.js';
 import { renderCvPdf } from '../cv/render.js';
 import { checkFacts } from '../cv/facts.js';
 import { tailorCv } from '../cv/tailor.js';
+import { lintCvDocument } from '../cv/lint.js';
 import { artifactStem } from '../cv/text.js';
 import { writeCoverLetter, lintLetter } from '../cv/letter.js';
 import { renderLetterPdf } from '../cv/letter-render.js';
@@ -1534,6 +1535,14 @@ async function askVerificationCode(): Promise<string> {
     rl.close();
   }
 }
+
+cv.command('lint')
+  .description('Flag boilerplate words and constructions in profile/cv.json (summary and every bullet)')
+  .action(() => {
+    const findings = lintCvDocument(loadCv());
+    for (const f of findings) console.log(`${pc.yellow(f.where)}: ${f.issues.join(', ')}`);
+    console.log(findings.length ? `${findings.length} place(s) to reword.` : pc.green('No boilerplate found.'));
+  });
 
 cv.command('letter <id>')
   .description('Write the cover letter for a stored posting next to its tailored CV')
