@@ -57,6 +57,8 @@ export interface Job {
     seniority: 'junior' | 'mid' | 'senior' | 'staff' | 'lead' | 'manager' | null;
   } | null;
   extraction_model?: string | null;
+  /** 0-100 from the private learned re-ranker; absent when no model was trained. */
+  learned?: number | null;
 }
 
 export interface FilterState {
@@ -80,5 +82,5 @@ export interface FilterState {
   /** Max stated years of experience ('' = any); unknown years are kept. */
   maxYears: string;
   /** 'newest' = by posting date; 'score' = best fit first. */
-  sort: 'newest' | 'score';
+  sort: 'newest' | 'score' | 'learned';
 }

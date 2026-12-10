@@ -315,7 +315,7 @@ export function App() {
 
   // `jobs` is already newest-first and Array.sort is stable, so equal scores stay in date order.
   const rankedJobs = useMemo(
-    () => (filters.sort === 'score' ? [...filteredJobs].sort((a, b) => fitOf(b) - fitOf(a)) : filteredJobs),
+    () => (filters.sort === 'score' ? [...filteredJobs].sort((a, b) => fitOf(b) - fitOf(a)) : filters.sort === 'learned' ? [...filteredJobs].sort((a, b) => (b.learned ?? -1) - (a.learned ?? -1) || fitOf(b) - fitOf(a)) : filteredJobs),
     [filteredJobs, filters.sort],
   );
 
@@ -483,7 +483,7 @@ export function App() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
-                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length} · {filters.sort === 'score' ? 'best fit first' : 'newest first'}</p>
+                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
                 {prepProbed && prepBase === null && (
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
                 )}
@@ -495,6 +495,7 @@ export function App() {
                 <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
                   <option value="newest">Newest</option>
                   <option value="score">Best fit</option>
+                  {jobs.some((job) => job.learned != null) && <option value="learned">Learned order (experimental)</option>}
                 </select>
               </label>
               {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}

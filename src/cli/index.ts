@@ -24,6 +24,7 @@ import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
+import { FEATURES, learnedScore, trainRanker, type RankerModel, type RankRow } from '../ranker.js';
 import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
 import { buildCalibrationSet, renderRatingPage, scoreVerdicts, importRatings, type CalibrationRow, type ImportedRating } from '../export/calibration.js';
 import { stripHtml } from '../sources/html.js';
@@ -977,7 +978,12 @@ program
       const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
       const logoIndex = readLogoIndex(join(dirname(jsonPath), 'logos', 'index.json'));
       const registry = readJson<CompanyRegistry>(join(dirname(jsonPath), 'companies.json'), {});
-      const merged = groupRows(flagThinRows(shown)).map((row) => attachClass({ ...row, logo: logoFile(logoIndex, row.company) }, registry));
+      const ranker = readJson<RankerModel | null>(join(getPaths().profileDir, 'ranker.json'), null);
+      const merged = groupRows(flagThinRows(shown)).map((row) => {
+        const classed = attachClass({ ...row, logo: logoFile(logoIndex, row.company) }, registry);
+        // The learned order is private (weights come from the profile); without a model rows carry none.
+        return ranker ? { ...classed, learned: row.verdict ? learnedScore(ranker, classed as RankRow) : null } : classed;
+      });
       exportJobsToJsonFile(merged, jsonPath);
       exportJobsToJsonFile(ledger, ledgerPath);
       writeFileSync(join(dirname(jsonPath), 'summary.json'), `${JSON.stringify({ listed: merged.length, rejected: ledger.length }, null, 2)}\n`, 'utf8');
@@ -1117,6 +1123,38 @@ program
     writeFileSync(join(out, 'ratings.json'), `${JSON.stringify(merged.ratings, null, 2)}\n`, 'utf8');
     console.log(`${dim('->')} ${merged.ratings.length} rated job(s) in ${out}${merged.skipped ? pc.yellow(` (${merged.skipped} skipped: unknown job or bad rating)`) : ''}`);
     console.log(dim(`Measure the judge on them: jobhopper calibrate-score --dir ${opts.out}`));
+  });
+
+program
+  .command('train-ranker')
+  .description('Train the tiny re-ranker on your hand ratings; it replaces the old one only if it beats the judge on held-out ratings')
+  .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
+  .option('--dirs <list>', 'calibration folders holding set.json and ratings.json, comma separated', '.jobhopper/calibration,.jobhopper/calibration-2,.jobhopper/calibration-app')
+  .action((opts: { snapshot: string; dirs: string }) => {
+    const read = <T>(path: string, fallback: T): T => (existsSync(resolve(path)) ? (JSON.parse(readFileSync(resolve(path), 'utf8')) as T) : fallback);
+    type Keyed = RankRow & { source: string; external_id: string };
+    const rows = new Map<string, Keyed>();
+    const levels = new Map<string, number>();
+    const LEVELS: Record<string, number> = { no: 0, weak: 1, fair: 2, strong: 3 };
+    for (const dir of opts.dirs.split(',')) {
+      for (const row of read<Keyed[]>(join(dir, 'set.json'), [])) rows.set(`${row.source}:${row.external_id}`, row);
+      for (const r of read<Array<{ job: string; rating: string | null }>>(join(dir, 'ratings.json'), [])) if (r.rating && Object.hasOwn(LEVELS, r.rating)) levels.set(r.job, LEVELS[r.rating]!);
+    }
+    // The current snapshot has the freshest score and facts; a set row only covers a job that left it.
+    for (const row of read<Keyed[]>(opts.snapshot, [])) if (levels.has(`${row.source}:${row.external_id}`)) rows.set(`${row.source}:${row.external_id}`, row);
+    const samples = [...levels].filter(([job]) => rows.has(job)).map(([job, level]) => ({ row: rows.get(job)!, level }));
+    const { model, reason } = trainRanker(samples);
+    console.log(`${samples.length} rated jobs found in ${opts.dirs}`);
+    if (!model) {
+      console.log(pc.yellow(`No new model. ${reason}`));
+      return;
+    }
+    const target = join(getPaths().profileDir, 'ranker.json');
+    writeFileSync(target, `${JSON.stringify(model, null, 2)}\n`, 'utf8');
+    console.log(pc.green(`Model saved to ${target}`));
+    console.log(`  held-out pairwise accuracy: model ${model.cv.model.toFixed(3)} vs judge ${model.cv.baseline.toFixed(3)}`);
+    for (const [i, name] of FEATURES.entries()) console.log(dim(`  ${name.padEnd(14)} ${model.weights[i]!.toFixed(2)}`));
+    console.log(dim('Re-pack the profile secret (scripts/profile-secret.sh) so CI uses it, then the next export carries a "learned" score.'));
   });
 
 /* ------------------------------------------------------------------ *
