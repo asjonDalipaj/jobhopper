@@ -11,6 +11,7 @@ import { chromium, type Page } from 'playwright-core';
 import { join } from 'node:path';
 import type { ApplyContext, ApplyResult } from './greenhouse.js';
 import { briefError } from './greenhouse.js';
+import { isConfirmationText, pathOf } from './confirmation.js';
 
 interface FieldInfo {
   id: string;
@@ -233,8 +234,6 @@ async function fillQuestions(page: Page, ctx: ApplyContext, filled: string[], mi
   }
 }
 
-const CONFIRMATION = /thank you for applying|application (has been )?(submitted|received)|thanks for applying/i;
-
 export async function applyLever(ctx: ApplyContext): Promise<ApplyResult> {
   if (ctx.submit) {
     throw new Error('Lever forms are submitted manually (hCaptcha). Use --review and click Submit yourself.');
@@ -272,6 +271,8 @@ export async function applyLever(ctx: ApplyContext): Promise<ApplyResult> {
       await page.locator('input[name="name"]').scrollIntoViewIfNeeded().catch(() => undefined);
       await page.bringToFront().catch(() => undefined);
       ctx.onReviewReady?.();
+      // The page as the form opened: wording already on it (the job ad, FAQ copy) cannot be the confirmation.
+      const baseline = await page.locator('body').innerText().catch(() => '');
       const deadline = Date.now() + 15 * 60_000;
       while (Date.now() < deadline) {
         if (page.isClosed()) {
@@ -279,7 +280,7 @@ export async function applyLever(ctx: ApplyContext): Promise<ApplyResult> {
           break;
         }
         const body = await page.locator('body').innerText().catch(() => '');
-        if (CONFIRMATION.test(body) || /\/thanks\/?/i.test(page.url())) {
+        if (isConfirmationText(body, baseline) || /\/thanks\/?/i.test(pathOf(page.url()))) {
           submitted = true;
           confirmation = 'thank you page';
           await page.screenshot({ path: join(ctx.outDir, 'submitted.png'), fullPage: true }).catch(() => undefined);

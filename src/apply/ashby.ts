@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import type { ApplyContext, ApplyResult } from './greenhouse.js';
 import { briefError } from './greenhouse.js';
 import { splitName } from './applicant.js';
+import { isConfirmationText } from './confirmation.js';
 
 interface FieldInfo {
   id: string;
@@ -51,7 +52,6 @@ export function numericAnswer(answer: string): string | null {
   return Number.isFinite(amount) ? String(Math.round(amount)) : null;
 }
 
-const CONFIRMATION = /thank you for applying|application (has been )?(submitted|received)|thanks for applying/i;
 const REVIEW_TIMEOUT_MS = 15 * 60_000;
 
 async function openApplication(page: Page, url: string): Promise<void> {
@@ -274,6 +274,8 @@ export async function applyAshby(ctx: ApplyContext): Promise<ApplyResult> {
       await page.locator('#_systemfield_name').scrollIntoViewIfNeeded().catch(() => undefined);
       await page.bringToFront().catch(() => undefined);
       ctx.onReviewReady?.();
+      // The page as the form opened: wording already on it (the job ad, FAQ copy) cannot be the confirmation.
+      const baseline = await page.locator('body').innerText().catch(() => '');
       const deadline = Date.now() + REVIEW_TIMEOUT_MS;
       while (Date.now() < deadline) {
         if (page.isClosed()) {
@@ -281,7 +283,7 @@ export async function applyAshby(ctx: ApplyContext): Promise<ApplyResult> {
           break;
         }
         const body = await page.locator('body').innerText().catch(() => '');
-        if (CONFIRMATION.test(body)) {
+        if (isConfirmationText(body, baseline)) {
           submitted = true;
           confirmation = 'thank you page';
           await page.screenshot({ path: join(ctx.outDir, 'submitted.png'), fullPage: true }).catch(() => undefined);

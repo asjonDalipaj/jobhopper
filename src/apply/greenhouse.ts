@@ -11,6 +11,7 @@ import { basename, join } from 'node:path';
 import type { CvDocument } from '../cv/schema.js';
 import type { Applicant } from './applicant.js';
 import { splitName } from './applicant.js';
+import { isConfirmationText, pathOf } from './confirmation.js';
 
 export interface ApplyContext {
   url: string;
@@ -441,7 +442,6 @@ async function requiredUnanswered(page: Page, skipIds: string[]): Promise<string
   return [...new Set([...out, ...(await requiredGroupsUnanswered(page))])].slice(0, 8);
 }
 
-const CONFIRMATION = /thank you for applying|application (has been )?(submitted|received)|thanks for applying/i;
 /** Confirmation pages often announce themselves in the path before the body settles. */
 const CONFIRMATION_URL = /(\/|_)(confirmation|thank[-_]?you|applied)(\/|$|\?)/i;
 
@@ -458,6 +458,8 @@ async function waitForOperator(
   const deadline = Date.now() + timeoutMs;
   let needsCode = false;
   let lastUrl = '';
+  let startUrl = '';
+  let baseline: string | null = null;
   const captured = async (): Promise<string> => {
     await page.screenshot({ path: join(outDir, 'submitted.png'), fullPage: true }).catch(() => {});
     return 'thank you page';
@@ -478,7 +480,11 @@ async function waitForOperator(
       }
     })();
     const body = await page.locator('body').innerText().catch(() => '');
-    if (CONFIRMATION.test(body) || CONFIRMATION_URL.test(lastUrl)) {
+    // The first look is the form as it opened: wording or a path already there is not the confirmation.
+    baseline ??= body;
+    startUrl ||= lastUrl;
+    const movedToConfirmation = lastUrl !== startUrl && CONFIRMATION_URL.test(pathOf(lastUrl));
+    if (isConfirmationText(body, baseline) || movedToConfirmation) {
       return { submitted: true, needsCode, confirmation: await captured() };
     }
     if (/verification code/i.test(body)) needsCode = true;
@@ -730,7 +736,7 @@ export async function applyGreenhouse(ctx: ApplyContext): Promise<ApplyResult> {
       }
 
       const after = await page.locator('body').innerText();
-      submitted = /thank you for applying|application (has been )?(submitted|received)/i.test(after);
+      submitted = isConfirmationText(after);
       confirmation = submitted ? 'thank you page' : needsCode ? 'waiting for verification code' : 'no confirmation detected';
       await page.screenshot({ path: join(ctx.outDir, 'submitted.png'), fullPage: true });
     }
