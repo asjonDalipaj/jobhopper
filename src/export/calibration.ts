@@ -168,6 +168,8 @@ export interface ImportedRating {
   job: string;
   rating: string;
   note?: string;
+  /** When it was given (ISO). Ratings without one count as oldest. */
+  at?: string;
 }
 
 /**
@@ -175,16 +177,18 @@ export interface ImportedRating {
  * name (so the judge can be run on them again) and one clean rating per job, the last one given.
  * Unknown jobs and ratings outside the four levels are counted, not kept.
  */
-export function importRatings<T extends CalibrationRow>(rows: T[], given: ImportedRating[]): { set: T[]; ratings: Array<{ job: string; rating: string; note: string }>; skipped: number } {
+export function importRatings<T extends CalibrationRow>(rows: T[], given: ImportedRating[]): { set: T[]; ratings: Array<{ job: string; rating: string; note: string; at?: string }>; skipped: number } {
   const byKey = new Map(rows.map((r) => [`${r.source}:${r.external_id}`, r]));
-  const latest = new Map<string, { job: string; rating: string; note: string }>();
+  const latest = new Map<string, { job: string; rating: string; note: string; at?: string }>();
   let skipped = 0;
-  for (const r of Array.isArray(given) ? given : []) {
+  // Oldest first, so the newest answer wins whatever order the files were merged in; a stable sort keeps file order among equals.
+  const ordered = (Array.isArray(given) ? given : []).map((r, i) => ({ r, i })).sort((a, b) => String(a.r?.at ?? '').localeCompare(String(b.r?.at ?? '')) || a.i - b.i).map(({ r }) => r);
+  for (const r of ordered) {
     if (typeof r?.job !== 'string' || !byKey.has(r.job) || typeof r.rating !== 'string' || !Object.hasOwn(LEVEL, r.rating)) {
       skipped++;
       continue;
     }
-    latest.set(r.job, { job: r.job, rating: r.rating, note: typeof r.note === 'string' ? r.note : '' });
+    latest.set(r.job, { job: r.job, rating: r.rating, note: typeof r.note === 'string' ? r.note : '', ...(typeof r.at === 'string' ? { at: r.at } : {}) });
   }
   return { set: [...latest.keys()].map((key) => byKey.get(key)!), ratings: [...latest.values()], skipped };
 }

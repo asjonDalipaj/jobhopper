@@ -63,5 +63,5 @@ export const ASK_TEXT: Record<AskReason, string> = {
 };
 
 /** The download: the same `{ job, rating, note }` entries the calibration ratings file holds. */
-export const ratingsExport = (ratings: RatingMap): Array<{ job: string; rating: Rating; note: string }> =>
-  Object.entries(ratings).map(([job, { rating, note }]) => ({ job, rating, note }));
+export const ratingsExport = (ratings: RatingMap): Array<{ job: string; rating: Rating; note: string; at: string }> =>
+  Object.entries(ratings).map(([job, { rating, note, at }]) => ({ job, rating, note, at }));

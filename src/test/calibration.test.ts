@@ -127,3 +127,14 @@ test('a malformed ratings file is counted as skipped, never thrown on', () => {
   assert.deepEqual(out.ratings, [{ job: key, rating: 'fair', note: '' }]);
   assert.equal(out.skipped, 2);
 });
+
+test('the newest in-app answer wins whatever order the files are merged in', () => {
+  const [a] = many('fair', 1);
+  const key = `${a!.source}:${a!.external_id}`;
+  const newer = { job: key, rating: 'strong', note: 'now', at: '2026-12-10T10:00:00Z' };
+  const older = { job: key, rating: 'weak', note: 'then', at: '2026-12-01T10:00:00Z' };
+  assert.equal(importRatings([a!], [newer, older]).ratings[0]?.rating, 'strong');
+  assert.equal(importRatings([a!], [older, newer]).ratings[0]?.rating, 'strong');
+  // A rating with no time (an old file) never beats a dated one.
+  assert.equal(importRatings([a!], [newer, { job: key, rating: 'no', note: '' }]).ratings[0]?.rating, 'strong');
+});
