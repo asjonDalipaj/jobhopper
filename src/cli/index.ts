@@ -24,7 +24,7 @@ import { isJudgeable } from '../market.js';
 import { groupRows } from '../export/group.js';
 import { splitRejected, mergeLedger, type LedgerEntry } from '../export/rejected.js';
 import { resolveLogos, logoFile, isPng, type LogoIndex } from '../export/logos.js';
-import { FEATURES, learnedScore, trainRanker, type RankerModel, type RankRow } from '../ranker.js';
+import { FEATURES, trainRanker, type RankerModel, type RankRow } from '../ranker.js';
 import { resolveCompanies, attachClass, type CompanyRegistry, type CompanyClass } from '../export/companies.js';
 import { buildCalibrationSet, renderRatingPage, scoreVerdicts, importRatings, type CalibrationRow, type ImportedRating } from '../export/calibration.js';
 import { stripHtml } from '../sources/html.js';
@@ -978,14 +978,11 @@ program
       const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
       const logoIndex = readLogoIndex(join(dirname(jsonPath), 'logos', 'index.json'));
       const registry = readJson<CompanyRegistry>(join(dirname(jsonPath), 'companies.json'), {});
-      const ranker = readJson<RankerModel | null>(join(getPaths().profileDir, 'ranker.json'), null);
+      // The learned order stays on this machine (the local server adds it on the fly): a per-row score is a
+      // function of public fields, so publishing it would let anyone fit the private weights back.
       const merged = groupRows(flagThinRows(shown)).map((row) => {
-        // A learned score carried over from an older snapshot is dropped: it is recomputed or absent.
-        const { learned: _stale, ...current } = row as typeof row & { learned?: number | null };
-        const classed = attachClass({ ...current, logo: logoFile(logoIndex, row.company) }, registry);
-        // The weights are private, but the score is a function of public fields: a few hundred rows
-        // would let anyone fit the weights back. It only ships when a model is packed into the profile secret.
-        return ranker ? { ...classed, learned: row.verdict ? learnedScore(ranker, classed as RankRow) : null } : classed;
+        const { learned: _local, ...current } = row as typeof row & { learned?: number | null };
+        return attachClass({ ...current, logo: logoFile(logoIndex, row.company) }, registry);
       });
       exportJobsToJsonFile(merged, jsonPath);
       exportJobsToJsonFile(ledger, ledgerPath);
@@ -1172,7 +1169,7 @@ program
     console.log(pc.green(`Model saved to ${target}`));
     console.log(`  held-out pairwise accuracy: model ${model.cv.model.toFixed(3)} vs judge ${model.cv.baseline.toFixed(3)}`);
     for (const [i, name] of FEATURES.entries()) console.log(dim(`  ${name.padEnd(14)} ${model.weights[i]!.toFixed(2)}`));
-    console.log(dim('Re-pack the profile secret (scripts/profile-secret.sh) so CI uses it, then the next export carries a "learned" score.'));
+    console.log(dim('The model stays on this machine: `jobhopper ui` adds a "learned" score to the board it serves. CI and the public snapshot never carry it.'));
   });
 
 /* ------------------------------------------------------------------ *
@@ -1185,7 +1182,7 @@ program
   .option('--history <path>', 'an older snapshot that still has the text of rejected jobs')
   .option('--out <dir>', 'output folder (kept out of git)', '.jobhopper/calibration')
   .option('--seed <n>', 'sampling seed', '1')
-  .option('--exclude <path>', 'a set.json from an earlier batch whose jobs must not be sampled again')
+  .option('--exclude <path>', 'set.json file(s) from earlier batches (comma separated) whose jobs must not be sampled again')
   .option('--applied <n>', 'how many applied jobs to include', '17')
   .option('--sizes <list>', 'strong,fair,weak,no sample sizes', '6,12,12,13')
   .action((opts: { snapshot: string; history?: string; out: string; seed: string; exclude?: string; applied: string; sizes: string }) => {
@@ -1199,7 +1196,7 @@ program
       process.exit(1);
     }
     const [strong = 0, fair = 0, weak = 0, no = 0] = sizes;
-    const exclude = new Set(opts.exclude ? load(opts.exclude).map((row) => `${row.source}:${row.external_id}`) : []);
+    const exclude = new Set((opts.exclude ?? '').split(',').filter(Boolean).flatMap((path) => load(path)).map((row) => `${row.source}:${row.external_id}`));
     const set = buildCalibrationSet([...byKey.values()], { applied: Number(opts.applied), perBucket: { strong, fair, weak, no }, seed: Number(opts.seed), exclude });
     const out = resolve(opts.out);
     mkdirSync(out, { recursive: true });

@@ -5,6 +5,8 @@ import pc from 'picocolors';
 import { getJobByExternal, listJobs, setJobApplied } from '../db/jobs-repo.js';
 import { activeRun, artifactDir, finishedPreps, getPrepRun, hasDisplay, jobFromPayload, latestPrep, startPrep, type PrepStepId } from '../apply/prep.js';
 import { apiJobRow } from '../export/html.js';
+import { learnedScore, type RankerModel, type RankRow } from '../ranker.js';
+import { getPaths } from '../storage/paths.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -35,6 +37,18 @@ function originAllowed(origin: string | undefined): boolean {
   if (!origin) return true;
   if (origin === HOSTED_ORIGIN) return true;
   return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+
+/** The private learned order, added only here: the model is in the local profile folder and never leaves it. */
+function withLearned(rows: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  const file = join(getPaths().profileDir, 'ranker.json');
+  if (!existsSync(file)) return rows;
+  try {
+    const model = JSON.parse(readFileSync(file, 'utf8')) as RankerModel;
+    return rows.map((row) => ({ ...row, learned: row['verdict'] ? learnedScore(model, row as RankRow) : null }));
+  } catch {
+    return rows;
+  }
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -134,7 +148,11 @@ export function startWebServer(port = 3333): void {
         : distCopy;
       if (existsSync(target)) {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(readFileSync(target));
+        try {
+          res.end(JSON.stringify(withLearned(JSON.parse(readFileSync(target, 'utf8')) as Array<Record<string, unknown>>)));
+        } catch {
+          res.end(readFileSync(target));
+        }
         return;
       }
     }
@@ -155,7 +173,7 @@ export function startWebServer(port = 3333): void {
         // sent JSON strings, which blanked the whole board on `.map`.
         const cleaned = source.map(apiJobRow);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify(cleaned));
+        res.end(JSON.stringify(withLearned(cleaned as unknown as Array<Record<string, unknown>>)));
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Internal database error';
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });

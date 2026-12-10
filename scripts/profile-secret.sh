@@ -14,8 +14,7 @@ dir=".jobhopper/profile"
 files=(cv.txt preferences.md constraints.md background.md)
 # rubric.md is optional: packed when present.
 [ -f "$dir/rubric.md" ] && files+=(rubric.md)
-# ranker.json (the learned re-ranker, from `jobhopper train-ranker`) is optional too: packed when present.
-[ -f "$dir/ranker.json" ] && files+=(ranker.json)
+# ranker.json (from `jobhopper train-ranker`) is deliberately NOT packed: the learned order stays on this machine.
 for f in "${files[@]}"; do
   [ -f "$dir/$f" ] || { echo "missing $dir/$f" >&2; exit 1; }
 done

@@ -350,9 +350,10 @@ Tests are fixture-driven and live in `src/test/`; they cover the pure seams
   (`jobhopper.db`, `profile/`).
 - Outbound traffic: public ATS/aggregator APIs on `scan`, and
   [openrouter.ai](https://openrouter.ai) on `judge` (your key, your profile).
-- The repository is public; your profile is not. `rubric.md` (your calibrated examples), `ranker.json`
-  and the calibration folders stay in `.jobhopper/profile/` and `.jobhopper/calibration*` (git-ignored) and
-  reach CI only through the `JOBHOPPER_PROFILE_B64` secret (`scripts/profile-secret.sh`).
+- The repository is public; your profile is not. `rubric.md` (your calibrated examples) and the calibration
+  folders stay in `.jobhopper/profile/` and `.jobhopper/calibration*` (git-ignored); only the profile files the
+  judge reads reach CI, through the `JOBHOPPER_PROFILE_B64` secret (`scripts/profile-secret.sh`). The learned
+  re-ranker's weights never leave your machine.
 - Thumbs and in-app ratings stay in your browser until you download them.
 - No account, no tracking, no SaaS middleman.
 

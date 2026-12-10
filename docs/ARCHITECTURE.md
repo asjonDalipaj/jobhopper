@@ -125,13 +125,13 @@ The judge is measured against the candidate's own ratings, and the ratings come 
    into a folder `calibrate-score` reads. 👍/👎 votes are stored the same way (`feedback.json`) but are not training labels.
 3. `jobhopper train-ranker` fits a ridge regression (14 facts: judge score, employer class, remote scope,
    level, pay...) to the ratings. It saves `ranker.json` only with at least 30 ratings and only if its
-   held-out pairwise accuracy beats the judge's own order by 0.03 (folds hashed by company + title). Rows
-   then carry a `learned` score and the app offers "Learned order (experimental)". The weights are private
-   (profile folder, shipped to CI in the profile secret); note `learned` is a function of public fields, so
-   publishing it lets anyone fit the weights back.
+   held-out pairwise accuracy beats the judge's own order by 0.03 (folds hashed by company + title). The model
+   stays on this machine: `jobhopper ui` adds a `learned` score to the board it serves and the app offers
+   "Learned order (experimental)". It is never exported or packed into CI, because a per-row score is a
+   function of public fields and would let anyone fit the private weights back.
 
-Private inputs (`rubric.md`, `ranker.json`) are packed by `scripts/profile-secret.sh` into the
-`JOBHOPPER_PROFILE_B64` secret; they never enter the public repo.
+The private `rubric.md` is packed by `scripts/profile-secret.sh` into the `JOBHOPPER_PROFILE_B64` secret;
+neither it nor `ranker.json` enters the public repo.
 
 ## Where to change what
 
