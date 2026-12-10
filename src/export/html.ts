@@ -274,6 +274,8 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     if (prev && isThinDescription(row.description) && (prev.description?.length ?? 0) > (row.description?.length ?? 0)) {
       merged = { ...merged, description: prev.description };
     }
+    // The same verdict without a score (a quick re-judge) keeps the full-model score already paid for.
+    if (!keepVerdict && prev && row.verdict && row.verdict === prev.verdict && row.score == null && prev.score != null) merged = { ...merged, score: prev.score };
     if (keepVerdict) merged = { ...merged, verdict: prev.verdict, reasoning: prev.reasoning ?? row.reasoning, score: prev.score ?? row.score };
     if (keepApplied) merged = { ...merged, applied_at: prev.applied_at };
     if (keepFirstSeen) merged = { ...merged, first_seen: prev.first_seen };

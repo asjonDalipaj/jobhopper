@@ -633,3 +633,11 @@ test('a first-screen-only source is never purged for silence or age', () => {
   assert.equal(purgeReason({ ...base, source: 'ycombinator' }, now), null);
   assert.equal(purgeReason({ ...base, source: 'wellfound', lastSeen: '2026-01-01T00:00:00Z' }, now), null);
 });
+
+test('mergeSnapshotRows keeps the committed score when a fresh row repeats the verdict without one', () => {
+  const base = { source: 'greenhouse', external_id: '1', company: 'A', title: 'T', location: 'X' };
+  const merged = mergeSnapshotRows([{ ...base, verdict: 'fair', score: 66 }] as never, [{ ...base, verdict: 'fair', score: null }] as never);
+  assert.equal(merged[0]!.score, 66);
+  const changed = mergeSnapshotRows([{ ...base, verdict: 'fair', score: 66 }] as never, [{ ...base, verdict: 'weak', score: null }] as never);
+  assert.equal(changed[0]!.score, null, 'a changed verdict does not inherit the old score');
+});

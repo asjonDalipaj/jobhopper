@@ -652,9 +652,13 @@ program
       for (const row of pending) {
         try {
           const result = await judgePosting(snapshotTarget(row), { quick: Boolean(opts.quick) });
+          const was = row.verdict;
           row.verdict = result.verdict;
           row.reasoning = result.reasoning;
-          if (!opts.quick) row.score = result.score; // a quick score is not comparable, so it is never stored
+          // A quick score is not comparable, so it is never stored, and a quick verdict that moved the row leaves no stale score behind.
+          if (!opts.quick) row.score = result.score;
+          else if (was !== result.verdict) row.score = null;
+          if (was && was !== result.verdict) console.log(dim(`  ${was} -> ${result.verdict}`));
           judged += 1;
           console.log(`${verdictColor(result.verdict.toUpperCase())}  ${row.company} — ${row.title}  ${dim(`[${result.model}]`)}`);
         } catch (err) {

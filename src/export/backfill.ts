@@ -55,7 +55,8 @@ export function pendingSnapshotRows(
   // A gate rejection naming a country the gate no longer rejects is stale (the gate was loosened).
   const staleGate = (row: SnapshotRow) => row.reasoning?.startsWith('Not reachable:') === true && !reachable(snapshotTarget(row)).reason;
   // Strong and fair rows judged by the quick model carry no score (its numbers are not comparable): only a full judgment fills it.
-  const unscored = (row: SnapshotRow) => (row.verdict === 'strong' || row.verdict === 'fair') && row.score == null;
+  // Applied rows are the candidate's own history: a re-judge must not rewrite them.
+  const unscored = (row: SnapshotRow) => (row.verdict === 'strong' || row.verdict === 'fair') && row.score == null && !row.applied_at;
   if (options.unscored) return rows.filter((row) => isJudgeable(row) && recent(row) && unscored(row)).slice(0, options.limit ?? 50);
   const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning || staleGate(row)));
   return pending.slice(0, options.limit ?? 50);

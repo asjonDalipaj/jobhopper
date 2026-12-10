@@ -107,3 +107,12 @@ test('unscored selects strong and fair rows with no score, which only a full-mod
   assert.deepEqual(pendingSnapshotRows(rows, { unscored: true }).map((r) => r.external_id), ['a', 'c']);
   assert.deepEqual(pendingSnapshotRows(rows, { unscored: true, limit: 1 }).map((r) => r.external_id), ['a']);
 });
+
+test('unscored never touches an applied row: a re-judge must not rewrite that history', () => {
+  const description = 'x'.repeat(700);
+  const rows = [
+    row({ external_id: 'a', description, verdict: 'fair', reasoning: 'r', score: null, applied_at: '2026-12-01' }),
+    row({ external_id: 'b', description, verdict: 'fair', reasoning: 'r', score: null }),
+  ];
+  assert.deepEqual(pendingSnapshotRows(rows, { unscored: true }).map((r) => r.external_id), ['b']);
+});
