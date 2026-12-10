@@ -150,7 +150,7 @@ export function App() {
     const key = `${run.source}-${run.externalId}`;
     const appliedAt = run.finishedAt ?? new Date().toISOString();
     setApplied((prev) => {
-      if (prev[key]) return prev;
+      if (prev[key] !== undefined) return prev; // a mark, or an Undo tombstone: a finished run must not re-mark it
       const next = { ...prev, [key]: appliedAt };
       saveApplied(next);
       return next;

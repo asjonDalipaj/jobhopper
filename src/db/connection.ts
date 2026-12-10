@@ -9,45 +9,50 @@ export function getDb(): DatabaseSync {
   if (_db !== null) return _db;
   ensureDirs();
   const db = new DatabaseSync(getPaths().db);
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA);
-  // One country rule for the scan gate and SQL: "Milano" is Italy in both.
-  // Without this, the country filter falls back to LIKE '%Italy%' and silently
-  // drops every posting that names only a city.
-  db.function('matches_country', { deterministic: true }, (location, country) => {
-    const loc = typeof location === 'string' ? location : '';
-    const ctry = typeof country === 'string' ? country : '';
-    return matchesCountry(loc, ctry) ? 1 : 0;
-  });
-  for (const column of [
-    'category TEXT',
-    'normalized_locations TEXT',
-    'extracted_workplace_type TEXT',
-    'extraction_model TEXT',
-    'applied_at TEXT',
-    'last_seen TEXT',
-    'skills TEXT',
-    'experience_min_years INTEGER',
-    'salary_min INTEGER',
-    'salary_max INTEGER',
-    'salary_currency TEXT',
-    'salary_frequency TEXT',
-    'language TEXT',
-    'employer_type TEXT',
-    'eligibility TEXT',
-  ]) {
+  try {
+    db.exec('PRAGMA journal_mode = WAL;');
+    db.exec('PRAGMA foreign_keys = ON;');
+    db.exec(SCHEMA);
+    // One country rule for the scan gate and SQL: "Milano" is Italy in both.
+    // Without this, the country filter falls back to LIKE '%Italy%' and silently
+    // drops every posting that names only a city.
+    db.function('matches_country', { deterministic: true }, (location, country) => {
+      const loc = typeof location === 'string' ? location : '';
+      const ctry = typeof country === 'string' ? country : '';
+      return matchesCountry(loc, ctry) ? 1 : 0;
+    });
+    for (const column of [
+      'category TEXT',
+      'normalized_locations TEXT',
+      'extracted_workplace_type TEXT',
+      'extraction_model TEXT',
+      'applied_at TEXT',
+      'last_seen TEXT',
+      'skills TEXT',
+      'experience_min_years INTEGER',
+      'salary_min INTEGER',
+      'salary_max INTEGER',
+      'salary_currency TEXT',
+      'salary_frequency TEXT',
+      'language TEXT',
+      'employer_type TEXT',
+      'eligibility TEXT',
+    ]) {
+      try {
+        db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
+      } catch (err) {
+        if (!/duplicate column/i.test(String(err))) throw err;
+      }
+    }
+    // Existing databases predate the 0-100 fit score.
     try {
-      db.exec(`ALTER TABLE jobs ADD COLUMN ${column}`);
+      db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
     } catch (err) {
       if (!/duplicate column/i.test(String(err))) throw err;
     }
-  }
-  // Existing databases predate the 0-100 fit score.
-  try {
-    db.exec('ALTER TABLE judgments ADD COLUMN score INTEGER');
   } catch (err) {
-    if (!/duplicate column/i.test(String(err))) throw err;
+    db.close();
+    throw err;
   }
   // Cached only once fully migrated: a failed migration must not leave a half-open handle for the next call.
   _db = db;

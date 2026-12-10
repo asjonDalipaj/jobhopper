@@ -26,7 +26,7 @@ export function fitChips(job: Job): FitChip[] {
 
   const e = job.eligibility;
   const remote = job.workplace_type === 'Remote';
-  const reach = remote ? (e?.remote_scope ? SCOPE[e.remote_scope]! : 'Remote') : job.workplace_type;
+  const reach = remote ? (e?.remote_scope ? (SCOPE[e.remote_scope] ?? 'Remote') : 'Remote') : job.workplace_type;
   if (reach) {
     const narrow = e?.remote_scope === 'one_country' || e?.remote_scope === 'listed_countries';
     chips.push({ facet: 'Reachable', label: reach, tone: remote && !narrow ? 'good' : remote ? 'neutral' : 'warn', title: 'Where the work happens and who may take it' });
@@ -34,7 +34,7 @@ export function fitChips(job: Job): FitChip[] {
   if (e?.requires_work_authorization && e.visa_sponsorship !== true) chips.push({ facet: 'Reachable', label: 'Work permit needed', tone: 'warn', title: 'The posting requires existing work authorisation' });
   if (e?.required_languages?.length) chips.push({ facet: 'Reachable', label: `Needs ${e.required_languages.map((l) => l.toUpperCase()).join('/')}`, tone: 'warn', title: 'A non-English language is required' });
 
-  if (e?.seniority) chips.push({ facet: 'Right', label: e.seniority[0]!.toUpperCase() + e.seniority.slice(1), tone: 'neutral', title: 'Level the posting asks for' });
+  if (e?.seniority) chips.push({ facet: 'Right', label: String(e.seniority).replace(/^./, (c) => c.toUpperCase()), tone: 'neutral', title: 'Level the posting asks for' });
 
   const pay = formatSalary(job);
   chips.push(pay ? { facet: 'Rewarding', label: pay, tone: 'good', title: 'As stated in the posting' } : { facet: 'Rewarding', label: 'Pay not stated', tone: 'neutral', title: 'The posting does not state pay' });

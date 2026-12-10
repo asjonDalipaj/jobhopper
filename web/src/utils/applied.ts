@@ -21,8 +21,9 @@ export function appliedAtFor(
 ): string | null {
   const keys = [appliedKey(job), ...(job.group_members ?? [])];
   // '' is a tombstone left by Undo: it outranks a snapshot that still carries the old flag.
-  const own = keys.map((key) => applied[key]).find((value) => value !== undefined);
-  return own === undefined ? (job.applied_at ?? null) : own || null;
+  // A real date on any group key wins (a lead that changed may hold only a tombstone).
+  const stored = keys.map((key) => applied[key]).filter((value) => value !== undefined);
+  return stored.find(Boolean) ?? (stored.length ? null : (job.applied_at ?? null));
 }
 
 export function loadApplied(): Record<string, string> {
