@@ -182,7 +182,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                 onClick={() => onThumb(job, value)}
                 aria-pressed={thumb === value}
                 aria-label={value === 'up' ? 'Good match' : 'Poor match'}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-opacity hover:bg-white/55 [@media(any-hover:none)]:h-11 [@media(any-hover:none)]:w-11 ${thumb === value ? 'bg-white/70 text-ink opacity-100' : 'text-ink-soft opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-opacity hover:bg-white/55 [@media(any-hover:none)]:h-11 [@media(any-hover:none)]:w-11 ${thumb === value ? 'chip-pop bg-white/70 text-ink opacity-100' : 'text-ink-soft opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
               >
                 {value === 'up' ? <ThumbsUp className="h-4 w-4" /> : <ThumbsDown className="h-4 w-4" />}
               </button>

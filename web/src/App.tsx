@@ -520,9 +520,9 @@ export function App() {
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
-                <Inbox className="mx-auto mb-3 h-8 w-8 text-ink-faint" />
-                <p className="text-sm font-medium">No roles match these filters</p>
-                <p className="mt-1 text-sm text-ink-soft">Try broadening your search or clear the filters.</p>
+                <Inbox className="inbox-wiggle mx-auto mb-3 h-8 w-8 text-ink-faint" />
+                <p className="text-sm font-medium">Nothing here, and I looked everywhere</p>
+                <p className="mt-1 text-sm text-ink-soft">These filters are a little too picky. Loosen one, or clear them all.</p>
                 <button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface">Clear filters</button>
               </div>
             )}

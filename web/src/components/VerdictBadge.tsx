@@ -70,6 +70,7 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, score
         c.bg,
         c.text,
         c.border,
+        verdict === 'strong' && 'strong-shine',
         className
       )}
     >
