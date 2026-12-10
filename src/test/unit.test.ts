@@ -690,3 +690,10 @@ test('mergeSnapshotRows writes posted_at in one format', () => {
   const merged = mergeSnapshotRows([{ ...base, posted_at: '2026-12-10T04:02:39-05:00' }] as never, [] as never) as unknown as Array<{ posted_at: string }>;
   assert.equal(merged[0]!.posted_at, '2026-12-10T09:02:39.000Z');
 });
+
+test('normalizePostedAt never guesses: offset-less times are UTC, loose text is left alone', () => {
+  assert.equal(normalizePostedAt('2026-12-10T04:02:39'), '2026-12-10T04:02:39.000Z');
+  assert.equal(normalizePostedAt('2026-12-10 04:02'), '2026-12-10T04:02:00.000Z');
+  for (const text of ['Dec 3, 2026', '3 Dec 2026', 'Room 5', '2026', 'Posted 2 days ago 3']) assert.equal(normalizePostedAt(text), text, text);
+  assert.equal(normalizePostedAt(normalizePostedAt('2026-12-10T04:02:39-05:00')), '2026-12-10T09:02:39.000Z', 'idempotent');
+});

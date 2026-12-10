@@ -244,11 +244,18 @@ export function snapshotMetadata(row: {
   };
 }
 
-/** One timestamp format for the snapshot: UTC ISO for anything with a time, dates and unparsable text as they came. */
+/**
+ * One timestamp format for the snapshot: UTC ISO for anything that is clearly a timestamp (ISO with an offset or Z,
+ * 'YYYY-MM-DD HH:MM:SS UTC', or an offset-less ISO time, read as UTC so the result never depends on the machine).
+ * Bare dates and any other text are returned as they came: Date.parse would guess at them in local time.
+ */
 export function normalizePostedAt(value: string | null | undefined): string | null {
   if (!value) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const ms = Date.parse(value.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) UTC$/, '$1T$2Z'));
+  const text = value.trim();
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|UTC|[+-]\d{2}:?\d{2})?$/i.exec(text);
+  if (!m) return value;
+  const zone = !m[3] || /^(z|utc)$/i.test(m[3]) ? 'Z' : m[3];
+  const ms = Date.parse(`${m[1]}T${m[2]}${zone}`);
   return Number.isNaN(ms) ? value : new Date(ms).toISOString();
 }
 
