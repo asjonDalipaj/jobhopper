@@ -3,7 +3,7 @@ import { formatSalary } from '../utils';
 
 export type ChipTone = 'good' | 'warn' | 'neutral';
 export interface FitChip {
-  /** Which of the four questions it answers. */
+  /** Which of the four questions it answers (Effort is a fifth, about the cost of applying). */
   facet: 'Real' | 'Reachable' | 'Right' | 'Rewarding' | 'Effort';
   label: string;
   tone: ChipTone;
@@ -43,9 +43,8 @@ export function fitChips(job: Job): FitChip[] {
     chips.push({ facet: 'Real', label: `Open ${open} days`, tone: 'warn', title: `Dated ${open} days ago and still listed (some boards date a posting by its last update): roles open this long are often slow, filled quietly or kept up as a pipeline` });
   }
 
-  // Workday and SuccessFactors portals make you create an account and retype your CV before the form opens.
-  if (job.source === 'workday' || job.source === 'successfactors') {
-    chips.push({ facet: 'Effort', label: 'Account needed', tone: 'warn', title: `Applying goes through the employer's own ${job.source === 'workday' ? 'Workday' : 'SuccessFactors'} portal: expect to create an account and re-enter your CV` });
+  if ((job.source === 'workday' || job.source === 'successfactors') && !job.group_members?.length) {
+    chips.push({ facet: 'Effort', label: 'Usually needs an account', tone: 'neutral', title: `Applying goes through the employer's own ${job.source === 'workday' ? 'Workday' : 'SuccessFactors'} portal, which in most tenants means creating an account and re-entering your CV` });
   }
 
   const e = job.eligibility;
