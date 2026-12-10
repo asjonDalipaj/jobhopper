@@ -10,6 +10,7 @@ import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
 import { hasPay } from './utils/fitChips';
 import { askReason, loadRatings, ratingKey, ratingsExport, saveRatings, MAX_ASKS_PER_VISIT, type AskReason, type Rating, type RatingMap } from './utils/calibrationPrompt';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
+import { filterRules, whatEachFilterHides } from './utils/jobFilters';
 import { companyKey, isHidden, loadHidden, saveHidden, toggleHidden, type HiddenMap } from './utils/hiddenCompanies';
 import { feedbackKey, loadFeedback, saveFeedback, toggleThumb, type Thumb, type FeedbackMap } from './utils/feedback';
 import { loadFilters, saveFilters } from './utils/filterUrl';
@@ -286,57 +287,19 @@ export function App() {
     loadData();
   }, []);
 
-  const filteredJobs = useMemo(() => jobs.filter((job) => {
-    // A company you hid stays hidden, except postings you already applied to: those are live applications.
-    if (isHidden(hidden, job.company) && !appliedAtFor(job, applied)) return false;
-    if (filters.verdict === 'relevant') {
-      // The default view: rejected roles stay out of the way, unjudged ones stay in.
-      if (job.verdict === 'no') return false;
-    } else if (filters.verdict !== 'all') {
-      if (filters.verdict === 'unjudged') {
-        if (job.verdict) return false;
-      } else if (job.verdict !== filters.verdict) return false;
-    }
-
-    if (filters.remoteOnly) {
-      const loc = (job.location || '').toLowerCase();
-      const remote = job.workplace_type?.toLowerCase().includes('rem') || loc.includes('remote');
-      if (!remote) return false;
-    }
-
-    if (filters.newOnly && !isNewJob(job)) return false;
-    if (filters.payOnly && !hasPay(job)) return false;
-
-    // Extracted fields: unknown values are kept rather than silently excluded —
-    // a row we have not enriched yet is not evidence of a mismatch.
-    if (filters.directOnly && (job.employer_class ? ['consultancy', 'recruiter', 'public'].includes(job.employer_class) : job.employer_type === 'External')) return false;
-    if (filters.maxYears !== '') {
-      const limit = Number(filters.maxYears);
-      const required = job.experience_min_years;
-      if (typeof required === 'number' && required > limit) return false;
-    }
-
-    if (filters.applied !== 'all') {
-      const isApplied = Boolean(appliedAtFor(job, applied));
-      if (filters.applied === 'applied' ? !isApplied : isApplied) return false;
-    }
-
+  // Postings of companies you hid are out before any filter looks (applied ones stay: those are live applications).
+  const visibleJobs = useMemo(() => jobs.filter((job) => !isHidden(hidden, job.company) || appliedAtFor(job, applied)), [jobs, hidden, applied]);
+  const rules = useMemo(() => filterRules(filters, {
+    isNew: isNewJob,
+    hasPay,
     // A grouped card matches a region when any of its copies does.
-    if (filters.country && !matchesLocation([job.location, ...(job.group_locations ?? [])].join('; '), filters.country)) return false;
-
-    if (filters.dateFrom || filters.dateTo) {
-      const postedDate = toLocalDay(job.posted_at);
-      if (!postedDate || (filters.dateFrom && postedDate < filters.dateFrom) || (filters.dateTo && postedDate > filters.dateTo)) return false;
-    }
-
-    const query = filters.search.trim().toLowerCase();
-    if (query) {
-      const searchable = [job.title, job.company, job.location, job.tags || '', job.description || ''];
-      if (!searchable.some((value) => value.toLowerCase().includes(query))) return false;
-    }
-
-    return true;
-  }), [jobs, filters, applied, hidden]);
+    inCountry: (job, region) => matchesLocation([job.location, ...(job.group_locations ?? [])].join('; '), region),
+    day: toLocalDay,
+    applied: (job) => Boolean(appliedAtFor(job, applied)),
+  }), [filters, applied]);
+  const filteredJobs = useMemo(() => visibleJobs.filter((job) => rules.every((rule) => rule.passes(job))), [visibleJobs, rules]);
+  // What each active filter alone is keeping off the board: the answer to "where did my jobs go?".
+  const filterHides = useMemo(() => whatEachFilterHides(visibleJobs, rules).filter((rule) => rule.alone > 0), [visibleJobs, rules]);
 
   // What the hidden companies would have added: lets the person see what is being left out, and why.
   const hiddenRows = useMemo(() => {
@@ -527,6 +490,19 @@ export function App() {
               <div>
                 <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
                 <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length - hiddenAway} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
+                {filterHides.length > 0 && (
+                  <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
+                    <span>Left out by:</span>
+                    {filterHides.map((rule) => (
+                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-md border border-line bg-surface px-2 py-1.5 hover:text-ink focus-visible:ring-2">
+                        {rule.label} ({rule.alone}) <span aria-hidden="true">✕</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {filteredJobs.length === 0 && filterHides.length === 0 && rules.length > 1 && (
+                  <p className="mt-1 text-xs text-ink-soft">Several filters together leave nothing; turning off any one still would not bring jobs back. Try Clear all.</p>
+                )}
                 {hiddenRows.length > 0 && (
                   <div className="mt-1 text-xs text-ink-soft">
                     <button type="button" onClick={() => setShowHidden((v) => !v)} aria-expanded={showHidden} className="underline decoration-dotted underline-offset-2 hover:text-ink">
