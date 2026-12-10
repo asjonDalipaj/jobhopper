@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boardRoi } from '../export/roi.js';
 
-const row = (source: string, company: string, verdict: string | null) => ({ source, company, verdict });
+let n = 0;
+const row = (source: string, company: string, verdict: string | null) => ({ source, company, verdict, external_id: `r${n++}` });
 
 test('boardRoi counts strong and fair as the yield, rejected entries as misses, unjudged rows as neither', () => {
   const shown = [row('greenhouse', 'A', 'strong'), row('greenhouse', 'A', 'weak'), row('greenhouse', 'B', 'fair'), row('lever', 'C', 'weak'), row('lever', 'C', null)];
@@ -19,4 +20,15 @@ test('boardRoi lists silent companies: many judged rows, none useful', () => {
   const { silent } = boardRoi(shown, [], { minJudged: 5 });
   assert.deepEqual(silent.map((r) => r.name), ['Quiet']);
   assert.deepEqual(boardRoi(shown.slice(0, 3), [], { minJudged: 5 }).silent, []);
+});
+
+test('boardRoi counts a posting once: copies of a group and entries already in the snapshot are skipped', () => {
+  const shown = [
+    { source: 'greenhouse', company: 'A', verdict: 'strong', group_lead: true, external_id: '1' },
+    { source: 'greenhouse', company: 'A', verdict: 'strong', group_lead: false, external_id: '2' },
+  ];
+  const ledger = [{ source: 'greenhouse', company: 'A', external_id: '1' }, { source: 'greenhouse', company: 'A', external_id: '3' }];
+  const a = boardRoi(shown, ledger).byCompany.find((r) => r.name === 'A')!;
+  assert.equal(a.judged, 2);
+  assert.equal(a.useful, 1);
 });

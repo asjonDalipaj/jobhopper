@@ -1097,19 +1097,27 @@ program
 
 program
   .command('board-roi')
-  .description('Which boards and companies produce strong or fair roles (rejected postings count as misses)')
+  .description('Which boards and companies produce strong or fair roles, among the in-market postings that were judged (rejected ones count as misses)')
   .option('--snapshot <path>', 'current snapshot', '.jobhopper/exports/jobs.json')
   .option('--ledger <path>', 'rejected ledger', '.jobhopper/exports/rejected.json')
   .option('--min <n>', 'judged rows a company needs before it can be called silent', '10')
   .action((opts: { snapshot: string; ledger: string; min: string }) => {
-    const read = <T>(path: string): T[] => (existsSync(resolve(path)) ? (JSON.parse(readFileSync(resolve(path), 'utf8')) as T[]) : []);
-    const { bySource, byCompany, silent } = boardRoi(read(opts.snapshot), read(opts.ledger), { minJudged: Number(opts.min) });
+    const min = Number(opts.min);
+    if (!Number.isInteger(min) || min < 1) {
+      console.error(pc.red('--min must be a positive whole number'));
+      process.exit(1);
+    }
+    const read = <T>(path: string): T[] => {
+      const parsed: unknown = existsSync(resolve(path)) ? JSON.parse(readFileSync(resolve(path), 'utf8')) : [];
+      return Array.isArray(parsed) ? (parsed as T[]) : [];
+    };
+    const { bySource, byCompany, silent } = boardRoi(read(opts.snapshot), read(opts.ledger), { minJudged: min });
     const pct = (n: number) => `${Math.round(n * 100)}%`;
     console.log(pc.bold('By source'));
     for (const r of bySource) console.log(`  ${r.name.padEnd(22)} ${String(r.judged).padStart(4)} judged  ${String(r.useful).padStart(3)} useful (${String(r.strong)} strong)  ${pct(r.yield).padStart(4)}`);
     console.log(pc.bold('\nBest companies'));
     for (const r of byCompany.filter((c) => c.judged >= 3).slice(0, 12)) console.log(`  ${r.name.slice(0, 28).padEnd(28)} ${String(r.judged).padStart(3)} judged  ${String(r.useful).padStart(3)} useful  ${pct(r.yield).padStart(4)}`);
-    console.log(pc.bold(`\nSilent (${opts.min}+ judged, none useful): ${silent.length}`));
+    console.log(pc.bold(`\nSilent (${min}+ judged, none useful): ${silent.length}`));
     for (const r of silent.slice(0, 20)) console.log(`  ${r.name.slice(0, 28).padEnd(28)} ${String(r.judged).padStart(3)} judged`);
     if (silent.length) console.log(dim('Candidates to stop scanning (or to check that the rubric is not too strict for them).'));
   });
