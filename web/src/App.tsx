@@ -7,6 +7,7 @@ import { SAMPLE_JOBS } from './data/mockJobs';
 import { matchesLocation, getLocationFilterOptions } from './data/locations';
 import type { Job, FilterState } from './types';
 import { toLocalDay, isNewJob, sortJobs, leadJobs } from './utils';
+import { hasPay } from './utils/fitChips';
 import { appliedKey, appliedAtFor, loadApplied, saveApplied } from './utils/applied';
 import { feedbackKey, loadFeedback, saveFeedback, toggleThumb, type Thumb, type FeedbackMap } from './utils/feedback';
 import { loadFilters, saveFilters } from './utils/filterUrl';
@@ -30,6 +31,7 @@ const initialFilters: FilterState = {
   newOnly: false,
   applied: 'all',
   directOnly: false,
+  payOnly: false,
   maxYears: '',
   sort: 'newest',
 };
@@ -252,6 +254,7 @@ export function App() {
     }
 
     if (filters.newOnly && !isNewJob(job)) return false;
+    if (filters.payOnly && !hasPay(job)) return false;
 
     // Extracted fields: unknown values are kept rather than silently excluded —
     // a row we have not enriched yet is not evidence of a mismatch.
@@ -317,7 +320,7 @@ export function App() {
   useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
   const showingToday = filters.dateFrom === today && filters.dateTo === today;
-  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.maxYears !== '' || filters.sort !== 'newest';
+  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'newest';
 
   return (
     <div className="app-shell min-h-screen bg-canvas text-ink">
@@ -396,6 +399,10 @@ export function App() {
                 <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
                   <span>Product companies <span className="text-xs font-normal text-ink-faint">(skips consultancies, recruiters, public sector)</span></span>
                   <input type="checkbox" checked={filters.directOnly} onChange={(event) => setFilters({ ...filters, directOnly: event.target.checked })} />
+                </label>
+                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
+                  <span>Pay stated <span className="text-xs font-normal text-ink-faint">(skips postings with no salary)</span></span>
+                  <input type="checkbox" checked={filters.payOnly} onChange={(event) => setFilters({ ...filters, payOnly: event.target.checked })} />
                 </label>
                 <label className="mt-4 block text-sm font-medium" htmlFor="years-filter">Max years required</label>
                 <select

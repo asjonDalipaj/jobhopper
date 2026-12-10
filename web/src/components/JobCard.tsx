@@ -5,7 +5,8 @@ import type { Job } from '../types';
 import type { Thumb } from '../utils/feedback';
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
-import { formatDate, formatSalary, isNewJob } from '../utils';
+import { formatDate, isNewJob } from '../utils';
+import { fitChips, type ChipTone } from '../utils/fitChips';
 
 interface JobCardProps {
   job: Job;
@@ -29,11 +30,13 @@ interface JobCardProps {
 
 const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-tint-lilac', 'card-tint-slate', 'card-tint-peach'];
 
+const TONE: Record<ChipTone, string> = { good: 'bg-mint/70', warn: 'bg-butter/80', neutral: 'bg-white/65' };
+
 export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, thumb, onThumb }) => {
   const [expanded, setExpanded] = useState(false);
   const tint = cardTints[index % cardTints.length];
   const isNewRow = isNewJob(job);
-  const salary = formatSalary(job);
+  const chips = fitChips(job);
   // Extracted skills beat the adapter's comma string: they are normalized and
   // only present when the posting actually names them. Guard the array: a
   // malformed row (JSON string) must degrade this card, not blank the board.
@@ -100,9 +103,15 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
         {job.workplace_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.workplace_type}</span>}
         {job.employment_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.employment_type}</span>}
         {job.posted_at && <span className="inline-flex items-center gap-1 rounded-md bg-white/65 px-2.5 py-1.5"><Calendar className="h-3 w-3" />{formatDate(job.posted_at)}</span>}
-        {salary && <span className="rounded-md bg-white/65 px-2.5 py-1.5 font-medium text-ink" title="As stated in the posting">{salary}</span>}
-        {job.employer_type === 'External' && <span className="rounded-md bg-white/65 px-2.5 py-1.5" title="Posted by a recruiter or staffing agency">Recruiter</span>}
       </div>
+
+      <ul className="mt-2 flex flex-wrap gap-1.5 text-[11px]" aria-label="Quick read">
+        {chips.map((chip) => (
+          <li key={`${chip.facet}-${chip.label}`} title={chip.title} className={`rounded-md px-2 py-1 font-medium text-ink ${TONE[chip.tone]}`}>
+            <span className="sr-only">{chip.facet}: </span>{chip.label}
+          </li>
+        ))}
+      </ul>
 
       {keywords.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills and keywords">
         <Tag className="mr-0.5 h-3.5 w-3.5 self-center text-ink-faint" />

@@ -75,6 +75,8 @@ export interface FilterState {
   applied: 'all' | 'applied' | 'not';
   /** Only product companies (the per-company class; falls back to the posting's employer_type before a company is classified). */
   directOnly: boolean;
+  /** Only postings that state pay. */
+  payOnly: boolean;
   /** Max stated years of experience ('' = any); unknown years are kept. */
   maxYears: string;
   /** 'newest' = by posting date; 'score' = best fit first. */

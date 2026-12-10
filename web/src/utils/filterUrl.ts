@@ -35,7 +35,7 @@ export function filtersFromQuery(query: string, defaults: FilterState): FilterSt
     const day = params.get(key) ?? '';
     if (DAY.test(day)) next[key] = day;
   }
-  for (const key of ['remoteOnly', 'newOnly', 'directOnly'] as const) {
+  for (const key of ['remoteOnly', 'newOnly', 'directOnly', 'payOnly'] as const) {
     if (params.get(key) === '1') next[key] = true;
   }
   if (params.get('sort') === 'score') next.sort = 'score';
