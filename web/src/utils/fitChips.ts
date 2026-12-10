@@ -10,6 +10,15 @@ export interface FitChip {
   title: string;
 }
 
+/** A posting this old and still listed is a weak sign of a ghost job; younger ones are normal hiring time. */
+export const LONG_OPEN_DAYS = 45;
+
+/** Whole days since the posting first appeared (the earliest copy of a group), or null without a usable date. */
+export function openDays(job: Pick<Job, 'posted_at' | 'group_first_posted'>, now = Date.now()): number | null {
+  const at = Date.parse(job.group_first_posted ?? job.posted_at ?? '');
+  return Number.isNaN(at) ? null : Math.max(0, Math.floor((now - at) / 86_400_000));
+}
+
 const SCOPE: Record<string, string> = { worldwide: 'Remote, worldwide', eu: 'Remote, EU only', listed_countries: 'Remote, some countries', one_country: 'Remote, one country' };
 
 /**
@@ -27,6 +36,11 @@ export function fitChips(job: Job): FitChip[] {
   if (job.repost_count) {
     const since = job.group_first_posted ? new Date(job.group_first_posted).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
     chips.push({ facet: 'Real', label: `Reposted ×${job.repost_count + 1}`, tone: 'warn', title: `The same posting was listed ${job.repost_count + 1} times here${since ? `, first on ${since}` : ''}: a role that keeps coming back may not be urgent` });
+  }
+
+  const open = openDays(job);
+  if (open !== null && open >= LONG_OPEN_DAYS) {
+    chips.push({ facet: 'Real', label: `Open ${open} days`, tone: 'warn', title: `Posted ${open} days ago and still listed: roles that stay open this long are often slow, filled quietly or kept up as a pipeline` });
   }
 
   const e = job.eligibility;
