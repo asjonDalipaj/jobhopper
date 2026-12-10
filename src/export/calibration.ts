@@ -179,12 +179,12 @@ export function importRatings<T extends CalibrationRow>(rows: T[], given: Import
   const byKey = new Map(rows.map((r) => [`${r.source}:${r.external_id}`, r]));
   const latest = new Map<string, { job: string; rating: string; note: string }>();
   let skipped = 0;
-  for (const r of given) {
-    if (!byKey.has(r.job) || !Object.hasOwn(LEVEL, r.rating)) {
+  for (const r of Array.isArray(given) ? given : []) {
+    if (typeof r?.job !== 'string' || !byKey.has(r.job) || typeof r.rating !== 'string' || !Object.hasOwn(LEVEL, r.rating)) {
       skipped++;
       continue;
     }
-    latest.set(r.job, { job: r.job, rating: r.rating, note: r.note ?? '' });
+    latest.set(r.job, { job: r.job, rating: r.rating, note: typeof r.note === 'string' ? r.note : '' });
   }
   return { set: [...latest.keys()].map((key) => byKey.get(key)!), ratings: [...latest.values()], skipped };
 }

@@ -202,7 +202,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               {job.verdict && (askReason || rating) && (
                 <fieldset className="rounded-xl border border-ink/15 bg-white/45 p-3 text-sm text-ink-soft">
                   <legend className="px-1 text-xs font-semibold text-ink">Help calibrate</legend>
-                  <p className="mb-2">{rating ? 'Thanks, your answer is saved.' : ASK_TEXT[askReason!]} The judge said <strong className="text-ink">{job.verdict}</strong>{typeof job.score === 'number' ? ` (${job.score})` : ''}. Should it be:</p>
+                  <p className="mb-2" role="status">{rating ? 'Thanks, your answer is saved.' : ASK_TEXT[askReason!]} The judge said <strong className="text-ink">{job.verdict}</strong>{typeof job.score === 'number' ? ` (${job.score})` : ''}. Should it be:</p>
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label="Your verdict">
                     {RATINGS.map((value) => (
                       <button
@@ -210,7 +210,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                         type="button"
                         aria-pressed={rating?.rating === value}
                         onClick={() => onRate(job, value, rating?.note ?? '')}
-                        className={`min-h-9 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-white' : 'bg-white/70 text-ink hover:bg-white'}`}
+                        className={`min-h-11 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-white' : 'bg-white/70 text-ink hover:bg-white'}`}
                       >
                         {value === job.verdict ? `${value} (agree)` : value}
                       </button>
@@ -219,6 +219,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                   {rating && (
                     <input
                       type="text"
+                      key={rating.at}
                       defaultValue={rating.note}
                       aria-label="Why (optional)"
                       placeholder="Why? (optional)"

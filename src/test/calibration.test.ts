@@ -118,3 +118,12 @@ test('a newer in-app answer replaces an older one for the same job', () => {
   const out = importRatings([a!], [{ job: key, rating: 'weak', note: '' }, { job: key, rating: 'strong', note: 'changed my mind' }]);
   assert.deepEqual(out.ratings.map((r) => r.rating), ['strong']);
 });
+
+test('a malformed ratings file is counted as skipped, never thrown on', () => {
+  const [a] = many('fair', 1);
+  const key = `${a!.source}:${a!.external_id}`;
+  assert.equal(importRatings([a!], {} as never).set.length, 0);
+  const out = importRatings([a!], [null, 7, { job: key, rating: 'fair', note: 5 }] as never);
+  assert.deepEqual(out.ratings, [{ job: key, rating: 'fair', note: '' }]);
+  assert.equal(out.skipped, 2);
+});

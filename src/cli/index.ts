@@ -1103,7 +1103,15 @@ program
     const earlier = read<ImportedRating[]>(join(out, 'ratings.json'), []);
     const earlierSet = read<CalibrationRow[]>(join(out, 'set.json'), []);
     for (const row of earlierSet) if (!byKey.has(`${row.source}:${row.external_id}`)) byKey.set(`${row.source}:${row.external_id}`, row);
+    if (!existsSync(resolve(file))) {
+      console.error(pc.red(`No ratings file at ${file}.`));
+      process.exit(1);
+    }
     const merged = importRatings([...byKey.values()], [...earlier, ...read<ImportedRating[]>(file, [])]);
+    // An earlier answer whose job is in no snapshot any more is kept, never silently dropped.
+    const kept = new Set(merged.ratings.map((r) => r.job));
+    const orphans = (Array.isArray(earlier) ? earlier : []).filter((r) => typeof r?.job === 'string' && !kept.has(r.job) && Object.hasOwn({ no: 0, weak: 0, fair: 0, strong: 0 }, r.rating));
+    merged.ratings.push(...orphans.map((r) => ({ job: r.job, rating: r.rating, note: typeof r.note === 'string' ? r.note : '' })));
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, 'set.json'), `${JSON.stringify(merged.set, null, 2)}\n`, 'utf8');
     writeFileSync(join(out, 'ratings.json'), `${JSON.stringify(merged.ratings, null, 2)}\n`, 'utf8');

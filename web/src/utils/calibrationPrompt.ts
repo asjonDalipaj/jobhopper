@@ -19,7 +19,9 @@ export const ratingKey = (job: { source: string; external_id: string }): string 
 export function loadRatings(): RatingMap {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, Partial<RatingEntry>>;
-    return Object.fromEntries(Object.entries(parsed).filter(([, v]) => RATINGS.includes(v?.rating as Rating))) as RatingMap;
+    return Object.fromEntries(
+      Object.entries(parsed).filter(([, v]) => RATINGS.includes(v?.rating as Rating)).map(([k, v]) => [k, { ...v, note: typeof v.note === 'string' ? v.note : '' }]),
+    ) as RatingMap;
   } catch {
     return {};
   }
