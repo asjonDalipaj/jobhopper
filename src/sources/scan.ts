@@ -19,7 +19,7 @@ import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { shouldDropAggregator } from './quality.js';
-import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
+import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
 import type { JobSource, SourceJob, ScraperStats } from './types.js';
@@ -108,7 +108,7 @@ async function ingest(
     const result = upsertJob(normalize(job));
     // Leads and stubs stay in the DB (leads for board discovery, stubs until a
     // re-fetch brings text) but are not judged.
-    if (result.created && isJudgeable(job)) insertedHere.add(result.id);
+    if (result.created && isJudgeable(job) && isJudgeFresh(job)) insertedHere.add(result.id);
   }
 }
 

@@ -70,6 +70,22 @@ export function isJudgeable(row: { source?: string | null; description?: string 
   return !isLeadSource(row.source) && !isThinDescription(row.description);
 }
 
+/** A posting older than this is not worth a judge call: it is probably gone, filled or ignored by the time you act. */
+export const JUDGE_MAX_AGE_DAYS = 7;
+
+/**
+ * True when a posting is young enough to judge. Its own date counts; an undated or unparsable one counts from when
+ * we first saw it; one we know nothing about was just ingested. Only first-time judging uses this: a verdict already
+ * paid for stays, and an explicit re-judge is the caller's choice.
+ */
+export function isJudgeFresh(
+  row: { posted_at?: string | null; postedAt?: string | null; first_seen?: string | null },
+  now: Date = new Date(),
+): boolean {
+  const stamp = [row.posted_at ?? row.postedAt, row.first_seen].map((v) => Date.parse(v ?? '')).find((t) => !Number.isNaN(t));
+  return stamp === undefined || now.getTime() - stamp <= JUDGE_MAX_AGE_DAYS * 86_400_000;
+}
+
 /** A board that lists everything every scan (every 3 hours) has dropped a row it has not returned for this long; 3 days rides out a missed run. */
 export const DELISTED_AFTER_DAYS = 3;
 

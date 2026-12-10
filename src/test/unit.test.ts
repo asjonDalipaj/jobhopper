@@ -5,7 +5,7 @@ import { stripHtml, htmlToPlainText } from '../sources/html.js';
 import { guessWorkplace, guessEmployment } from '../sources/types.js';
 import { isSoftware } from '../sources/remotive.js';
 import { isJob } from '../sources/remoteok.js';
-import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, isLowYieldTitle, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
+import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, JUDGE_MAX_AGE_DAYS, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { judgeLimit } from '../sources/scan.js';
 import { mergeSnapshotRows, normalizePostedAt, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
 import { parseJobMetadata } from '../judge/openrouter.js';
@@ -696,4 +696,30 @@ test('normalizePostedAt never guesses: offset-less times are UTC, loose text is 
   assert.equal(normalizePostedAt('2026-12-10 04:02'), '2026-12-10T04:02:00.000Z');
   for (const text of ['Dec 3, 2026', '3 Dec 2026', 'Room 5', '2026', 'Posted 2 days ago 3']) assert.equal(normalizePostedAt(text), text, text);
   assert.equal(normalizePostedAt(normalizePostedAt('2026-12-10T04:02:39-05:00')), '2026-12-10T09:02:39.000Z', 'idempotent');
+});
+
+const NOW = new Date('2026-12-20T12:00:00Z');
+const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
+
+test('isJudgeFresh: only postings from the last 7 days are worth a judge call', () => {
+  assert.equal(JUDGE_MAX_AGE_DAYS, 7);
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(3) }, NOW), true);
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(7) }, NOW), true, 'exactly 7 days is still in');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(8) }, NOW), false);
+  assert.equal(isJudgeFresh({ postedAt: daysAgo(10) }, NOW), false, 'the scan reads postedAt');
+});
+
+test('isJudgeFresh: an undated posting counts from when we first saw it, and unknown means new', () => {
+  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(2) }, NOW), true);
+  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(10) }, NOW), false);
+  assert.equal(isJudgeFresh({ posted_at: 'soon', first_seen: daysAgo(10) }, NOW), false, 'unparsable falls back to first_seen');
+  assert.equal(isJudgeFresh({}, NOW), true, 'a row we know nothing about was just ingested');
+});
+
+test('inSnapshotScope drops an unjudged posting that is past the judge window, but keeps judged and applied ones', () => {
+  const base = { location: 'Milan', title: 'Backend Engineer', applied_at: null, source: 'ashby' };
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(3) }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12) }, NOW), false);
+  assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(12) }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12), applied_at: '2026-12-01' }, NOW), true);
 });

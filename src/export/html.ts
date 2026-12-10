@@ -1,7 +1,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted, isThinDescription } from '../market.js';
+import { isMarketEligible, isRelevantRole, isLeadSource, isDelisted, isThinDescription, isJudgeFresh } from '../market.js';
 import { htmlToPlainText } from '../sources/html.js';
 import { parseEligibility, type Eligibility } from '../eligibility.js';
 
@@ -26,8 +26,12 @@ export function inSnapshotScope(row: {
   extracted_workplace_type?: string | null;
   title?: string | null;
   applied_at?: string | null;
-}): boolean {
+  verdict?: string | null;
+  first_seen?: string | null;
+}, now: Date = new Date()): boolean {
   if (row.applied_at) return true;
+  // Too old to judge and never judged: it would sit on the board with no verdict.
+  if (!row.verdict && !isJudgeFresh(row, now)) return false;
   // Direct-only feed: third-party boards are leads, and a posting its own board
   // no longer lists is closed.
   if (isLeadSource(row.source) || isDelisted(row)) return false;

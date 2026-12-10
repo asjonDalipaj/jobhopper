@@ -2,7 +2,7 @@ import { reachable } from '../reachable.js';
 import type { JudgeTarget } from '../judge/openrouter.js';
 import type { JobMetadata } from '../db/jobs-repo.js';
 import type { SnapshotMetadata } from './html.js';
-import { isJudgeable } from '../market.js';
+import { isJudgeable, isJudgeFresh } from '../market.js';
 
 /** A row as stored in `.jobhopper/exports/jobs.json`. */
 export interface SnapshotRow extends SnapshotMetadata {
@@ -18,6 +18,8 @@ export interface SnapshotRow extends SnapshotMetadata {
   verdict?: string | null;
   reasoning?: string | null;
   score?: number | null;
+  posted_at?: string | null;
+  first_seen?: string | null;
   [key: string]: unknown;
 }
 
@@ -58,7 +60,8 @@ export function pendingSnapshotRows(
   // Applied rows are the candidate's own history: a re-judge must not rewrite them.
   const unscored = (row: SnapshotRow) => (row.verdict === 'strong' || row.verdict === 'fair') && row.score == null && !row.applied_at;
   if (options.unscored) return rows.filter((row) => isJudgeable(row) && recent(row) && unscored(row)).slice(0, options.limit ?? 50);
-  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || !row.verdict || !row.reasoning || staleGate(row)));
+  // First-time judging only covers postings inside the judge window; an explicit re-judge picks its own rows.
+  const pending = rows.filter((row) => isJudgeable(row) && recent(row) && (options.rejudge || ((!row.verdict || !row.reasoning) && isJudgeFresh(row)) || staleGate(row)));
   return pending.slice(0, options.limit ?? 50);
 }
 

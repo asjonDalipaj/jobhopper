@@ -58,7 +58,9 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
    and the reasoning in `judgments`. Quick-model scores are not stored (another scale).
    `scan` quick-judges new rows and removes `no` rows; `judge --rejudge`
    rescans existing verdicts; `backfill` judges unjudged snapshot rows, and
-   `--since-days N` limits a re-judge to recent rows, and `--unscored` (full model, a few dozen per CI run) gives a
+   `--since-days N` limits a re-judge to recent rows, first-time judging only covers postings from the last 7 days
+   (`isJudgeFresh`, `JUDGE_MAX_AGE_DAYS`; an undated posting counts from `first_seen`), an unjudged posting past that window
+   leaves the snapshot, and `--unscored` (full model, a few dozen per CI run) gives a
    score to the strong and fair rows the quick model judged, so the board's best-fit order does not sort them flat.
 7. **Publish** — `run -j` (`src/cli/index.ts` + `src/jobs/run.ts`) writes a
    `jobs.json` snapshot and HTML dashboards. `mergeSnapshotRows` keeps the

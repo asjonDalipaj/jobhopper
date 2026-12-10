@@ -20,7 +20,7 @@ import { loadJobsConfig, saveJobsConfig, toJobSpec, jobsConfigPath, type JobSpec
 import { runJob, runAllJobs } from '../jobs/run.js';
 import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, flagThinRows, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
-import { isJudgeable } from '../market.js';
+import { isJudgeable, isJudgeFresh } from '../market.js';
 import { groupRows } from '../export/group.js';
 import { boardRoi } from '../export/roi.js';
 import { boardProposals, demoteBoards, restoreBoards, activeCompanies, type BoardState } from '../export/board-state.js';
@@ -569,14 +569,14 @@ program
     } else if (opts.tab) {
       const tabJobs = getTabJobs(opts.tab as string);
       const rejudge = opts.rejudge as boolean;
-      const pending = tabJobs.filter((j) => isJudgeable(j) && (rejudge || !getJudgment(j.id)));
+      const pending = tabJobs.filter((j) => isJudgeable(j) && (rejudge || (!getJudgment(j.id) && isJudgeFresh(j))));
       if (!rejudge && pending.length < tabJobs.length) {
         console.log(dim(`Skipping ${tabJobs.length - pending.length} already-judged job(s); pass --rejudge to redo them.`));
       }
       targets.push(...pending.map((j) => j.id));
     } else if (opts.all) {
       // Stubs are rare, so over-fetch and trim: the limit must count judgeable rows only.
-      targets.push(...listJobs({ unjudged: true, direct: true, limit: 5000 }).filter(isJudgeable).slice(0, Number(opts.limit)).map((j) => j.id));
+      targets.push(...listJobs({ unjudged: true, direct: true, limit: 5000 }).filter((j) => isJudgeable(j) && isJudgeFresh(j)).slice(0, Number(opts.limit)).map((j) => j.id));
     } else {
       console.error(pc.red('Provide a job <id>, --tab <name>, or --all.'));
       process.exit(1);
@@ -989,7 +989,7 @@ program
         }
       }
       // Rejected rows leave the public snapshot for the ledger; the rest is flagged and grouped.
-      const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter(inSnapshotScope)));
+      const { shown, ledger } = splitRejected(sortRowsByPostedAt(mergeSnapshotRows(existing, rows).filter((r) => inSnapshotScope(r))));
       const logoIndex = readLogoIndex(join(dirname(jsonPath), 'logos', 'index.json'));
       const registry = readJson<CompanyRegistry>(join(dirname(jsonPath), 'companies.json'), {});
       // The learned order stays on this machine (the local server adds it on the fly): a per-row score is a
