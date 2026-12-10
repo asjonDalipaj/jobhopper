@@ -346,6 +346,27 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   as('snowflake', 'snowflake'),
   as('the-exploration-company', 'the-exploration-company'),
 
+  // Found through hiring.cafe searches (software/devops/platform/backend, remote Europe and NL), 2026-12-10:
+  // 175 companies, 8 already ours; careers pages fingerprinted, every board below answered live.
+  as('Paddle', 'paddle'),
+  as('Neural Concept', 'neuralconcept'),
+  as('Trigger.dev', 'triggerdev'),
+  as('Fullenrich', 'fullenrich'),
+  as('Duna', 'duna'),
+  as('Gismart', 'gismart'),
+  as('Melotech', 'melotech'),
+  as('MyMoneyMatters', 'mymoneymatters'),
+  gh('Ledgy', 'ledgy'),
+  gh('Broadsign', 'broadsign'),
+  gh('Appflame', 'appflame'),
+  gh('Seven.pro', 'sevenpro'),
+  lv('Logz.io', 'logz'),
+  tt('Crystal Intelligence', 'crystalintelligence'),
+  wd('SciPlay', 'lnw', 'wd5', 'SciPlayExternalCareersSite'),
+  wd('Proofpoint', 'proofpoint', 'wd5', 'proofpointcareers'),
+  wd('Solera', 'solera', 'wd5', 'Global_Career_Site'),
+  wd('Elekta', 'elekta', 'wd3', 'Elekta_Careers'),
+
   // SuccessFactors, screened 2026-11-30 -------------------------------------------
   // 88 of 92 candidate hosts served a feed (4 returned 404). Together they list
   // 47,643 postings, of which ~1% survive the market + role gates (measured on a
