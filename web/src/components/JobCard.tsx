@@ -57,10 +57,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
       className={`job-card group ${tint} flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-black/5 p-5 transition-shadow hover:shadow-md sm:p-6`}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
-        <div className="company-mark flex h-12 w-12 items-center justify-center rounded-full bg-white/85 text-ink shadow-sm" aria-hidden="true">
+        <div className="company-mark flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/85 text-ink shadow-sm" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 [&>span]:whitespace-nowrap">
           <VerdictBadge verdict={job.verdict} score={job.score} thin={job.thin_description} />
           {isNewRow && (
             <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-[11px] font-semibold text-ink" title={`First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>
