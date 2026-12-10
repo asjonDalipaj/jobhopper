@@ -376,7 +376,7 @@ program
   .action(async (opts: { company?: string; aggregators?: boolean; verify?: boolean; judge?: boolean; days?: number }) => {
     ensureDirs();
     let list = activeCompanies(DEFAULT_COMPANIES, loadBoardState(join(getPaths().exportsDir, 'board-state.json')));
-    if (list.length < DEFAULT_COMPANIES.length) console.log(dim(`  ${DEFAULT_COMPANIES.length - list.length} demoted board(s) skipped (jobhopper boards proposals).`));
+    if (!opts.company && list.length < DEFAULT_COMPANIES.length) console.log(dim(`  ${DEFAULT_COMPANIES.length - list.length} demoted board(s) skipped (jobhopper boards proposals).`));
     if (opts.company) {
       const hit = DEFAULT_COMPANIES.find((c) => c.name.toLowerCase() === opts.company!.toLowerCase());
       if (!hit) {
@@ -1111,7 +1111,12 @@ program
 const boards = program.command('boards').description('Decide which company boards stay in the scan (propose first, a human approves)');
 
 function loadBoardState(path: string): BoardState {
-  const parsed = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+  let parsed: { demoted?: unknown } | null = null;
+  try {
+    parsed = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+  } catch {
+    console.error(pc.yellow(`${path} is not valid JSON; treating every board as active.`));
+  }
   return parsed && typeof parsed === 'object' && parsed.demoted && typeof parsed.demoted === 'object' ? (parsed as BoardState) : { demoted: {} };
 }
 
@@ -1144,13 +1149,21 @@ boards
 boards
   .command('demote <names...>')
   .description('Stop scanning these companies (reversible: jobhopper boards restore)')
-  .option('--state <path>', 'board state file', '.jobhopper/exports/board-state.json')
+  .option('--state <path>', 'board state file', join(getPaths().exportsDir, 'board-state.json'))
   .option('--snapshot <path>', 'current snapshot, for the judged count', '.jobhopper/exports/jobs.json')
   .option('--ledger <path>', 'rejected ledger', '.jobhopper/exports/rejected.json')
   .action((names: string[], opts: { state: string; snapshot: string; ledger: string }) => {
-    const read = (path: string): never[] => (existsSync(resolve(path)) ? (JSON.parse(readFileSync(resolve(path), 'utf8')) as never[]) : []);
+    const read = (path: string): never[] => {
+      const parsed: unknown = existsSync(resolve(path)) ? JSON.parse(readFileSync(resolve(path), 'utf8')) : [];
+      return Array.isArray(parsed) ? (parsed as never[]) : [];
+    };
     const { byCompany } = boardRoi(read(opts.snapshot), read(opts.ledger));
     const { state, refused } = demoteBoards(loadBoardState(resolve(opts.state)), names, DEFAULT_COMPANIES, byCompany, new Date());
+    if (refused.length === names.length) {
+      for (const name of refused) console.error(pc.red(`Not a registered company: ${name}`));
+      process.exit(1);
+    }
+    mkdirSync(dirname(resolve(opts.state)), { recursive: true });
     writeFileSync(resolve(opts.state), `${JSON.stringify(state, null, 2)}\n`, 'utf8');
     for (const name of names.filter((n) => !refused.includes(n))) console.log(pc.green(`Demoted ${name}.`));
     for (const name of refused) console.error(pc.red(`Not a registered company: ${name}`));
@@ -1160,9 +1173,10 @@ boards
 boards
   .command('restore <names...>')
   .description('Scan these companies again')
-  .option('--state <path>', 'board state file', '.jobhopper/exports/board-state.json')
+  .option('--state <path>', 'board state file', join(getPaths().exportsDir, 'board-state.json'))
   .action((names: string[], opts: { state: string }) => {
-    const state = restoreBoards(loadBoardState(resolve(opts.state)), names);
+    const state = restoreBoards(loadBoardState(resolve(opts.state)), names, new Date());
+    mkdirSync(dirname(resolve(opts.state)), { recursive: true });
     writeFileSync(resolve(opts.state), `${JSON.stringify(state, null, 2)}\n`, 'utf8');
     console.log(pc.green(`Restored ${names.join(', ')}.`));
   });

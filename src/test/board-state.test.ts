@@ -30,7 +30,7 @@ test('demote and restore are reversible, and unknown names are refused', () => {
   assert.deepEqual(Object.keys(state.demoted), ['Coinbase']);
   assert.equal(state.demoted['Coinbase']!.since, '2026-12-20');
   assert.deepEqual(refused, ['Nope']);
-  assert.deepEqual(restoreBoards(state, ['Coinbase']).demoted, {});
+  assert.deepEqual(restoreBoards(state, ['Coinbase'], NOW).demoted, {});
 });
 
 test('activeCompanies drops demoted boards only', () => {
@@ -38,4 +38,27 @@ test('activeCompanies drops demoted boards only', () => {
   assert.deepEqual(activeCompanies(list, { demoted: { Coinbase: { since: 'x', reason: 'r', judged: 1 } } }).map((c: { name: string }) => c.name), ['Acme']);
   assert.equal(activeCompanies(list, { demoted: {} }).length, 2);
   assert.equal(activeCompanies(list, { demoted: { constructor: { since: 'x', reason: 'r', judged: 1 } } }).length, 2);
+});
+
+test('a hand-edited demotion date that does not parse is due a re-check, not stuck forever', () => {
+  const p = boardProposals([], registry, { demoted: { Coinbase: { since: 'oops', reason: 'r', judged: 1 } } }, NOW);
+  assert.deepEqual(p.recheck, ['Coinbase']);
+});
+
+test('registry company names are unique, since demotion works by name', async () => {
+  const { DEFAULT_COMPANIES } = await import('../sources/companies.js');
+  const names = DEFAULT_COMPANIES.map((c) => c.name.toLowerCase());
+  assert.equal(new Set(names).size, names.length);
+});
+
+test('a restored company is not proposed again for 30 days', () => {
+  const state = restoreBoards({ demoted: { Coinbase: { since: '2026-11-01', reason: 'r', judged: 1 } } }, ['Coinbase'], NOW);
+  assert.deepEqual(boardProposals(silent, registry, state, NOW).demote.map((r) => r.name), ['Dropbox']);
+  const later = new Date('2027-02-01T00:00:00Z');
+  assert.deepEqual(boardProposals(silent, registry, state, later).demote.map((r) => r.name), ['Coinbase', 'Dropbox']);
+});
+
+test('a manual demotion of a company that is not silent is recorded as manual', () => {
+  const { state } = demoteBoards({ demoted: {} }, ['Acme'], registry, [], NOW);
+  assert.equal(state.demoted['Acme']!.reason, 'manual');
 });

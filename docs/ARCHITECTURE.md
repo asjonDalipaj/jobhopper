@@ -176,3 +176,5 @@ Known gap: calibration ratings of jobs that left the snapshot before eligibility
 ## Which boards are scanned
 
 `jobhopper board-roi` reports, per source and per company, the share of judged postings that came out strong or fair (rejected postings count as misses). `jobhopper boards proposals` lists the registered companies with at least 10 judged postings and none strong or fair; the scheduled scan prints that list in its run summary. Nothing demotes by itself: `boards demote "<name>"` writes the company into `exports/board-state.json`, `scan` then skips it (an explicit `scan -c` still fetches it), and `boards restore` undoes it. A demoted board is listed for a re-check after 30 days. Names that appear only in postings (some SuccessFactors tenants) match no registry entry and cannot be demoted by name.
+
+`reappeared` on a snapshot row counts how often a posting was absent from its board for 2+ days beyond the gap between runs and then returned (`mergeSnapshotRows`, from `last_seen`); the app shows it as a "Vanished and came back" chip. It is a warning, never a filter.
