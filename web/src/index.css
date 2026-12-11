@@ -13,6 +13,7 @@
   --peach: #ffb88f;
   --aqua: #a9e7ef;
   --lime: #d6ef9b;
+  --ink-fixed: #2b2230;
 
   --canvas: var(--sun);
   --canvas-2: var(--sun);
@@ -80,6 +81,7 @@
   --color-peach: var(--peach);
   --color-aqua: var(--aqua);
   --color-lime: var(--lime);
+  --color-ink-fixed: var(--ink-fixed);
 }
 
 @theme {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Header } from './components/Header';
+import { Hero } from './components/Hero';
 import { FilterBar } from './components/FilterBar';
 import { JobCard } from './components/JobCard';
 import { SAMPLE_JOBS } from './data/mockJobs';
@@ -19,7 +20,6 @@ import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
 import { ActivityPanel } from './components/ActivityPanel';
 import { LoadingBoard } from './components/LoadingBoard';
-import { CountUp } from './components/CountUp';
 import { useFlipList } from './utils/useFlipList';
 import { fitOf, rankByFit } from './utils/rank';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
@@ -352,28 +352,13 @@ export function App() {
   const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'score';
 
   return (
-    <div className="app-shell min-h-screen bg-canvas text-ink">
-      <Header />
+    <div className="app-shell min-h-screen bg-canvas p-2 text-ink sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1280px] overflow-clip rounded-[28px] bg-surface px-[clamp(18px,3.4vw,52px)] pb-11 sm:rounded-[36px]">
+        <Header />
 
-      <main className="mx-auto max-w-[1480px] bg-surface px-4 py-6 sm:px-8 lg:px-10 lg:py-9 xl:my-8">
-        <section className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-medium tracking-wide text-ink-soft">Your next move starts here</p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Find your next role</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Fresh software roles, matched privately against your profile.</p>
-          </div>
-          <div className="flex gap-3 text-sm">
-            <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.length} /></span>
-              <span className="text-xs text-ink-soft">{hasActiveFilters ? `of ${jobs.length} roles` : 'roles found'}</span>
-            </div>
-            <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.filter((job) => job.verdict === 'strong').length} /></span>
-              <span className="text-xs text-ink-soft">strong matches</span>
-            </div>
-          </div>
-        </section>
+        <Hero shown={filteredJobs.length} total={jobs.length} filtered={!!hasActiveFilters} strong={filteredJobs.filter((job) => job.verdict === 'strong').length} />
 
+      <main className="py-6">
         {showActivity && <ActivityPanel jobs={jobs} appliedAtByKey={applied} />}
 
         <FilterBar
@@ -554,9 +539,10 @@ export function App() {
         </div>
       </main>
 
-      <footer className="mt-8 border-t border-line bg-surface/60 py-5 text-center text-xs text-ink-faint">
-        <span className="font-display font-medium text-ink-soft">JobHopper</span> · Local data stays on your machine
+      <footer className="border-t-2 border-line pt-5 text-center text-xs text-ink-soft">
+        <span className="font-display font-bold text-ink">JobHopper</span> · Local data stays on your machine
       </footer>
+      </div>
 
       <AnimatePresence>
         {prepJob && prepBase !== null && (
