@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { FilterBar } from './components/FilterBar';
+import { BoardFilters } from './components/BoardFilters';
 import { JobCard } from './components/JobCard';
 import { SAMPLE_JOBS } from './data/mockJobs';
 import { matchesLocation, getLocationFilterOptions } from './data/locations';
@@ -365,7 +366,6 @@ export function App() {
   // Keep the address bar (and this device's last view) in step with the filters.
   useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
-  const showingToday = filters.dateFrom === today && filters.dateTo === today;
   const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'score';
 
   return (
@@ -384,116 +384,27 @@ export function App() {
           locationOptions={locationOptions}
         />
 
-        <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
-          {/* On lg+ this panel is taller than a laptop viewport, so it gets its
-              own bounded scroll region: a wheel over the filters moves the
-              filters (overscroll-contain stops it leaking into the postings),
-              and every control stays reachable without scrolling the list. */}
-          <aside className="filter-sidebar rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label="Job filters">
-            <div className="mb-5 flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Filters</h3>
-              <button type="button" onClick={clearFilters} className="text-xs text-ink-soft underline-offset-4 hover:underline">Clear all</button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowActivity((v) => !v)}
-              aria-pressed={showActivity}
-              className={`mb-5 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${showActivity ? 'bg-ink text-surface' : 'bg-brand text-on-brand hover:brightness-95'}`}
-            >
-              {showActivity ? 'Hide activity' : 'Show activity'}
-            </button>
-            <div className="space-y-5">
-              <fieldset>
-                <legend className="mb-3 text-sm font-semibold">Match</legend>
-                <div className="space-y-2.5">
-                  {([
-                    ['all', 'All roles'], ['relevant', 'Hide rejected'], ['strong', 'Strong match'], ['fair', 'Fair match'], ['weak', 'Weak match'], ['no', 'Pass'], ['unjudged', 'Not reviewed'],
-                  ] as const).filter(([value]) => value !== 'no' || verdictCounts.no > 0).map(([value, label]) => (
-                    <label key={value} className="flex cursor-pointer items-center justify-between gap-2 text-sm text-ink-soft hover:text-ink">
-                      <span className="flex items-center gap-2"><input type="radio" name="verdict" value={value} checked={filters.verdict === value} onChange={() => setFilters({ ...filters, verdict: value })} />{label}</span>
-                      <span className="text-xs tabular-nums text-ink-faint">{verdictCounts[value]}</span>
-                    </label>
-                  ))}
-                </div>
-                {rejectedCount > 0 && <p className="mt-3 text-xs text-ink-faint">{rejectedCount} roles the judge rejected are not listed.</p>}
-              </fieldset>
-
-              <div className="border-t border-line pt-5">
-                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Remote roles</span>
-                  <input type="checkbox" checked={filters.remoteOnly} onChange={(event) => setFilters({ ...filters, remoteOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>New to JobHopper <span className="text-xs font-normal text-ink-faint">(first seen ≤3 days)</span></span>
-                  <input type="checkbox" checked={filters.newOnly} onChange={(event) => setFilters({ ...filters, newOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Product companies <span className="text-xs font-normal text-ink-faint">(skips consultancies, recruiters, public sector)</span></span>
-                  <input type="checkbox" checked={filters.directOnly} onChange={(event) => setFilters({ ...filters, directOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Pay stated <span className="text-xs font-normal text-ink-faint">(skips postings with no salary)</span></span>
-                  <input type="checkbox" checked={filters.payOnly} onChange={(event) => setFilters({ ...filters, payOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 block text-sm font-medium" htmlFor="years-filter">Max years required</label>
-                <select
-                  id="years-filter"
-                  value={filters.maxYears}
-                  onChange={(event) => setFilters({ ...filters, maxYears: event.target.value })}
-                  className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                >
-                  <option value="">Any</option>
-                  <option value="2">2 or fewer</option>
-                  <option value="3">3 or fewer</option>
-                  <option value="5">5 or fewer</option>
-                  <option value="8">8 or fewer</option>
-                </select>
-                {unenriched > 0 && (
-                  <p className="mt-2 text-xs text-ink-faint">
-                    {unenriched} role{unenriched === 1 ? '' : 's'} not analysed yet — unknown values stay visible.
-                  </p>
-                )}
-                <label className="mt-4 block text-sm font-medium" htmlFor="applied-filter">Applications</label>
-                <select
-                  id="applied-filter"
-                  value={filters.applied}
-                  onChange={(event) => setFilters({ ...filters, applied: event.target.value as FilterState['applied'] })}
-                  className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                >
-                  <option value="all">All roles</option>
-                  <option value="applied">Applied only</option>
-                  <option value="not">Not applied yet</option>
-                </select>
-              </div>
-
-              <fieldset className="border-t border-line pt-5">
-                <legend className="mb-2 text-sm font-semibold">Date posted</legend>
-                <button
-                  type="button"
-                  onClick={() => setFilters({ ...filters, dateFrom: showingToday ? '' : today, dateTo: showingToday ? '' : today })}
-                  aria-pressed={showingToday}
-                  className={`mb-3 w-full rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${showingToday ? 'border-ink bg-ink text-surface' : 'border-line bg-surface text-ink-soft hover:text-ink'}`}
-                >
-                  {showingToday ? 'Showing today' : 'Posted today'}
-                </button>
-                <label className="mb-2 block text-xs text-ink-soft" htmlFor="date-from">From</label>
-                <input id="date-from" type="date" value={filters.dateFrom} onChange={(event) => setFilters({ ...filters, dateFrom: event.target.value })} className="mb-3 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
-                <label className="mb-2 block text-xs text-ink-soft" htmlFor="date-to">To</label>
-                <input id="date-to" type="date" value={filters.dateTo} onChange={(event) => setFilters({ ...filters, dateTo: event.target.value })} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
-              </fieldset>
-            </div>
-          </aside>
-
-          <section aria-label="Job results" className="min-w-0">
+        <div className="mt-6">
+          <BoardFilters
+            filters={filters}
+            onChange={setFilters}
+            verdictCounts={verdictCounts}
+            rejectedCount={rejectedCount}
+            unenriched={unenriched}
+            today={today}
+            showActivity={showActivity}
+            onToggleActivity={() => setShowActivity((v) => !v)}
+          />
+          <section aria-label="Job results" className="mt-6 min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
+                <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Open roles <span className="ml-1 font-sans text-[15px] font-bold tracking-normal text-ink-soft">{filteredJobs.length}</span></h2>
                 <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length - hiddenAway} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
                 {filterHides.length > 0 && (
                   <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
                     <span>Left out by:</span>
                     {filterHides.map((rule) => (
-                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-md border border-line bg-surface px-2 py-1.5 hover:text-ink focus-visible:ring-2">
+                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-full border-2 border-line bg-surface-well px-3 py-1.5 font-bold hover:text-ink focus-visible:ring-2">
                         {rule.label} ({rule.alone}) <span aria-hidden="true">✕</span>
                       </button>
                     ))}
@@ -511,7 +422,7 @@ export function App() {
                       <ul className="mt-1 flex flex-wrap gap-1.5">
                         {hiddenRows.map((row) => (
                           <li key={row.key}>
-                            <button type="button" onClick={() => toggleCompany(row.name)} aria-label={`Show ${row.name} again`} title="Hidden because you chose to; click to bring it back" className="rounded-md border border-line bg-surface px-2 py-1 hover:text-ink">
+                            <button type="button" onClick={() => toggleCompany(row.name)} aria-label={`Show ${row.name} again`} title="Hidden because you chose to; click to bring it back" className="rounded-full border-2 border-line bg-surface-well px-3 py-1.5 font-bold hover:text-ink">
                               {row.name}{row.count > 0 ? ` · ${row.count}` : ''} <span aria-hidden="true">✕</span>
                             </button>
                           </li>
@@ -521,20 +432,20 @@ export function App() {
                   </div>
                 )}
                 {prepProbed && prepBase === null && (
-                  <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
+                  <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-surface-well px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
-              {answers > 0 && <button type="button" onClick={downloadRatings} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
-              {votes > 0 && <button type="button" onClick={downloadFeedback} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
+              {answers > 0 && <button type="button" onClick={downloadRatings} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
+              {votes > 0 && <button type="button" onClick={downloadFeedback} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
               <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
-                <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
+                <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="min-h-11 rounded-full border-2 border-line bg-surface px-3 text-xs font-bold text-ink">
                   <option value="score">Best fit</option>
                   <option value="newest">Newest</option>
                   {jobs.some((job) => job.learned != null) && <option value="learned">Learned order (experimental)</option>}
                 </select>
               </label>
-              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
+              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
             <p role="status" className="sr-only">{loading ? 'Loading roles…' : `${filteredJobs.length} roles shown`}</p>
