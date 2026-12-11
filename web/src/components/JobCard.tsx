@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2, EyeOff } from 'lucide-react';
 import type { Job } from '../types';
@@ -12,6 +12,7 @@ import { fitChips, type ChipTone } from '../utils/fitChips';
 import { cardTint } from '../utils/cardTint';
 import { hashString } from '../utils/stickers';
 import { stickerUrl } from '../utils/stickerUrl';
+import { MOMENT, celebrate, celebrationPose, isFreshMark } from '../utils/appliedMoment';
 
 interface JobCardProps {
   job: Job;
@@ -49,6 +50,67 @@ const ACTION = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded
 
 export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, onHideCompany, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
   const [expanded, setExpanded] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
+  const markButton = useRef<HTMLButtonElement>(null);
+  const spare = useRef<HTMLImageElement>(null);
+  const wasApplied = useRef(appliedAt);
+  const poseKey = ratingKey(job);
+  const company = job.company;
+
+  // The "I applied" moment, played when this card goes from not applied to applied just now (never on load,
+  // paging, or a snapshot syncing later). It works on the DOM directly, before paint, so the band can keep its
+  // old colour while the pink spreads over it; reduced motion keeps only the plain colour change.
+  useLayoutEffect(() => {
+    const before = wasApplied.current;
+    wasApplied.current = appliedAt;
+    const bandEl = band.current, washEl = wash.current, cardEl = card.current, markEl = markButton.current;
+    if (before || !appliedAt || !isFreshMark(appliedAt) || !bandEl || !washEl || !cardEl) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const bandBox = bandEl.getBoundingClientRect();
+    const from = (markEl ?? cardEl).getBoundingClientRect();
+    const x = from.left + from.width / 2 - bandBox.left;
+    const y = from.top + from.height / 2 - bandBox.top;
+    const reach = Math.hypot(Math.max(x, bandBox.width - x), Math.max(y, bandBox.height - y)) + 8;
+    // Keep the old colour on the band until the pink has covered it.
+    bandEl.style.setProperty('--face', `var(--${cardTint(company)})`);
+    washEl.hidden = false;
+    const spread = washEl.animate(
+      [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }],
+      { duration: MOMENT.washMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    spread.onfinish = () => { bandEl.style.removeProperty('--face'); washEl.hidden = true; };
+
+    cardEl.classList.add('card-party');
+    markEl?.classList.add('squish', 'drawing');
+    const sticker = spare.current;
+    if (sticker) { sticker.src = stickerUrl(celebrationPose(poseKey)); sticker.hidden = false; }
+    const hopping = cardEl.querySelector('[data-sticker]');
+    hopping?.classList.add('sticker-hop');
+    const cancelConfetti = celebrate((() => {
+      const box = cardEl.getBoundingClientRect();
+      return { x: (box.left + box.width / 2) / window.innerWidth, y: (box.top + box.height / 2) / window.innerHeight };
+    })());
+    const done = window.setTimeout(() => {
+      cardEl.classList.remove('card-party');
+      markEl?.classList.remove('squish', 'drawing');
+      hopping?.classList.remove('sticker-hop');
+      if (sticker) sticker.hidden = true;
+    }, MOMENT.totalMs);
+    return () => {
+      window.clearTimeout(done);
+      cancelConfetti();
+      spread.cancel();
+      bandEl.style.removeProperty('--face');
+      washEl.hidden = true;
+      cardEl.classList.remove('card-party');
+      markEl?.classList.remove('squish', 'drawing');
+      hopping?.classList.remove('sticker-hop');
+      if (sticker) sticker.hidden = true;
+    };
+  }, [appliedAt, company, poseKey]);
   const face = appliedAt ? 'face-gum' : `face-${cardTint(job.company)}`;
   const tilt = (hashString(ratingKey(job)) % 11) - 5;
   const isNewRow = isNewJob(job);
@@ -66,14 +128,17 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
 
   return (
     <motion.article
+      ref={card}
       data-flip-id={ratingKey(job)}
       tabIndex={-1}
       className="job-card group relative flex min-h-[320px] flex-col overflow-hidden rounded-[26px] border-2 border-line bg-surface shadow-[0_12px_30px_rgba(43,34,48,0.1)]"
     >
-      <div className={`${face} relative grid h-28 place-items-center bg-[var(--face)] text-ink-fixed transition-colors duration-500`}>
+      <div ref={band} className={`${face} relative grid h-28 place-items-center overflow-hidden bg-[var(--face)] text-ink-fixed`}>
+        <div ref={wash} hidden aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gum" />
         {typeof sticker === 'number' && (
-          <img src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
+          <img data-sticker src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
         )}
+        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" />}
         <div className="company-mark grid h-[60px] w-[60px] place-items-center overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
@@ -145,12 +210,13 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
 
         <div className="mt-2 flex items-center gap-2">
           <button
+            ref={markButton}
             type="button"
             onClick={() => onToggleApplied(job)}
             aria-pressed={Boolean(appliedAt)}
             className={`${ACTION} flex-1 border-2 ${appliedAt ? 'border-gum bg-gum text-ink-fixed' : 'border-line bg-surface-well text-ink'}`}
           >
-            <Check className="h-4 w-4" aria-hidden="true" /> {appliedAt ? 'Applied' : 'Mark applied'}
+            <svg viewBox="0 0 24 24" className="draw-check h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {appliedAt ? 'Applied' : 'Mark applied'}
           </button>
           <div className="flex items-center gap-1" role="group" aria-label="Rate this match">
             {(['up', 'down'] as const).map((value) => (
