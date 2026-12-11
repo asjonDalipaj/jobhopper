@@ -21,11 +21,8 @@ import { ActivityPanel } from './components/ActivityPanel';
 import { LoadingBoard } from './components/LoadingBoard';
 import { CountUp } from './components/CountUp';
 import { useFlipList } from './utils/useFlipList';
+import { fitOf, rankByFit } from './utils/rank';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
-
-/** Judged before scores existed: rank by the middle of the verdict's band, so a legacy "strong" still sorts above a "weak". */
-const BAND_MIDDLE = { strong: 88, fair: 62, weak: 37, no: 12 } as const;
-const fitOf = (job: Job): number => job.score ?? (job.verdict ? BAND_MIDDLE[job.verdict] : -1);
 
 const initialFilters: FilterState = {
   search: '',
@@ -39,7 +36,7 @@ const initialFilters: FilterState = {
   directOnly: false,
   payOnly: false,
   maxYears: '',
-  sort: 'newest',
+  sort: 'score',
 };
 
 export function App() {
@@ -318,7 +315,7 @@ export function App() {
 
   // `jobs` is already newest-first and Array.sort is stable, so equal scores stay in date order.
   const rankedJobs = useMemo(
-    () => (filters.sort === 'score' ? [...filteredJobs].sort((a, b) => fitOf(b) - fitOf(a)) : filters.sort === 'learned' ? [...filteredJobs].sort((a, b) => (b.learned ?? -1) - (a.learned ?? -1) || fitOf(b) - fitOf(a)) : filteredJobs),
+    () => (filters.sort === 'score' ? rankByFit(filteredJobs) : filters.sort === 'learned' ? [...filteredJobs].sort((a, b) => (b.learned ?? -1) - (a.learned ?? -1) || fitOf(b) - fitOf(a)) : filteredJobs),
     [filteredJobs, filters.sort],
   );
 
@@ -352,7 +349,7 @@ export function App() {
   useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
   const showingToday = filters.dateFrom === today && filters.dateTo === today;
-  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'newest';
+  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'score';
 
   return (
     <div className="app-shell min-h-screen bg-canvas text-ink">
@@ -399,7 +396,7 @@ export function App() {
               type="button"
               onClick={() => setShowActivity((v) => !v)}
               aria-pressed={showActivity}
-              className={`mb-5 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${showActivity ? 'bg-ink text-surface' : 'bg-brand text-ink hover:brightness-95'}`}
+              className={`mb-5 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${showActivity ? 'bg-ink text-surface' : 'bg-brand text-on-brand hover:brightness-95'}`}
             >
               {showActivity ? 'Hide activity' : 'Show activity'}
             </button>
@@ -530,8 +527,8 @@ export function App() {
               <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
                 <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
-                  <option value="newest">Newest</option>
                   <option value="score">Best fit</option>
+                  <option value="newest">Newest</option>
                   {jobs.some((job) => job.learned != null) && <option value="learned">Learned order (experimental)</option>}
                 </select>
               </label>

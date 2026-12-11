@@ -2,44 +2,56 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---- Design tokens: Light — warm paper with restrained job-card pastels ---- */
+/* ---- Design tokens: Confetti Pastel (design/IDENTITY.md) ----
+   Old token names stay (canvas, surface, ink...) so components keep working while phases 3-5 restyle them. */
 :root {
-  --canvas: #e4ded2;
-  --canvas-2: #e4ded2;
+  --sun: #ffd23f;
+  --gum: #ff9ec4;
+  --mint: #8de3c0;
+  --sky: #9ad7ff;
+  --lilac: #c9b8ff;
+  --peach: #ffb88f;
+  --aqua: #a9e7ef;
+  --lime: #d6ef9b;
+  --ink-fixed: #2b2230;
+
+  --canvas: var(--sun);
+  --canvas-2: var(--sun);
   --surface: #ffffff;
-  --surface-hover: #faf9f6;
-  --surface-well: #f5f4f1;
-  --line: #e7e5e0;
-  --line-strong: #d5d2ca;
-  --ink: #171717;
-  --ink-soft: #66645f;
-  --ink-faint: #92908a;
-  --ring: rgba(245, 166, 35, 0.28);
-  --brand: #f5a623;
+  --surface-hover: #faf7fd;
+  --surface-well: #f3f0f8;
+  --line: #ebe7f1;
+  --line-strong: #d9d2e4;
+  --ink: #2b2230;
+  --ink-soft: #5b5063;
+  --ink-faint: #6f6479;
+  --ring: rgba(43, 34, 48, 0.28);
+  --brand: #2b2230;
+  --on-brand: #ffffff;
   --brand-2: #d9f4eb;
-  --coral: #f5a623;
-  --mint: #66c6a6;
-  --butter: #f5ce73;
+  --coral: #ff9ec4;
+  --butter: #ffd23f;
+  --shadow-soft: 0 12px 30px rgba(43, 34, 48, 0.1);
 }
 
-/* ---- Design tokens: Dark ---- */
 .dark {
-  --canvas: #242320;
-  --canvas-2: #242320;
-  --surface: #302f2b;
-  --surface-hover: #393832;
-  --surface-well: #282723;
-  --line: #46443e;
-  --line-strong: #5a574f;
-  --ink: #f5f3ed;
-  --ink-soft: #c0bdb4;
-  --ink-faint: #918e84;
-  --ring: rgba(255, 190, 77, 0.3);
-  --brand: #ffbe4d;
-  --brand-2: #8fedd3;
-  --coral: #ffbe4d;
-  --mint: #8fedd3;
-  --butter: #ffe08a;
+  --canvas: #2b2230;
+  --canvas-2: #2b2230;
+  --surface: #171320;
+  --surface-hover: #1f1a2a;
+  --surface-well: #241e2e;
+  --line: #2d2638;
+  --line-strong: #3d3449;
+  --ink: #f5f0fa;
+  --ink-soft: #b9aec4;
+  --ink-faint: #9a8fa6;
+  --ring: rgba(255, 210, 63, 0.4);
+  --brand: #ffd23f;
+  --on-brand: #2b2230;
+  --brand-2: #8de3c0;
+  --coral: #ff9ec4;
+  --butter: #ffd23f;
+  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.4);
 }
 
 /* Map tokens to Tailwind color names so utilities react to theme class */
@@ -56,47 +68,42 @@
   --color-ink-faint: var(--ink-faint);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
   --color-brand-2: var(--brand-2);
   --color-coral: var(--coral);
-  --color-mint: var(--mint);
   --color-butter: var(--butter);
+  --color-sun: var(--sun);
+  --color-gum: var(--gum);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-lilac: var(--lilac);
+  --color-peach: var(--peach);
+  --color-aqua: var(--aqua);
+  --color-lime: var(--lime);
+  --color-ink-fixed: var(--ink-fixed);
   --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
 }
 
+/* Self-hosted variable fonts (hashed by Vite). Latin only: the board is English. */
 @font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 400;
+  font-family: 'Bricolage Grotesque';
+  src: url('./assets/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/Fredoka-Regular.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 500;
+  font-family: 'Figtree';
+  src: url('./assets/fonts/figtree-latin.woff2') format('woff2');
+  font-weight: 300 900;
   font-display: swap;
-  src: url('/fonts/Fredoka-Medium.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/Fredoka-SemiBold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/Fredoka-Bold.ttf') format('truetype');
 }
 
 @layer base {
   :root {
-    --font-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
-    --font-display: 'Fredoka', var(--font-sans);
+    --font-display: 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
   }
 
   html {
@@ -120,7 +127,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 3px solid var(--ink);
     outline-offset: 2px;
     border-radius: 4px;
   }

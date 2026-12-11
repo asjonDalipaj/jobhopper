@@ -12,3 +12,16 @@ test('real filters still win over the saved view, with or without ui', () => {
   assert.equal(hasFilterParams('?verdict=strong'), true);
   assert.equal(hasFilterParams('?ui=next&sort=score'), true);
 });
+
+import { filtersFromQuery, filtersToQuery } from './filterUrl.ts';
+import type { FilterState } from '../types';
+
+const base = { search: '', country: '', verdict: 'relevant', dateFrom: '', dateTo: '', remoteOnly: false, newOnly: false, applied: 'all', directOnly: false, payOnly: false, maxYears: '', sort: 'score' } as FilterState;
+
+test('best fit is the default sort, so the URL stays clean and "newest" is the value that gets written', () => {
+  assert.equal(filtersToQuery(base, base), '');
+  assert.equal(filtersToQuery({ ...base, sort: 'newest' }, base), 'sort=newest');
+  assert.equal(filtersFromQuery('sort=newest', base).sort, 'newest');
+  assert.equal(filtersFromQuery('', base).sort, 'score');
+  assert.equal(filtersFromQuery('sort=nonsense', base).sort, 'score');
+});

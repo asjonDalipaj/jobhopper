@@ -39,7 +39,7 @@ export function filtersFromQuery(query: string, defaults: FilterState): FilterSt
     if (params.get(key) === '1') next[key] = true;
   }
   const sort = params.get('sort');
-  if (sort === 'score' || sort === 'learned') next.sort = sort;
+  if (sort === 'newest' || sort === 'score' || sort === 'learned') next.sort = sort;
   const years = params.get('maxYears') ?? '';
   if (/^\d{1,2}$/.test(years)) next.maxYears = years;
   return next;

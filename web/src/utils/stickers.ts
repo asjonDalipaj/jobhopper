@@ -45,3 +45,9 @@ export function thinStickers(poses: readonly (number | null)[]): (number | null)
     return pose;
   });
 }
+
+/** File name of a pose inside src/assets/stickers. */
+export function stickerFile(pose: number): string {
+  if (!Number.isInteger(pose) || pose < 1 || pose > 32) throw new RangeError(`no sticker ${pose}`);
+  return `${String(pose).padStart(2, '0')}.webp`;
+}

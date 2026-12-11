@@ -40,7 +40,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filters, onChange, locatio
         type="button"
         onClick={() => onChange({ ...filters, remoteOnly: !filters.remoteOnly })}
         aria-pressed={filters.remoteOnly}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${filters.remoteOnly ? 'bg-ink text-surface' : 'bg-brand text-ink hover:brightness-95'}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${filters.remoteOnly ? 'bg-ink text-surface' : 'bg-brand text-on-brand hover:brightness-95'}`}
       >
         <Laptop className="h-4 w-4" aria-hidden="true" />
         Remote

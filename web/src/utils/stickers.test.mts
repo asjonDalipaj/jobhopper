@@ -66,3 +66,12 @@ test('after thinning, a long list still carries a sticker on roughly one card in
   const kept = thinStickers(poses).filter((p) => p !== null).length / keys.length;
   assert.ok(kept > 0.1 && kept <= STICKER_CHANCE, `combined density ${kept}`);
 });
+
+import { stickerFile } from './stickers.ts';
+
+test('stickerFile names the asset for a pose number', () => {
+  assert.equal(stickerFile(1), '01.webp');
+  assert.equal(stickerFile(32), '32.webp');
+  assert.throws(() => stickerFile(0));
+  assert.throws(() => stickerFile(33));
+});

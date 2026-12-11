@@ -148,7 +148,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
             Details
             <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
-          {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={() => onApplyClick?.(job)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-medium text-white transition-opacity hover:opacity-85">
+          {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={() => onApplyClick?.(job)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-medium text-surface transition-opacity hover:opacity-85">
             Apply <ExternalLink className="h-3.5 w-3.5" />
           </a>}
         </div>
@@ -224,7 +224,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                         type="button"
                         aria-pressed={rating?.rating === value}
                         onClick={() => onRate(job, value, rating?.note ?? '')}
-                        className={`min-h-11 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-white' : 'bg-white/70 text-ink hover:bg-white'}`}
+                        className={`min-h-11 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-surface' : 'bg-white/70 text-ink hover:bg-white'}`}
                       >
                         {value === job.verdict ? `${value} (agree)` : value}
                       </button>
