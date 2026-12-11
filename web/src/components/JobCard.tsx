@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ExternalLink, ChevronDown, ThumbsUp, ThumbsDown, MapPin, Calendar, Sparkles, Tag, Check, Loader2, Wand2, EyeOff } from 'lucide-react';
 import type { Job } from '../types';
@@ -7,12 +7,17 @@ import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingE
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { isNewJob } from '../utils';
-import { relativeAge } from '../utils/cardFacts';
+import { relativeAge, metaPills } from '../utils/cardFacts';
 import { fitChips, type ChipTone } from '../utils/fitChips';
+import { cardTint } from '../utils/cardTint';
+import { hashString } from '../utils/stickers';
+import { stickerUrl } from '../utils/stickerUrl';
+import { MOMENT, celebrate, celebrationPose, isFreshMark } from '../utils/appliedMoment';
 
 interface JobCardProps {
   job: Job;
-  index: number;
+  /** Sticker pose for this card (already spaced out by the page), or null. */
+  sticker?: number | null;
   /** ISO date the user marked this job applied, if any. */
   appliedAt?: string | null;
   /** Fired when the Apply link is clicked (opens the posting in a new tab). */
@@ -39,13 +44,76 @@ interface JobCardProps {
   onRate: (job: Job, rating: Rating, note: string) => void;
 }
 
-const cardTints = ['card-tint-blue', 'card-tint-mint', 'card-tint-pink', 'card-tint-lilac', 'card-tint-slate', 'card-tint-peach'];
+const TONE: Record<ChipTone, string> = { good: 'bg-mint text-ink-fixed', warn: 'bg-sun text-ink-fixed', neutral: 'bg-surface-well text-ink' };
+const PILL = 'inline-flex max-w-full items-center gap-1 truncate rounded-full px-2.5 py-1 text-xs font-bold';
+const ACTION = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-transform hover:-translate-y-0.5';
 
-const TONE: Record<ChipTone, string> = { good: 'bg-mint/70', warn: 'bg-butter/80', neutral: 'bg-white/65' };
-
-export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, onHideCompany, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
+export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, onHideCompany, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
   const [expanded, setExpanded] = useState(false);
-  const tint = cardTints[index % cardTints.length];
+  const card = useRef<HTMLElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const wash = useRef<HTMLDivElement>(null);
+  const markButton = useRef<HTMLButtonElement>(null);
+  const spare = useRef<HTMLImageElement>(null);
+  const wasApplied = useRef(appliedAt);
+  const warmSticker = () => { if (spare.current) spare.current.loading = 'eager'; };
+  const poseKey = ratingKey(job);
+  const company = job.company;
+
+  // The "I applied" moment, played when this card goes from not applied to applied just now (never on load,
+  // paging, or a snapshot syncing later). It works on the DOM directly, before paint, so the band can keep its
+  // old colour while the pink spreads over it; reduced motion keeps only the plain colour change.
+  useLayoutEffect(() => {
+    const before = wasApplied.current;
+    wasApplied.current = appliedAt;
+    const bandEl = band.current, washEl = wash.current, cardEl = card.current, markEl = markButton.current;
+    if (before || !appliedAt || !isFreshMark(appliedAt) || !bandEl || !washEl || !cardEl) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const bandBox = bandEl.getBoundingClientRect();
+    const from = (markEl ?? cardEl).getBoundingClientRect();
+    const x = from.left + from.width / 2 - bandBox.left;
+    const y = from.top + from.height / 2 - bandBox.top;
+    const reach = Math.hypot(Math.max(x, bandBox.width - x), Math.max(y, bandBox.height - y)) + 8;
+    // Keep the old colour on the band until the pink has covered it.
+    bandEl.style.setProperty('--face', `var(--${cardTint(company)})`);
+    washEl.hidden = false;
+    const spread = washEl.animate(
+      [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }],
+      { duration: MOMENT.washMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    spread.onfinish = () => { bandEl.style.removeProperty('--face'); washEl.hidden = true; };
+
+    cardEl.classList.add('card-party');
+    markEl?.classList.add('squish', 'drawing');
+    const spareImg = spare.current;
+    if (spareImg) spareImg.hidden = false;
+    const hopping = cardEl.querySelector('[data-sticker]');
+    hopping?.classList.add('sticker-hop');
+    const cancelConfetti = celebrate((() => {
+      const box = cardEl.getBoundingClientRect();
+      return { x: (box.left + box.width / 2) / window.innerWidth, y: (box.top + box.height / 2) / window.innerHeight };
+    })());
+    const done = window.setTimeout(() => {
+      cardEl.classList.remove('card-party');
+      markEl?.classList.remove('squish', 'drawing');
+      hopping?.classList.remove('sticker-hop');
+      if (spareImg) spareImg.hidden = true;
+    }, MOMENT.totalMs);
+    return () => {
+      window.clearTimeout(done);
+      cancelConfetti();
+      spread.cancel();
+      bandEl.style.removeProperty('--face');
+      washEl.hidden = true;
+      cardEl.classList.remove('card-party');
+      markEl?.classList.remove('squish', 'drawing');
+      hopping?.classList.remove('sticker-hop');
+      if (spareImg) spareImg.hidden = true;
+    };
+  }, [appliedAt, company, poseKey]);
+  const face = appliedAt ? 'face-gum' : `face-${cardTint(job.company)}`;
+  const tilt = (hashString(ratingKey(job)) % 11) - 5;
   const isNewRow = isNewJob(job);
   const chips = fitChips(job);
   // Extracted skills beat the adapter's comma string: they are normalized and
@@ -61,80 +129,67 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
 
   return (
     <motion.article
+      ref={card}
       data-flip-id={ratingKey(job)}
-      className={`job-card group ${tint} flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-black/5 p-5 transition-shadow hover:shadow-md sm:p-6`}
+      tabIndex={-1}
+      className="job-card group relative flex min-h-[320px] flex-col overflow-hidden rounded-[26px] border-2 border-line bg-surface shadow-[0_12px_30px_rgba(43,34,48,0.1)]"
     >
-      <div className="mb-5 flex items-start justify-between gap-3">
-        <div className="company-mark flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/85 text-ink shadow-sm" aria-hidden="true">
+      <div ref={band} className={`${face} relative grid h-[76px] place-items-center overflow-hidden sm:h-28 bg-[var(--face)] text-ink-fixed`}>
+        <div ref={wash} hidden aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gum" />
+        {typeof sticker === 'number' && (
+          <img data-sticker src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-14 sm:w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
+        )}
+        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden src={stickerUrl(celebrationPose(poseKey))} loading="lazy" alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-14 sm:w-[72px]" />}
+        <div className="company-mark grid h-12 w-12 place-items-center sm:h-[60px] sm:w-[60px] overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 [&>span]:whitespace-nowrap">
-          <VerdictBadge verdict={job.verdict} score={job.score} thin={job.thin_description} />
-          {isNewRow && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-[11px] font-semibold text-ink" title={`First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>
-              New
-            </span>
-          )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 px-5 pb-5 pt-3.5">
+        <div className="break-words text-[13px] font-bold text-ink-soft">{job.company}</div>
+        <h3 className="break-words font-display text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{job.title}</h3>
+
+        <div className="flex flex-wrap items-center gap-2 [&>span]:whitespace-nowrap">
+          {typeof job.score === 'number' && <span className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] text-ink" title="Fit score, 0-100">{job.score}</span>}
+          <VerdictBadge verdict={job.verdict} thin={job.thin_description} score={job.score} />
+          {isNewRow && <span className={`${PILL} bg-sun text-ink-fixed`} title={`First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>New</span>}
           {job.employer_class && job.employer_class !== 'product' && job.employer_class !== 'other' && (
-            <span className="inline-flex items-center rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-semibold capitalize text-ink" title="Employer class, decided once per company">
-              <span className="sr-only">Employer class: </span>{job.employer_class}
-            </span>
+            <span className={`${PILL} bg-surface-well capitalize text-ink`} title="Employer class, decided once per company"><span className="sr-only">Employer class: </span>{job.employer_class}</span>
           )}
-          {appliedAt && (
-            <span className="chip-pop inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-ink" title={`Marked applied ${new Date(appliedAt).toLocaleDateString()}`}>
-              <Check className="h-3 w-3" /> Applied
-            </span>
-          )}
-          {prepState === 'ready' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-ink" title="Tailored CV and cover letter saved locally">
-              <Sparkles className="h-3 w-3" /> CV ready
-            </span>
-          )}
-          {prepState === 'waiting' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2.5 py-1 text-[11px] font-semibold text-ink" title="The filled form is open in a browser window, waiting for you">
-              <Loader2 className="h-3 w-3 animate-spin" /> Waiting for you
-            </span>
-          )}
-          {prepState === 'submitted' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-ink" title="Submitted in the review window">
-              <Check className="h-3 w-3" /> Submitted
+          {appliedAt && <span className={`chip-pop ${PILL} bg-gum text-ink-fixed`} title={`Marked applied ${new Date(appliedAt).toLocaleDateString()}`}><Check className="h-3 w-3" aria-hidden="true" /> Applied</span>}
+          {prepState === 'ready' && <span className={`${PILL} bg-surface-well text-ink`} title="Tailored CV and cover letter saved locally"><Sparkles className="h-3 w-3" aria-hidden="true" /> CV ready</span>}
+          {prepState === 'waiting' && <span className={`${PILL} bg-sun text-ink-fixed`} title="The filled form is open in a browser window, waiting for you"><Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Waiting for you</span>}
+          {prepState === 'submitted' && <span className={`${PILL} bg-mint text-ink-fixed`} title="Submitted in the review window"><Check className="h-3 w-3" aria-hidden="true" /> Submitted</span>}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+          <span className="inline-flex items-center gap-1 break-words"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{job.location}</span>
+          {job.group_locations && job.group_locations.length > 1 && (
+            <span className="rounded-full bg-surface-well px-2 py-0.5 text-[11px] font-bold text-ink-soft" title={`Also posted in:\n${job.group_locations.join('\n')}\n\nThe verdict shown is the best across these copies.`}>
+              +{job.group_locations.length - 1} more
             </span>
           )}
         </div>
-      </div>
 
-      <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink">{job.title}</h3>
-      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
-        <span className="font-medium text-ink">{job.company}</span>
-        <span aria-hidden="true">·</span>
-        <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>
-        {job.group_locations && job.group_locations.length > 1 && (
-          <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium text-ink-soft" title={`Also posted in:\n${job.group_locations.join('\n')}\n\nThe verdict shown is the best across these copies.`}>
-            +{job.group_locations.length - 1} more
-          </span>
-        )}
-      </div>
+        <div className="flex flex-wrap gap-1.5 text-xs font-bold text-ink-soft">
+          {metaPills(job, chips.map((chip) => chip.label)).map((label) => <span key={label} className="rounded-full bg-surface-well px-2.5 py-1">{label}</span>)}
+          {age && <time dateTime={age.at} title={`${age.seen ? 'First seen' : 'Posted'} ${age.full}`} className="inline-flex items-center gap-1 rounded-full bg-surface-well px-2.5 py-1"><Calendar className="h-3 w-3" aria-hidden="true" />{age.seen ? `First seen ${age.text.toLowerCase()}` : age.text}</time>}
+        </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-ink-soft">
-        {job.workplace_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.workplace_type}</span>}
-        {job.employment_type && <span className="rounded-md bg-white/65 px-2.5 py-1.5">{job.employment_type}</span>}
-        {age && <time dateTime={age.at} title={`${age.seen ? 'First seen' : 'Posted'} ${age.full}`} className="inline-flex items-center gap-1 rounded-md bg-white/65 px-2.5 py-1.5"><Calendar className="h-3 w-3" aria-hidden="true" />{age.seen ? `First seen ${age.text.toLowerCase()}` : age.text}</time>}
-      </div>
+        <ul className="flex flex-wrap gap-1.5 text-xs" aria-label="Quick read">
+          {chips.map((chip) => (
+            <li key={`${chip.facet}-${chip.label}`} title={chip.title} className={`rounded-full px-2.5 py-1 font-bold ${TONE[chip.tone]}`}>
+              <span className="sr-only">{chip.facet}: </span>{chip.label}
+            </li>
+          ))}
+        </ul>
 
-      <ul className="mt-2 flex flex-wrap gap-1.5 text-[11px]" aria-label="Quick read">
-        {chips.map((chip) => (
-          <li key={`${chip.facet}-${chip.label}`} title={chip.title} className={`rounded-md px-2 py-1 font-medium text-ink ${TONE[chip.tone]}`}>
-            <span className="sr-only">{chip.facet}: </span>{chip.label}
-          </li>
-        ))}
-      </ul>
+        {keywords.length > 0 && <div className="flex flex-wrap gap-1.5" aria-label="Skills and keywords">
+          <Tag className="mr-0.5 h-3.5 w-3.5 self-center text-ink-soft" aria-hidden="true" />
+          {keywords.slice(0, 4).map((tag) => <span key={tag} className="rounded-full bg-surface-well px-2.5 py-0.5 text-xs font-bold text-ink-soft">{tag}</span>)}
+        </div>}
 
-      {keywords.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Skills and keywords">
-        <Tag className="mr-0.5 h-3.5 w-3.5 self-center text-ink-faint" />
-        {keywords.slice(0, 4).map((tag) => <span key={tag} className="rounded-md bg-white/55 px-2 py-1 text-[11px] text-ink-soft">{tag}</span>)}
-      </div>}
-
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-4">
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <button
             type="button"
@@ -143,54 +198,31 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
               setExpanded(!expanded);
             }}
             aria-expanded={expanded}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-ink/50 bg-white/25 px-3 text-sm font-medium text-ink transition-colors hover:bg-white/65"
+            className={`${ACTION} border-2 border-line bg-surface-well text-ink`}
           >
             Details
-            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
-          {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={() => onApplyClick?.(job)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-medium text-white transition-opacity hover:opacity-85">
-            Apply <ExternalLink className="h-3.5 w-3.5" />
+          {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={() => onApplyClick?.(job)} className={`${ACTION} border-2 border-ink bg-ink text-surface`}>
+            Apply <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPrep?.(job)}
-          disabled={!prepAvailable || prepState === 'running' || prepState === 'waiting'}
-          title={
-            !prepAvailable
-              ? 'Auto-fill runs on your machine. Start `jobhopper ui` to enable it.'
-              : 'Tailor the CV, write the cover letter and open the filled form in your browser — you click Submit'
-          }
-          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink/25 bg-white/20 px-3 text-sm font-medium text-ink transition-colors hover:bg-white/55 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/20"
-        >
-          {prepState === 'running' || prepState === 'waiting' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-          {prepState === 'running'
-            ? 'Preparing application…'
-            : prepState === 'waiting'
-              ? 'Waiting for you to submit…'
-              : 'Auto-fill & apply'}
-        </button>
-
-        {/* Hidden until hover/focus; always shown on touch, and a given thumb stays visible. Undo on a snapshot mark clears it on this device only. */}
         <div className="mt-2 flex items-center gap-2">
           <button
+            ref={markButton}
+            // Fetch the celebrating sticker only when this button is about to be used, not for every card on load.
+            onPointerEnter={warmSticker}
+            onFocus={warmSticker}
+            onTouchStart={warmSticker}
             type="button"
             onClick={() => onToggleApplied(job)}
             aria-pressed={Boolean(appliedAt)}
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
+            className={`${ACTION} flex-1 border-2 ${appliedAt ? 'border-gum bg-gum text-ink-fixed' : 'border-line bg-surface-well text-ink'}`}
           >
-            <Check className="h-3.5 w-3.5" /> {appliedAt ? 'Undo applied' : 'Mark as applied'}
+            <svg viewBox="0 0 24 24" className="draw-check h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> {appliedAt ? 'Applied' : 'Mark applied'}
           </button>
-          <button
-            type="button"
-            onClick={() => onHideCompany(job.company)}
-            title={`Hide every posting from ${job.company}; bring it back from the Hidden list`}
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-medium text-ink-soft opacity-0 transition-opacity hover:bg-white/55 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100"
-          >
-            <EyeOff className="h-3.5 w-3.5" /> Hide company
-          </button>
-          <div className="ml-auto flex items-center gap-1" role="group" aria-label="Rate this match">
+          <div className="flex items-center gap-1" role="group" aria-label="Rate this match">
             {(['up', 'down'] as const).map((value) => (
               <button
                 key={value}
@@ -198,7 +230,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                 onClick={() => onThumb(job, value)}
                 aria-pressed={thumb === value}
                 aria-label={value === 'up' ? 'Good match' : 'Poor match'}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-opacity hover:bg-white/55 [@media(any-hover:none)]:h-11 [@media(any-hover:none)]:w-11 ${thumb === value ? 'chip-pop bg-white/70 text-ink opacity-100' : 'text-ink-soft opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(any-hover:none)]:opacity-100'}`}
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-well ${thumb === value ? 'chip-pop bg-sun text-ink-fixed' : 'text-ink-soft'}`}
               >
                 {value === 'up' ? <ThumbsUp className="h-4 w-4" /> : <ThumbsDown className="h-4 w-4" />}
               </button>
@@ -206,15 +238,36 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
           </div>
         </div>
 
+        {(prepAvailable || prepState !== 'none') && (
+          <button
+            type="button"
+            onClick={() => onPrep?.(job)}
+            disabled={!prepAvailable || prepState === 'running' || prepState === 'waiting'}
+            title={
+              !prepAvailable
+                ? 'Auto-fill runs on your machine. Start `jobhopper ui` to enable it.'
+                : 'Tailor the CV, write the cover letter and open the filled form in your browser — you click Submit'
+            }
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-dashed border-line-strong px-4 text-sm font-bold text-ink-soft transition-colors hover:bg-surface-well disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+          >
+            {prepState === 'running' || prepState === 'waiting' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
+            {prepState === 'running'
+              ? 'Preparing application…'
+              : prepState === 'waiting'
+                ? 'Waiting for you to submit…'
+                : 'Auto-fill & apply'}
+          </button>
+        )}
+
         <AnimatePresence initial={false}>
           {expanded && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }} className="overflow-hidden">
-            <div className="mt-4 space-y-3 border-t border-ink/10 pt-4">
-              {job.reasoning && <div className="rounded-xl bg-white/60 p-3 text-sm leading-6 text-ink-soft">
+            <div className="mt-4 space-y-3 border-t border-line pt-4">
+              {job.reasoning && <div className="rounded-xl bg-surface-well p-3 text-sm leading-6 text-ink-soft">
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink"><Sparkles className="h-3.5 w-3.5" />Private profile match</div>
                 <p>{job.reasoning}</p>
               </div>}
               {job.verdict && (askReason || rating) && (
-                <fieldset className="rounded-xl border border-ink/15 bg-white/45 p-3 text-sm text-ink-soft">
+                <fieldset className="rounded-xl border border-line bg-surface-well p-3 text-sm text-ink-soft">
                   <legend className="px-1 text-xs font-semibold text-ink">Help calibrate</legend>
                   <p className="mb-2" role="status">{rating ? 'Thanks, your answer is saved.' : ASK_TEXT[askReason!]} The judge said <strong className="text-ink">{job.verdict}</strong>{typeof job.score === 'number' ? ` (${job.score})` : ''}. Should it be:</p>
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label="Your verdict">
@@ -224,7 +277,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                         type="button"
                         aria-pressed={rating?.rating === value}
                         onClick={() => onRate(job, value, rating?.note ?? '')}
-                        className={`min-h-11 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-white' : 'bg-white/70 text-ink hover:bg-white'}`}
+                        className={`min-h-11 rounded-lg px-3 text-xs font-medium capitalize ${rating?.rating === value ? 'bg-ink text-surface' : 'bg-surface-well text-ink hover:bg-line'}`}
                       >
                         {value === job.verdict ? `${value} (agree)` : value}
                       </button>
@@ -238,7 +291,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
                       aria-label="Why (optional)"
                       placeholder="Why? (optional)"
                       onBlur={(event) => event.target.value !== rating.note && onRate(job, rating.rating, event.target.value)}
-                      className="mt-2 w-full rounded-lg border border-ink/15 bg-white/70 px-3 py-2 text-xs text-ink"
+                      className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink"
                     />
                   )}
                 </fieldset>
@@ -248,6 +301,17 @@ export const JobCard: React.FC<JobCardProps> = ({ job, index, appliedAt, onApply
           </motion.div>}
         </AnimatePresence>
       </div>
+      </div>
+      {/* Last in the DOM on purpose: title and actions come first for keyboard and screen-reader users; CSS puts this in the corner. */}
+      <button
+        type="button"
+        onClick={() => onHideCompany(job.company)}
+        aria-label={job.company ? `Hide ${job.company}` : 'Hide this company'}
+        title={`Hide every posting from ${job.company}; bring it back from the Left out list`}
+        className="absolute right-2.5 top-2.5 z-[1] grid h-11 w-11 place-items-center rounded-full bg-white/75 text-ink-fixed transition-transform hover:rotate-90 hover:scale-110 hover:bg-white"
+      >
+        <EyeOff className="h-4 w-4" aria-hidden="true" />
+      </button>
     </motion.article>
   );
 };

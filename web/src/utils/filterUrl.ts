@@ -3,7 +3,7 @@ import type { FilterState } from '../types';
 /**
  * Filters in the address bar, so a link or bookmark opens with the same view.
  * Only values that differ from the defaults are written: a default view has a
- * clean URL, and a new default later does not break old links.
+ * clean URL. The copy kept on the device always names its sort, because the two UIs (v1: newest, new look: best fit) default differently and share it.
  */
 
 const STORAGE_KEY = 'jobhopper.filters';
@@ -39,15 +39,38 @@ export function filtersFromQuery(query: string, defaults: FilterState): FilterSt
     if (params.get(key) === '1') next[key] = true;
   }
   const sort = params.get('sort');
-  if (sort === 'score' || sort === 'learned') next.sort = sort;
+  if (sort === 'newest' || sort === 'score' || sort === 'learned') next.sort = sort;
   const years = params.get('maxYears') ?? '';
   if (/^\d{1,2}$/.test(years)) next.maxYears = years;
   return next;
 }
 
+/** True when the URL carries view filters. `ui` only picks the UI and must not count. */
+export function hasFilterParams(search: string): boolean {
+  const params = new URLSearchParams(search);
+  params.delete('ui');
+  return params.size > 0;
+}
+
+/** Keeps a valid `?ui=` of the current address when the filter query is rewritten. */
+export function withUi(query: string, currentSearch: string): string {
+  const ui = new URLSearchParams(currentSearch).get('ui');
+  if (ui !== 'v1' && ui !== 'next') return query;
+  const params = new URLSearchParams(query);
+  params.set('ui', ui);
+  return params.toString();
+}
+
+/** What is kept on the device: the URL query plus the sort, whatever the default is. */
+export function savedQuery(filters: FilterState, defaults: FilterState): string {
+  const params = new URLSearchParams(filtersToQuery(filters, defaults));
+  params.set('sort', filters.sort);
+  return params.toString();
+}
+
 /** The URL wins; with no filters in it, the last view on this device is restored. */
 export function loadFilters(defaults: FilterState): FilterState {
-  if (window.location.search.length > 1) return filtersFromQuery(window.location.search, defaults);
+  if (hasFilterParams(window.location.search)) return filtersFromQuery(window.location.search, defaults);
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     // Dates are not restored: "today" saved yesterday would show an empty list.
@@ -59,9 +82,10 @@ export function loadFilters(defaults: FilterState): FilterState {
 
 export function saveFilters(filters: FilterState, defaults: FilterState): void {
   const query = filtersToQuery(filters, defaults);
-  window.history.replaceState(null, '', (query ? `?${query}` : window.location.pathname) + window.location.hash);
+  const shown = withUi(query, window.location.search);
+  window.history.replaceState(null, '', (shown ? `?${shown}` : window.location.pathname) + window.location.hash);
   try {
-    localStorage.setItem(STORAGE_KEY, query);
+    localStorage.setItem(STORAGE_KEY, savedQuery(filters, defaults));
   } catch {
     // Storage full or unavailable (private mode): the URL still carries the view.
   }

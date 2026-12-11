@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "title": "Design System: JobHopper",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Aubergine Ink", "canonical": "#2b2230", "tonalRamp": ["#1a1420", "#2b2230", "#5b5063", "#7d7287", "#a498ae", "#cbc3d3", "#ebe7f1", "#faf7fd"] },
+      "sunshine": { "role": "primary", "displayName": "Sunshine", "canonical": "#ffd23f", "tonalRamp": ["#5c4700", "#8f6f00", "#c79d00", "#ffd23f", "#ffdc6b", "#ffe796", "#fff1c2", "#fff9e3"] },
+      "bubblegum": { "role": "secondary", "displayName": "Bubblegum", "canonical": "#ff9ec4", "tonalRamp": ["#6b1f3f", "#a83c6d", "#d9618f", "#ff9ec4", "#ffb5d2", "#ffcce0", "#ffe0ec", "#fff1f6"] },
+      "mint": { "role": "secondary", "displayName": "Mint", "canonical": "#8de3c0", "tonalRamp": ["#0f4d38", "#1b7b5a", "#2fa97f", "#8de3c0", "#a6ebd0", "#c1f2e0", "#dcf8ee", "#effcf7"] },
+      "lilac": { "role": "secondary", "displayName": "Lilac", "canonical": "#c9b8ff", "tonalRamp": ["#34246b", "#5740a8", "#7f68d6", "#c9b8ff", "#d6caff", "#e3dbff", "#efeaff", "#f8f5ff"] },
+      "peach": { "role": "tertiary", "displayName": "Peach", "canonical": "#ffb88f", "tonalRamp": ["#6b3010", "#a85a2a", "#d98652", "#ffb88f", "#ffc8a7", "#ffd8c0", "#ffe8da", "#fff5ee"] },
+      "sky": { "role": "tertiary", "displayName": "Sky", "canonical": "#9ad7ff", "tonalRamp": ["#0f4466", "#1f6f9f", "#3f9bd4", "#9ad7ff", "#b3e1ff", "#cceaff", "#e1f3ff", "#f2faff"] },
+      "aqua": { "role": "tertiary", "displayName": "Aqua", "canonical": "#a9e7ef", "tonalRamp": ["#0f4a52", "#1f7580", "#3ba3b0", "#a9e7ef", "#bdedf3", "#d0f3f7", "#e4f9fb", "#f3fcfd"] },
+      "lime": { "role": "tertiary", "displayName": "Lime", "canonical": "#d6ef9b", "tonalRamp": ["#3d4d0f", "#61781f", "#8aa73a", "#d6ef9b", "#e0f3b3", "#e9f7c9", "#f2fadf", "#f9fdf0"] },
+      "surface-well": { "role": "neutral", "displayName": "Lavender Well", "canonical": "#f3f0f8", "tonalRamp": ["#1f1a2a", "#2d2638", "#3d3449", "#5b5063", "#9a8fa6", "#d9d2e4", "#ebe7f1", "#f3f0f8"] }
+    },
+    "typographyMeta": {
+      "display-hero": { "displayName": "Display Hero", "purpose": "Hero headline only, with one sunshine-highlighted word." },
+      "display-score": { "displayName": "Display Score", "purpose": "The 0-100 fit score on a card." },
+      "headline": { "displayName": "Headline", "purpose": "Job title on a card." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "jobhopper in the header." },
+      "body-lead": { "displayName": "Body Lead", "purpose": "Hero supporting sentence, sm and up." },
+      "body": { "displayName": "Body", "purpose": "Locations, descriptions, filter text." },
+      "label": { "displayName": "Label", "purpose": "Pills, tags, chip counts." },
+      "action": { "displayName": "Action", "purpose": "Card button text." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 12px 30px rgba(43, 34, 48, 0.1)", "purpose": "Ambient shadow under every card." },
+      { "name": "logo-tile", "value": "0 6px 14px rgba(43, 34, 48, 0.16)", "purpose": "Lifts the white logo tile off the coloured card top." },
+      { "name": "focus-ring", "value": "outline: 3px solid var(--ink); outline-offset: 2px", "purpose": "Visible keyboard focus on every control." }
+    ],
+    "motion": [
+      { "name": "lift", "value": "300ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Card hover lift of 6px." },
+      { "name": "pop", "value": "450ms cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "New chip pop-in; logo hop is 500ms with the same ease." },
+      { "name": "applied-wash", "value": "600ms cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Bubblegum circle spreading over the card top (MOMENT.washMs)." },
+      { "name": "card-party", "value": "700ms cubic-bezier(0.34, 1.4, 0.64, 1)", "purpose": "Card hops and tilts using individual translate and rotate properties." },
+      { "name": "sticker-hop", "value": "900ms cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Sticker hops 18px then 9px." },
+      { "name": "squish", "value": "380ms cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Mark applied button squish." },
+      { "name": "draw-check", "value": "450ms ease-out, 120ms delay", "purpose": "Check mark draws on the button." },
+      { "name": "confetti", "value": "3 waves, 400ms apart, 34/26/18 particles, ends at 2800ms", "purpose": "Pastel confetti plus hearts from the card centre." },
+      { "name": "reduced-motion", "value": "durations 0.01ms; moment, confetti and Hopper walk disabled", "purpose": "Under prefers-reduced-motion: reduce only the plain colour change remains." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "peek", "value": "960px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle for verdict and quick filters; ink fill when on.",
+      "html": "<button class=\"ds-chip\">Strong <span class=\"ds-count\">47</span></button> <button class=\"ds-chip ds-on\">Remote</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:2px solid #ebe7f1;border-radius:9999px;background:#f3f0f8;color:#2b2230;font:700 14px Figtree,system-ui,sans-serif;cursor:pointer;transition:border-color .2s}.ds-chip:hover{border-color:#d9d2e4}.ds-chip:focus-visible{outline:3px solid #2b2230;outline-offset:2px}.ds-on{background:#2b2230;border-color:#2b2230;color:#fff}.ds-count{font-size:12px;font-weight:600;opacity:.7;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Verdict Pill",
+      "kind": "chip",
+      "refersTo": "verdict-strong",
+      "description": "Spelled-out verdict, pastel fill with fixed ink.",
+      "html": "<span class=\"ds-v ds-mint\">Strong</span> <span class=\"ds-v ds-sun\">Fair</span> <span class=\"ds-v ds-lilac\">Weak</span> <span class=\"ds-v ds-gum\">Applied</span>",
+      "css": ".ds-v{display:inline-flex;padding:4px 12px;border-radius:9999px;color:#2b2230;font:800 12px Figtree,system-ui,sans-serif}.ds-mint{background:#8de3c0}.ds-sun{background:#ffd23f}.ds-lilac{background:#c9b8ff}.ds-gum{background:#ff9ec4}"
+    },
+    {
+      "name": "Action Buttons",
+      "kind": "button",
+      "refersTo": "action-primary",
+      "description": "Apply (ink), Details (well), Mark applied (well, bubblegum when on).",
+      "html": "<button class=\"ds-act ds-sec\">Details</button> <button class=\"ds-act ds-pri\">Apply</button> <button class=\"ds-act ds-done\">Applied</button>",
+      "css": ".ds-act{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:2px solid transparent;border-radius:9999px;font:800 14px Figtree,system-ui,sans-serif;cursor:pointer;transition:transform .2s}.ds-act:hover{transform:translateY(-2px)}.ds-act:focus-visible{outline:3px solid #2b2230;outline-offset:2px}.ds-sec{background:#f3f0f8;border-color:#ebe7f1;color:#2b2230}.ds-pri{background:#2b2230;border-color:#2b2230;color:#fff}.ds-done{background:#ff9ec4;border-color:#ff9ec4;color:#2b2230}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Pill-shaped search and location field.",
+      "html": "<label class=\"ds-field\"><input type=\"search\" placeholder=\"Role, company or keyword\"></label>",
+      "css": ".ds-field{display:flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid #ebe7f1;border-radius:9999px;background:#f3f0f8}.ds-field input{width:100%;border:0;outline:0;background:transparent;color:#2b2230;font:400 14px Figtree,system-ui,sans-serif}.ds-field:focus-within{outline:3px solid #2b2230;outline-offset:2px}"
+    },
+    {
+      "name": "Job Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White 26px sheet with a pastel top, logo tile, score, verdict pill and actions.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-top\"><div class=\"ds-logo\">A</div></div><div class=\"ds-body\"><div class=\"ds-co\">Acme</div><h3 class=\"ds-title\">Senior Software Engineer</h3><div class=\"ds-row\"><span class=\"ds-score\">86</span><span class=\"ds-v ds-mint\">Strong</span></div></div></article>",
+      "css": ".ds-card{display:flex;flex-direction:column;min-height:320px;width:320px;overflow:hidden;border:2px solid #ebe7f1;border-radius:26px;background:#fff;box-shadow:0 12px 30px rgba(43,34,48,.1);transition:translate .3s cubic-bezier(.22,1,.36,1)}.ds-card:hover{translate:0 -6px}.ds-top{display:grid;place-items:center;height:112px;background:#ffb88f;color:#2b2230}.ds-logo{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:#fff;box-shadow:0 6px 14px rgba(43,34,48,.16);font:800 24px 'Bricolage Grotesque',system-ui,sans-serif}.ds-body{padding:14px 20px 20px}.ds-co{font:700 13px Figtree,system-ui,sans-serif;color:#5b5063}.ds-title{margin:8px 0;font:700 21px/1.1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;color:#2b2230}.ds-row{display:flex;align-items:center;gap:8px}.ds-score{font:800 34px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em;color:#2b2230}.ds-v{display:inline-flex;padding:4px 12px;border-radius:9999px;color:#2b2230;font:800 12px Figtree,system-ui,sans-serif}.ds-mint{background:#8de3c0}"
+    },
+    {
+      "name": "Fit Chip Row",
+      "kind": "chip",
+      "refersTo": "pill-tag",
+      "description": "Quick-read tags: mint good, sunshine warn, grey neutral.",
+      "html": "<span class=\"ds-t ds-good\">Remote</span> <span class=\"ds-t ds-warn\">5+ yrs</span> <span class=\"ds-t\">Full-time</span>",
+      "css": ".ds-t{display:inline-flex;padding:4px 10px;border-radius:9999px;background:#f3f0f8;color:#5b5063;font:700 12px Figtree,system-ui,sans-serif}.ds-good{background:#8de3c0;color:#2b2230}.ds-warn{background:#ffd23f;color:#2b2230}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Confetti Board",
+    "overview": "A job board that celebrates the match. Colour is a party on the cards and a signal on the pills: the page is a sunshine-yellow ground, each card is a white sheet with a pastel top, and a small hermit-crab mascot, Hopper, turns up now and then. Personality lives in the hero and in feedback moments, never between the eye and the next role.",
+    "keyCharacteristics": [
+      "Sunshine page ground (light) and deep aubergine ground (dark), white or near-black sheets on top.",
+      "Pastel faces with fixed dark ink in both themes; the verdict is always spelled out, never colour alone.",
+      "Pills everywhere: chips, tags, buttons, search fields.",
+      "Bricolage Grotesque for display and numbers, Figtree for everything read.",
+      "Motion is rewarding and brief: a lift on hover, a pop on a new chip, a party when you mark a job applied."
+    ],
+    "rules": [
+      { "name": "The Verdict Is Not Decoration Rule", "body": "Card tops never use verdict colours (mint, sunshine, lilac, bubblegum) while the card is judged: they draw only from peach, sky, aqua and lime, so the pill alone names the verdict. The single exception is the applied state, where the top turns bubblegum.", "section": "colors" },
+      { "name": "The Fixed Ink Rule", "body": "Text on any pastel face uses the fixed ink (#2b2230) in both themes, never the theme ink.", "section": "colors" },
+      { "name": "The Spelled-Out Verdict Rule", "body": "A verdict is always a word in a pill, never colour alone.", "section": "colors" },
+      { "name": "The No Hard Shadow Rule", "body": "No hard-offset, zero-blur sticker shadows. Depth is a blurred ambient shadow or a border.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do colour card tops only from peach, sky, aqua and lime, picked by a stable hash of the company name (bubblegum only once applied).",
+      "Do use fixed ink #2b2230 on every pastel face in both themes.",
+      "Do spell the verdict out in a pill.",
+      "Do keep every interactive target at least 44px.",
+      "Do use rounded-full for controls and tags, 26px for cards, 2px borders.",
+      "Do keep stickers to about 1 in 5 cards, left of the card top, at least 3 apart, with happy poses only."
+    ],
+    "donts": [
+      "Don't use verdict colours as a card top while the card is judged.",
+      "Don't use hard-offset, zero-blur shadows.",
+      "Don't use emoji as icons or as UI content.",
+      "Don't nest a bordered card inside a card.",
+      "Don't use angry or crying sticker poses, or place a sticker over the logo, hide button or text.",
+      "Don't let the theme ink flip on a pastel face in dark mode."
+    ]
+  }
+}

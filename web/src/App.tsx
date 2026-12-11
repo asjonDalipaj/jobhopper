@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Header } from './components/Header';
+import { Hero } from './components/Hero';
 import { FilterBar } from './components/FilterBar';
+import { BoardFilters } from './components/BoardFilters';
 import { JobCard } from './components/JobCard';
 import { SAMPLE_JOBS } from './data/mockJobs';
 import { matchesLocation, getLocationFilterOptions } from './data/locations';
@@ -19,13 +21,12 @@ import { PrepDialog } from './components/PrepDialog';
 import { latestPreps, localBase, prepKey, type PrepRun } from './lib/prep';
 import { ActivityPanel } from './components/ActivityPanel';
 import { LoadingBoard } from './components/LoadingBoard';
-import { CountUp } from './components/CountUp';
 import { useFlipList } from './utils/useFlipList';
-import { Inbox, SlidersHorizontal } from 'lucide-react';
-
-/** Judged before scores existed: rank by the middle of the verdict's band, so a legacy "strong" still sorts above a "weak". */
-const BAND_MIDDLE = { strong: 88, fair: 62, weak: 37, no: 12 } as const;
-const fitOf = (job: Job): number => job.score ?? (job.verdict ? BAND_MIDDLE[job.verdict] : -1);
+import { fitOf, rankByFit } from './utils/rank';
+import { PAGE_SIZE, visibleSlice, nextShown, moreCount } from './utils/paging';
+import { moodFor, stickerPose, thinStickers } from './utils/stickers';
+import { SlidersHorizontal } from 'lucide-react';
+import { stickerUrl } from './utils/stickerUrl';
 
 const initialFilters: FilterState = {
   search: '',
@@ -39,7 +40,7 @@ const initialFilters: FilterState = {
   directOnly: false,
   payOnly: false,
   maxYears: '',
-  sort: 'newest',
+  sort: 'score',
 };
 
 export function App() {
@@ -47,6 +48,8 @@ export function App() {
   /** Jobs the judge rejected: the hosted snapshot does not list them, only counts them. */
   const [rejectedCount, setRejectedCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  /** True when no snapshot or local server answered and the built-in sample roles are showing. */
+  const [usingSample, setUsingSample] = useState(false);
   const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
   const [feedback, setFeedback] = useState<FeedbackMap>(() => loadFeedback());
@@ -252,7 +255,8 @@ export function App() {
         const res = await fetch('/jobs.json');
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
+          // An empty snapshot is still a loaded snapshot: show the empty board, not the sample roles.
+          if (Array.isArray(data)) {
             setJobs(sortJobs(leadJobs(data)));
             setLoading(false);
             // Fire and forget: the static site may not have the summary.
@@ -281,6 +285,7 @@ export function App() {
       }
 
       setJobs(sortJobs(SAMPLE_JOBS));
+      setUsingSample(true);
       setLoading(false);
     }
 
@@ -318,12 +323,34 @@ export function App() {
 
   // `jobs` is already newest-first and Array.sort is stable, so equal scores stay in date order.
   const rankedJobs = useMemo(
-    () => (filters.sort === 'score' ? [...filteredJobs].sort((a, b) => fitOf(b) - fitOf(a)) : filters.sort === 'learned' ? [...filteredJobs].sort((a, b) => (b.learned ?? -1) - (a.learned ?? -1) || fitOf(b) - fitOf(a)) : filteredJobs),
+    () => (filters.sort === 'score' ? rankByFit(filteredJobs) : filters.sort === 'learned' ? [...filteredJobs].sort((a, b) => (b.learned ?? -1) - (a.learned ?? -1) || fitOf(b) - fitOf(a)) : filteredJobs),
     [filteredJobs, filters.sort],
   );
 
+  // Show a page at a time; any change to the filters or sort starts again from the first page.
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const listKey = JSON.stringify(filters);
+  const [shownFor, setShownFor] = useState(listKey);
+  if (shownFor !== listKey) {
+    setShownFor(listKey);
+    setShown(PAGE_SIZE);
+  }
+  const pageJobs = useMemo(() => visibleSlice(rankedJobs, shown), [rankedJobs, shown]);
+  const stickers = useMemo(
+    () => thinStickers(pageJobs.map((job) => stickerPose(ratingKey(job), moodFor(job.verdict, Boolean(effectiveAppliedAt(job)))))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageJobs, applied],
+  );
+
   const gridRef = useRef<HTMLDivElement>(null);
-  useFlipList(gridRef, rankedJobs.map(ratingKey), filters.sort);
+  const focusFrom = useRef<number | null>(null);
+  // After "Show more", move focus to the first new card so keyboard users do not lose their place.
+  useEffect(() => {
+    if (focusFrom.current === null) return;
+    (gridRef.current?.children[focusFrom.current] as HTMLElement | undefined)?.focus();
+    focusFrom.current = null;
+  }, [shown]);
+  useFlipList(gridRef, pageJobs.map(ratingKey), filters.sort);
 
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
 
@@ -351,32 +378,16 @@ export function App() {
   // Keep the address bar (and this device's last view) in step with the filters.
   useEffect(() => saveFilters(filters, initialFilters), [filters]);
   const today = toLocalDay(new Date().toISOString());
-  const showingToday = filters.dateFrom === today && filters.dateTo === today;
-  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'newest';
+  const hasActiveFilters = filters.search || filters.verdict !== 'relevant' || filters.country || filters.dateFrom || filters.dateTo || filters.remoteOnly || filters.newOnly || filters.applied !== 'all' || filters.directOnly || filters.payOnly || filters.maxYears !== '' || filters.sort !== 'score';
 
   return (
-    <div className="app-shell min-h-screen bg-canvas text-ink">
-      <Header />
+    <div className="app-shell min-h-screen bg-canvas p-2 text-ink sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1280px] overflow-clip rounded-[28px] bg-surface px-[clamp(18px,3.4vw,52px)] pb-11 sm:rounded-[36px]">
+        <Header />
 
-      <main className="mx-auto max-w-[1480px] bg-surface px-4 py-6 sm:px-8 lg:px-10 lg:py-9 xl:my-8">
-        <section className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-medium tracking-wide text-ink-soft">Your next move starts here</p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Find your next role</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Fresh software roles, matched privately against your profile.</p>
-          </div>
-          <div className="flex gap-3 text-sm">
-            <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.length} /></span>
-              <span className="text-xs text-ink-soft">{hasActiveFilters ? `of ${jobs.length} roles` : 'roles found'}</span>
-            </div>
-            <div className="rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="block text-xl font-semibold tabular-nums"><CountUp value={filteredJobs.filter((job) => job.verdict === 'strong').length} /></span>
-              <span className="text-xs text-ink-soft">strong matches</span>
-            </div>
-          </div>
-        </section>
+        <Hero shown={filteredJobs.length} total={verdictCounts[filters.verdict]} filtered={!!hasActiveFilters} strong={filteredJobs.filter((job) => job.verdict === 'strong').length} />
 
+      <main className="py-6">
         {showActivity && <ActivityPanel jobs={jobs} appliedAtByKey={applied} />}
 
         <FilterBar
@@ -385,116 +396,27 @@ export function App() {
           locationOptions={locationOptions}
         />
 
-        <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
-          {/* On lg+ this panel is taller than a laptop viewport, so it gets its
-              own bounded scroll region: a wheel over the filters moves the
-              filters (overscroll-contain stops it leaking into the postings),
-              and every control stays reachable without scrolling the list. */}
-          <aside className="filter-sidebar rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain" aria-label="Job filters">
-            <div className="mb-5 flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Filters</h3>
-              <button type="button" onClick={clearFilters} className="text-xs text-ink-soft underline-offset-4 hover:underline">Clear all</button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowActivity((v) => !v)}
-              aria-pressed={showActivity}
-              className={`mb-5 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${showActivity ? 'bg-ink text-surface' : 'bg-brand text-ink hover:brightness-95'}`}
-            >
-              {showActivity ? 'Hide activity' : 'Show activity'}
-            </button>
-            <div className="space-y-5">
-              <fieldset>
-                <legend className="mb-3 text-sm font-semibold">Match</legend>
-                <div className="space-y-2.5">
-                  {([
-                    ['all', 'All roles'], ['relevant', 'Hide rejected'], ['strong', 'Strong match'], ['fair', 'Fair match'], ['weak', 'Weak match'], ['no', 'Pass'], ['unjudged', 'Not reviewed'],
-                  ] as const).filter(([value]) => value !== 'no' || verdictCounts.no > 0).map(([value, label]) => (
-                    <label key={value} className="flex cursor-pointer items-center justify-between gap-2 text-sm text-ink-soft hover:text-ink">
-                      <span className="flex items-center gap-2"><input type="radio" name="verdict" value={value} checked={filters.verdict === value} onChange={() => setFilters({ ...filters, verdict: value })} />{label}</span>
-                      <span className="text-xs tabular-nums text-ink-faint">{verdictCounts[value]}</span>
-                    </label>
-                  ))}
-                </div>
-                {rejectedCount > 0 && <p className="mt-3 text-xs text-ink-faint">{rejectedCount} roles the judge rejected are not listed.</p>}
-              </fieldset>
-
-              <div className="border-t border-line pt-5">
-                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Remote roles</span>
-                  <input type="checkbox" checked={filters.remoteOnly} onChange={(event) => setFilters({ ...filters, remoteOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>New to JobHopper <span className="text-xs font-normal text-ink-faint">(first seen ≤3 days)</span></span>
-                  <input type="checkbox" checked={filters.newOnly} onChange={(event) => setFilters({ ...filters, newOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Product companies <span className="text-xs font-normal text-ink-faint">(skips consultancies, recruiters, public sector)</span></span>
-                  <input type="checkbox" checked={filters.directOnly} onChange={(event) => setFilters({ ...filters, directOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
-                  <span>Pay stated <span className="text-xs font-normal text-ink-faint">(skips postings with no salary)</span></span>
-                  <input type="checkbox" checked={filters.payOnly} onChange={(event) => setFilters({ ...filters, payOnly: event.target.checked })} />
-                </label>
-                <label className="mt-4 block text-sm font-medium" htmlFor="years-filter">Max years required</label>
-                <select
-                  id="years-filter"
-                  value={filters.maxYears}
-                  onChange={(event) => setFilters({ ...filters, maxYears: event.target.value })}
-                  className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                >
-                  <option value="">Any</option>
-                  <option value="2">2 or fewer</option>
-                  <option value="3">3 or fewer</option>
-                  <option value="5">5 or fewer</option>
-                  <option value="8">8 or fewer</option>
-                </select>
-                {unenriched > 0 && (
-                  <p className="mt-2 text-xs text-ink-faint">
-                    {unenriched} role{unenriched === 1 ? '' : 's'} not analysed yet — unknown values stay visible.
-                  </p>
-                )}
-                <label className="mt-4 block text-sm font-medium" htmlFor="applied-filter">Applications</label>
-                <select
-                  id="applied-filter"
-                  value={filters.applied}
-                  onChange={(event) => setFilters({ ...filters, applied: event.target.value as FilterState['applied'] })}
-                  className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                >
-                  <option value="all">All roles</option>
-                  <option value="applied">Applied only</option>
-                  <option value="not">Not applied yet</option>
-                </select>
-              </div>
-
-              <fieldset className="border-t border-line pt-5">
-                <legend className="mb-2 text-sm font-semibold">Date posted</legend>
-                <button
-                  type="button"
-                  onClick={() => setFilters({ ...filters, dateFrom: showingToday ? '' : today, dateTo: showingToday ? '' : today })}
-                  aria-pressed={showingToday}
-                  className={`mb-3 w-full rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${showingToday ? 'border-ink bg-ink text-surface' : 'border-line bg-surface text-ink-soft hover:text-ink'}`}
-                >
-                  {showingToday ? 'Showing today' : 'Posted today'}
-                </button>
-                <label className="mb-2 block text-xs text-ink-soft" htmlFor="date-from">From</label>
-                <input id="date-from" type="date" value={filters.dateFrom} onChange={(event) => setFilters({ ...filters, dateFrom: event.target.value })} className="mb-3 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
-                <label className="mb-2 block text-xs text-ink-soft" htmlFor="date-to">To</label>
-                <input id="date-to" type="date" value={filters.dateTo} onChange={(event) => setFilters({ ...filters, dateTo: event.target.value })} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
-              </fieldset>
-            </div>
-          </aside>
-
-          <section aria-label="Job results" className="min-w-0">
+        <div className="mt-6">
+          <BoardFilters
+            filters={filters}
+            onChange={setFilters}
+            verdictCounts={verdictCounts}
+            rejectedCount={rejectedCount}
+            unenriched={unenriched}
+            today={today}
+            showActivity={showActivity}
+            onToggleActivity={() => setShowActivity((v) => !v)}
+          />
+          <section aria-label="Job results" className="mt-6 min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold">Open roles <span className="ml-1 text-sm font-normal text-ink-soft">({filteredJobs.length})</span></h3>
-                <p className="mt-1 text-xs text-ink-soft">Showing {filteredJobs.length} of {jobs.length - hiddenAway} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
+                <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Open roles <span className="ml-1 font-sans text-[15px] font-bold tracking-normal text-ink-soft">{filteredJobs.length}</span></h2>
+                <p className="mt-1 text-[13px] text-ink-soft">Showing {pageJobs.length} of {filteredJobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
                 {filterHides.length > 0 && (
                   <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
                     <span>Left out by:</span>
                     {filterHides.map((rule) => (
-                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-md border border-line bg-surface px-2 py-1.5 hover:text-ink focus-visible:ring-2">
+                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-full border-2 border-line bg-surface-well px-3 py-1.5 font-bold hover:text-ink focus-visible:ring-2">
                         {rule.label} ({rule.alone}) <span aria-hidden="true">✕</span>
                       </button>
                     ))}
@@ -512,7 +434,7 @@ export function App() {
                       <ul className="mt-1 flex flex-wrap gap-1.5">
                         {hiddenRows.map((row) => (
                           <li key={row.key}>
-                            <button type="button" onClick={() => toggleCompany(row.name)} aria-label={`Show ${row.name} again`} title="Hidden because you chose to; click to bring it back" className="rounded-md border border-line bg-surface px-2 py-1 hover:text-ink">
+                            <button type="button" onClick={() => toggleCompany(row.name)} aria-label={`Show ${row.name} again`} title="Hidden because you chose to; click to bring it back" className="rounded-full border-2 border-line bg-surface-well px-3 py-1.5 font-bold hover:text-ink">
                               {row.name}{row.count > 0 ? ` · ${row.count}` : ''} <span aria-hidden="true">✕</span>
                             </button>
                           </li>
@@ -522,44 +444,65 @@ export function App() {
                   </div>
                 )}
                 {prepProbed && prepBase === null && (
-                  <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-white/70 px-1">jobhopper ui</code> to enable it.</p>
+                  <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-surface-well px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
-              {answers > 0 && <button type="button" onClick={downloadRatings} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
-              {votes > 0 && <button type="button" onClick={downloadFeedback} className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
-              <label className="flex items-center gap-2 text-xs text-ink-soft">
+              {answers > 0 && <button type="button" onClick={downloadRatings} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
+              {votes > 0 && <button type="button" onClick={downloadFeedback} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
+              {filteredJobs.length > 0 && <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
-                <select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink">
-                  <option value="newest">Newest</option>
+                <select value={filters.sort === 'learned' && !jobs.some((job) => job.learned != null) ? 'score' : filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="min-h-11 rounded-full border-2 border-line bg-surface px-3 text-xs font-bold text-ink">
                   <option value="score">Best fit</option>
+                  <option value="newest">Newest</option>
                   {jobs.some((job) => job.learned != null) && <option value="learned">Learned order (experimental)</option>}
                 </select>
-              </label>
-              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
+              </label>}
+              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
-            <p role="status" className="sr-only">{loading ? 'Loading roles…' : `${filteredJobs.length} roles shown`}</p>
+            {usingSample && !loading && (
+              <div role="note" className="mb-5 flex items-center gap-3 rounded-[22px] border-2 border-line bg-surface-well p-3 text-sm text-ink-soft">
+                <img src={stickerUrl(14)} alt="" className="w-14 shrink-0" />
+                <p><strong className="text-ink">These are sample roles.</strong> No snapshot or local server was found, so nothing here is real.</p>
+              </div>
+            )}
+
+            <p role="status" className="sr-only">{loading ? 'Loading roles…' : `${pageJobs.length} of ${filteredJobs.length} roles shown`}</p>
             {loading ? (
               <LoadingBoard />
             ) : filteredJobs.length > 0 ? (
-              <div ref={gridRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} onHideCompany={toggleCompany} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
+              <>
+              <div ref={gridRef} className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {pageJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} sticker={stickers[index]} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} onHideCompany={toggleCompany} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
               </div>
+              {moreCount(shown, rankedJobs.length) > 0 && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => { focusFrom.current = pageJobs.length; setShown(nextShown(shown, rankedJobs.length)); }}
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface transition-transform hover:-translate-y-0.5"
+                  >
+                    Show {moreCount(shown, rankedJobs.length)} more
+                  </button>
+                </div>
+              )}
+              </>
             ) : (
-              <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
-                <Inbox className="inbox-wiggle mx-auto mb-3 h-8 w-8 text-ink-faint" />
-                <p className="text-sm font-medium">Nothing here, and I looked everywhere</p>
+              <div className="rounded-[26px] border-2 border-dashed border-line-strong bg-surface-well p-10 text-center">
+                <img src={stickerUrl(11)} alt="" className="mx-auto mb-3 w-28" />
+                <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Nothing here, and I looked everywhere</h2>
                 <p className="mt-1 text-sm text-ink-soft">These filters are a little too picky. Loosen one, or clear them all.</p>
-                <button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface">Clear filters</button>
+                <button type="button" onClick={clearFilters} className="mt-5 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface">Clear filters</button>
               </div>
             )}
           </section>
         </div>
       </main>
 
-      <footer className="mt-8 border-t border-line bg-surface/60 py-5 text-center text-xs text-ink-faint">
-        <span className="font-display font-medium text-ink-soft">JobHopper</span> · Local data stays on your machine
+      <footer className="border-t-2 border-line pt-5 text-center text-xs text-ink-soft">
+        <span className="font-display font-bold text-ink">JobHopper</span> · Local data stays on your machine
       </footer>
+      </div>
 
       <AnimatePresence>
         {prepJob && prepBase !== null && (

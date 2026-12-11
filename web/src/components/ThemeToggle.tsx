@@ -13,7 +13,7 @@ export function ThemeToggle() {
       aria-checked={isDark}
       aria-label="Toggle dark mode"
       onClick={toggleTheme}
-      className="relative inline-flex items-center w-14 h-7 rounded-full cursor-pointer select-none transition-colors duration-300 outline-none focus-visible:ring-2 ring-ring bg-surface-well border border-line shadow-inner"
+      className="relative inline-flex items-center w-14 h-7 before:absolute before:-inset-2 before:content-[''] rounded-full cursor-pointer select-none transition-colors duration-300 outline-none focus-visible:ring-2 ring-ring bg-surface-well border border-line shadow-inner"
     >
       {/* Sliding knob with rotating sun/moon icon */}
       <motion.div
