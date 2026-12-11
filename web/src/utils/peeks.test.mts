@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PEEK_POOL, FORBIDDEN_PEEK_POSES, pickPeeks } from './peeks.ts';
+import { PEEK_POOL, pickPeeks } from './peeks.ts';
+import { FORBIDDEN_POSES } from './stickers.ts';
 
 const seeded = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 
@@ -15,7 +16,7 @@ test('two peeks, one on each side, with two different poses', () => {
 });
 
 test('no peek is ever angry or crying', () => {
-  for (const pose of PEEK_POOL) assert.ok(!FORBIDDEN_PEEK_POSES.includes(pose));
+  for (const pose of PEEK_POOL) assert.ok(!FORBIDDEN_POSES.includes(pose));
 });
 
 test('the look stays in range: small, near the edge, a gentle tilt toward the headline', () => {

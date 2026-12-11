@@ -1,6 +1,5 @@
 /** Two small stickers that peek in beside the hero headline (desktop only). Random per visit: they are decoration. */
 export const PEEK_POOL: readonly number[] = [1, 4, 6, 7, 8, 10, 13, 15, 16, 17, 18, 19, 20, 24, 26, 27, 31];
-export const FORBIDDEN_PEEK_POSES: readonly number[] = [2, 12, 21, 32];
 
 export interface Peek {
   pose: number;

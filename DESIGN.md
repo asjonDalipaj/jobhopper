@@ -211,7 +211,7 @@ A pastel confetti set (eight hues) over one dark aubergine ink, with lavender-ti
 **Display Font:** Bricolage Grotesque (with ui-rounded, system-ui, sans-serif), self-hosted variable, weights 200 to 800.
 **Body Font:** Figtree (with system-ui, Segoe UI, Roboto, sans-serif), self-hosted variable, weights 300 to 900.
 
-Bricolage is tight and chunky with negative tracking; Figtree is round and friendly, set bold at small sizes so pills stay legible. A mono face is declared (`--font-mono`: Geist Mono) but no shipped component uses it.
+Bricolage is tight and chunky with negative tracking; Figtree is round and friendly, set bold at small sizes so pills stay legible.
 
 ### Hierarchy
 - **Display Hero** (800, clamp(38px, 6vw, 76px), line-height 0.95, -0.035em, max 15ch, balanced): The hero headline, with one word highlighted in a sunshine mark.
