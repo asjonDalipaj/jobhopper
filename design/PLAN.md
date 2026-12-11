@@ -73,3 +73,9 @@ Triggered by **Mark applied** and by confirming the "did you apply?" toast. Tota
 
 ## Out of scope
 Alerts, "exclude viewed jobs", company view, pay-disclosed filter work: stay on the plan doc backlog.
+
+## Status (2026-12-11)
+Phases 0 to 6 are built on `design/redesign`, each with its review pair and fixes. Phase 7: gates green, real-data Playwright
+suite passes (chip counts equal `jobs.json`, default best-fit order, 9-per-page, applied persists, hide/undo, v1 switch,
+no overflow or console errors at 1440/680/390 in light and dark), Impeccable finish review and DESIGN.md run, docs updated.
+Open: the PR to `main`; v1 stays one click away until the owner retires it.

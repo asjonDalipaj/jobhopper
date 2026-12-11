@@ -74,6 +74,13 @@ src/sources/* ──► scan.ts ──► market.ts gate ──► SQLite (jobs)
    fallback when no snapshot exists, since it has no employer class, eligibility or grouping. The local
    `jobhopper ui` bridge on `:3333` is required for prep/apply; the hosted page is read-only. A lead row also
    carries `repost_count` and `group_first_posted` (the same posting listed again in one place).
+   **Two UIs ship from one build.** `web/src/main.tsx` picks one before loading any UI code: the new look
+   ("Confetti Pastel", `web/src/App.tsx`, the default) or v1, the previous board frozen under `web/src/v1/`
+   (its own copy of the App, components and `index.css`; bug fixes only). `?ui=v1|next` wins and is saved in
+   `localStorage` (`jh-ui`); both header links keep the other query parameters. Both share `utils/`, `data/`,
+   `lib/`, `types.ts` and `theme.tsx`, so applied marks, hidden companies, ratings and saved filters carry across.
+   The look is documented in `DESIGN.md` (tokens, components, motion), `PRODUCT.md` and `design/IDENTITY.md`;
+   the promotion plan and its decisions are in `design/PLAN.md`.
 
 ## Modules
 
@@ -150,7 +157,11 @@ neither it nor `ranker.json` enters the public repo.
 | change what "reachable" means | `FOREIGN_COUNTRIES` in `src/reachable.ts` |
 | reclassify an employer | `.jobhopper/exports/company-overrides.json` (always wins over the model) |
 | change the quick-read chips / filters | `web/src/utils/fitChips.ts`, `web/src/App.tsx` |
-| change the web UI | `web/src/` (`npm run web:dev`) |
+| change the web UI | `web/src/` (`npm run web:dev`); the classic board is `web/src/v1/` and is not restyled |
+| change a card's colour top, sticker or verdict pill | `web/src/components/JobCard.tsx`, `VerdictBadge.tsx`; colour comes from `utils/cardTint.ts` (never a verdict colour), stickers from `utils/stickers.ts` (about 1 in 5, mood by verdict, spaced by `thinStickers`) and `assets/stickers/NN.webp` via `utils/stickerUrl.ts` |
+| change the "I applied" animation or confetti | `web/src/utils/appliedMoment.ts` (timings, palette, waves, tested) and the keyframes at the end of `web/src/index.css`; it plays from a layout effect in `JobCard.tsx` only for a mark made in the last few seconds, never on load; reduced motion keeps the colour change only |
+| change the filter chips or paging | `web/src/components/BoardFilters.tsx` (chips on the same `FilterState`), `utils/paging.ts` (9 at a time, resets when the filters change), `utils/rank.ts` (best fit is the default sort) |
+| change the hero or Hopper's walk | `web/src/components/Hero.tsx`, `Hopper.tsx` (GSAP in one `gsap.context`, pauses off screen), `utils/peeks.ts` |
 | change when the auto-fill review window closes | `src/apply/confirmation.ts`: one `isConfirmationText(text, baseline)` for Ashby, Lever and Greenhouse. It ignores wording already on the page when the form opened, and matches inside a negated or future sentence (`not`, `once`, `will`...) never count. Confirmation URLs are tested on the path only (`pathOf`). Other languages are not recognised yet (see the plan) |
 | change a filter, or what the board says it left out | `web/src/utils/jobFilters.ts`: `filterRules` decides what shows, `whatEachFilterHides` counts what each filter alone keeps off (the "Left out by" line). Hidden companies (`hiddenCompanies.ts`, localStorage) are applied before the rules; applied postings stay visible |
 | change the card's age or years chip | `web/src/utils/cardFacts.ts` (`relativeAge`, `yearsLabel`); undated boards show "First seen" from `first_seen` |
