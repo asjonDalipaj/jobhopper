@@ -28,10 +28,8 @@ test('waves get a little lighter: the last one is the smallest', () => {
   assert.ok(counts[0] > counts[2]);
 });
 
-test('the card wash, wiggle and hop all finish inside the moment', () => {
+test('the wash finishes inside the moment, which lasts about three seconds', () => {
   assert.ok(MOMENT.washMs <= MOMENT.totalMs);
-  assert.ok(MOMENT.wiggleMs <= MOMENT.totalMs);
-  assert.ok(MOMENT.hopMs <= MOMENT.totalMs);
   assert.ok(MOMENT.totalMs >= 2500 && MOMENT.totalMs <= 3200);
 });
 
@@ -48,4 +46,12 @@ test('only a mark made in the last few seconds plays the moment, not a snapshot 
   assert.equal(isFreshMark('2026-12-11T11:59:00Z', now), false);
   assert.equal(isFreshMark('not a date', now), false);
   assert.equal(isFreshMark(null, now), false);
+});
+
+test('freshness boundaries: a second of clock skew is fine, five seconds old is not, the future is not', () => {
+  const now = Date.parse('2026-12-11T12:00:10Z');
+  assert.equal(isFreshMark('2026-12-11T12:00:11Z', now), true, '1 s ahead');
+  assert.equal(isFreshMark('2026-12-11T12:00:11.5Z', now), false, 'more than 1 s ahead');
+  assert.equal(isFreshMark('2026-12-11T12:00:05.1Z', now), true, 'just under 5 s old');
+  assert.equal(isFreshMark('2026-12-11T12:00:05Z', now), false, 'exactly 5 s old');
 });

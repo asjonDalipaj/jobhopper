@@ -85,8 +85,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
 
     cardEl.classList.add('card-party');
     markEl?.classList.add('squish', 'drawing');
-    const sticker = spare.current;
-    if (sticker) sticker.hidden = false;
+    const spareImg = spare.current;
+    if (spareImg) spareImg.hidden = false;
     const hopping = cardEl.querySelector('[data-sticker]');
     hopping?.classList.add('sticker-hop');
     const cancelConfetti = celebrate((() => {
@@ -97,7 +97,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
       cardEl.classList.remove('card-party');
       markEl?.classList.remove('squish', 'drawing');
       hopping?.classList.remove('sticker-hop');
-      if (sticker) sticker.hidden = true;
+      if (spareImg) spareImg.hidden = true;
     }, MOMENT.totalMs);
     return () => {
       window.clearTimeout(done);
@@ -108,7 +108,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
       cardEl.classList.remove('card-party');
       markEl?.classList.remove('squish', 'drawing');
       hopping?.classList.remove('sticker-hop');
-      if (sticker) sticker.hidden = true;
+      if (spareImg) spareImg.hidden = true;
     };
   }, [appliedAt, company, poseKey]);
   const face = appliedAt ? 'face-gum' : `face-${cardTint(job.company)}`;
@@ -138,7 +138,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         {typeof sticker === 'number' && (
           <img data-sticker src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
         )}
-        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden src={stickerUrl(celebrationPose(poseKey))} loading="lazy" alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" />}
+        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden src={stickerUrl(celebrationPose(poseKey))} alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" />}
         <div className="company-mark grid h-[60px] w-[60px] place-items-center overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>

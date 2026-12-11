@@ -1,14 +1,10 @@
 import type { Options } from 'canvas-confetti';
 import { MOODS, hashString } from './stickers.ts';
 
-/** Every timing of the "I applied" moment, in one place so it can be tuned by eye. */
+/** Timings of the "I applied" moment, in one place so they can be tuned by eye. The card wiggle (700 ms), sticker hop (900 ms) and button squish (380 ms) are CSS keyframes at the end of index.css. */
 export const MOMENT = {
   /** The pink wash spreading over the card top, from the button. */
   washMs: 600,
-  /** The card's springy lift and wiggle. */
-  wiggleMs: 700,
-  /** The celebrating sticker's hop. */
-  hopMs: 900,
   /** How long the card stays in party mode (the sticker leaves after this). */
   totalMs: 2800,
   waves: 3,
@@ -22,10 +18,10 @@ export const PASTEL = ['#ffd23f', '#ff9ec4', '#8de3c0', '#9ad7ff', '#c9b8ff', '#
 
 const PARTICLES = [34, 26, 18];
 
-/** One wave: slow, high gravity-light drift from the card's centre, a little smaller each time. */
+/** One wave: a slow, floaty burst from the card's centre, a little smaller each time. */
 export function waveOptions(wave: number, origin: { x: number; y: number }): Options {
   return {
-    particleCount: PARTICLES[Math.min(wave, PARTICLES.length - 1)],
+    particleCount: PARTICLES[wave],
     spread: 70 + wave * 12,
     startVelocity: 22,
     gravity: 0.45,
@@ -64,7 +60,7 @@ export function celebrate(origin: { x: number; y: number }): () => void {
         if (wave < 2) void confetti({ ...options, particleCount: 4, shapes: [hearts], scalar: 1.2, flat: true });
       }, wave * MOMENT.waveGapMs));
     }
-  });
+  }).catch(() => undefined);
   return () => {
     cancelled = true;
     timers.forEach((timer) => window.clearTimeout(timer));
