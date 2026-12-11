@@ -255,7 +255,8 @@ export function App() {
         const res = await fetch('/jobs.json');
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
+          // An empty snapshot is still a loaded snapshot: show the empty board, not the sample roles.
+          if (Array.isArray(data)) {
             setJobs(sortJobs(leadJobs(data)));
             setLoading(false);
             // Fire and forget: the static site may not have the summary.
@@ -461,8 +462,8 @@ export function App() {
 
             {usingSample && !loading && (
               <div role="note" className="mb-5 flex items-center gap-3 rounded-[22px] border-2 border-line bg-surface-well p-3 text-sm text-ink-soft">
-                <img src={stickerUrl(14)} alt="" aria-hidden="true" className="w-14 shrink-0" />
-                <p><strong className="text-ink">These are sample roles.</strong> The snapshot could not be loaded, so nothing here is real. Check your connection and reload.</p>
+                <img src={stickerUrl(14)} alt="" className="w-14 shrink-0" />
+                <p><strong className="text-ink">These are sample roles.</strong> No snapshot or local server was found, so nothing here is real.</p>
               </div>
             )}
 
@@ -488,8 +489,8 @@ export function App() {
               </>
             ) : (
               <div className="rounded-[26px] border-2 border-dashed border-line-strong bg-surface-well p-10 text-center">
-                <img src={stickerUrl(11)} alt="" aria-hidden="true" className="mx-auto mb-3 w-28" />
-                <p className="font-display text-2xl font-extrabold tracking-[-0.02em]">Nothing here, and I looked everywhere</p>
+                <img src={stickerUrl(11)} alt="" className="mx-auto mb-3 w-28" />
+                <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Nothing here, and I looked everywhere</h2>
                 <p className="mt-1 text-sm text-ink-soft">These filters are a little too picky. Loosen one, or clear them all.</p>
                 <button type="button" onClick={clearFilters} className="mt-5 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface">Clear filters</button>
               </div>

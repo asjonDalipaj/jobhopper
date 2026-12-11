@@ -230,6 +230,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         </AnimatePresence>
       </div>
       </div>
+      {/* Last in the DOM on purpose: title and actions come first for keyboard and screen-reader users; CSS puts this in the corner. */}
       <button
         type="button"
         onClick={() => onHideCompany(job.company)}
