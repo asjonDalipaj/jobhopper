@@ -25,7 +25,8 @@ import { useFlipList } from './utils/useFlipList';
 import { fitOf, rankByFit } from './utils/rank';
 import { PAGE_SIZE, visibleSlice, nextShown, moreCount } from './utils/paging';
 import { moodFor, stickerPose, thinStickers } from './utils/stickers';
-import { Inbox, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
+import { stickerUrl } from './utils/stickerUrl';
 
 const initialFilters: FilterState = {
   search: '',
@@ -47,6 +48,8 @@ export function App() {
   /** Jobs the judge rejected: the hosted snapshot does not list them, only counts them. */
   const [rejectedCount, setRejectedCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  /** True when no snapshot or local server answered and the built-in sample roles are showing. */
+  const [usingSample, setUsingSample] = useState(false);
   const [filters, setFilters] = useState<FilterState>(() => loadFilters(initialFilters));
   const [applied, setApplied] = useState<Record<string, string>>(() => loadApplied());
   const [feedback, setFeedback] = useState<FeedbackMap>(() => loadFeedback());
@@ -281,6 +284,7 @@ export function App() {
       }
 
       setJobs(sortJobs(SAMPLE_JOBS));
+      setUsingSample(true);
       setLoading(false);
     }
 
@@ -338,6 +342,13 @@ export function App() {
   );
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const focusFrom = useRef<number | null>(null);
+  // After "Show more", move focus to the first new card so keyboard users do not lose their place.
+  useEffect(() => {
+    if (focusFrom.current === null) return;
+    (gridRef.current?.children[focusFrom.current] as HTMLElement | undefined)?.focus();
+    focusFrom.current = null;
+  }, [shown]);
   useFlipList(gridRef, pageJobs.map(ratingKey), filters.sort);
 
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
@@ -448,6 +459,13 @@ export function App() {
               {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
+            {usingSample && !loading && (
+              <div role="note" className="mb-5 flex items-center gap-3 rounded-[22px] border-2 border-line bg-surface-well p-3 text-sm text-ink-soft">
+                <img src={stickerUrl(14)} alt="" aria-hidden="true" className="w-14 shrink-0" />
+                <p><strong className="text-ink">These are sample roles.</strong> The snapshot could not be loaded, so nothing here is real. Check your connection and reload.</p>
+              </div>
+            )}
+
             <p role="status" className="sr-only">{loading ? 'Loading roles…' : `${pageJobs.length} of ${filteredJobs.length} roles shown`}</p>
             {loading ? (
               <LoadingBoard />
@@ -460,7 +478,7 @@ export function App() {
                 <div className="mt-8 flex justify-center">
                   <button
                     type="button"
-                    onClick={() => setShown(nextShown(shown, rankedJobs.length))}
+                    onClick={() => { focusFrom.current = pageJobs.length; setShown(nextShown(shown, rankedJobs.length)); }}
                     className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface transition-transform hover:-translate-y-0.5"
                   >
                     Show {moreCount(shown, rankedJobs.length)} more
@@ -469,11 +487,11 @@ export function App() {
               )}
               </>
             ) : (
-              <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
-                <Inbox className="inbox-wiggle mx-auto mb-3 h-8 w-8 text-ink-faint" />
-                <p className="text-sm font-medium">Nothing here, and I looked everywhere</p>
+              <div className="rounded-[26px] border-2 border-dashed border-line-strong bg-surface-well p-10 text-center">
+                <img src={stickerUrl(11)} alt="" aria-hidden="true" className="mx-auto mb-3 w-28" />
+                <p className="font-display text-2xl font-extrabold tracking-[-0.02em]">Nothing here, and I looked everywhere</p>
                 <p className="mt-1 text-sm text-ink-soft">These filters are a little too picky. Loosen one, or clear them all.</p>
-                <button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface">Clear filters</button>
+                <button type="button" onClick={clearFilters} className="mt-5 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface">Clear filters</button>
               </div>
             )}
           </section>

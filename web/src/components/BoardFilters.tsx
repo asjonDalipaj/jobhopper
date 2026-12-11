@@ -18,7 +18,7 @@ interface Props {
 const CHIP = 'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 text-sm font-bold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface-well text-ink hover:border-line-strong'}`;
 /** One scrolling row on a phone (padded so the focus ring is not clipped), wrapping from sm up. */
-const ROW = 'flex gap-2 overflow-x-auto px-1 pb-1 pt-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible';
+const ROW = 'relative flex gap-2 overflow-x-auto px-1 pb-1 pt-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-36px),transparent)] sm:flex-wrap sm:overflow-visible sm:[mask-image:none]';
 const FIELD = 'mt-2 min-h-11 w-full rounded-2xl border-2 border-line bg-surface px-3 text-sm text-ink';
 
 const VERDICTS: [FilterState['verdict'], string][] = [
@@ -44,10 +44,10 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
 
       <div role="group" aria-label="Quick filters" className={ROW}>
         <button type="button" aria-pressed={filters.remoteOnly} onClick={() => set({ remoteOnly: !filters.remoteOnly })} className={chip(filters.remoteOnly)}>Remote</button>
-        <button type="button" aria-pressed={filters.newOnly} onClick={() => set({ newOnly: !filters.newOnly })} title="First seen in the last 3 days" className={chip(filters.newOnly)}>New</button>
+        <button type="button" aria-pressed={filters.newOnly} onClick={() => set({ newOnly: !filters.newOnly })} className={chip(filters.newOnly)}>New<span className="sr-only"> (first seen in the last 3 days)</span></button>
         <button type="button" aria-pressed={showingToday} onClick={() => set({ dateFrom: showingToday ? '' : today, dateTo: showingToday ? '' : today })} className={chip(showingToday)}>Posted today</button>
-        <button type="button" aria-pressed={filters.directOnly} onClick={() => set({ directOnly: !filters.directOnly })} title="Skips consultancies, recruiters and the public sector" className={chip(filters.directOnly)}>Product companies</button>
-        <button type="button" aria-pressed={filters.payOnly} onClick={() => set({ payOnly: !filters.payOnly })} title="Skips postings with no stated salary" className={chip(filters.payOnly)}>Pay stated</button>
+        <button type="button" aria-pressed={filters.directOnly} onClick={() => set({ directOnly: !filters.directOnly })} className={chip(filters.directOnly)}>Product companies<span className="sr-only"> (skips consultancies, recruiters and the public sector)</span></button>
+        <button type="button" aria-pressed={filters.payOnly} onClick={() => set({ payOnly: !filters.payOnly })} className={chip(filters.payOnly)}>Pay stated<span className="sr-only"> (skips postings with no stated salary)</span></button>
         <button type="button" aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)} className={chip(more || moreActive > 0)}>
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> More filters{moreActive > 0 ? ` (${moreActive})` : ''}
         </button>

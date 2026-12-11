@@ -67,7 +67,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
   return (
     <motion.article
       data-flip-id={ratingKey(job)}
-      className="job-card group flex min-h-[320px] flex-col overflow-hidden rounded-[26px] border-2 border-line bg-surface shadow-[0_12px_30px_rgba(43,34,48,0.1)]"
+      tabIndex={-1}
+      className="job-card group relative flex min-h-[320px] flex-col overflow-hidden rounded-[26px] border-2 border-line bg-surface shadow-[0_12px_30px_rgba(43,34,48,0.1)]"
     >
       <div className={`${face} relative grid h-28 place-items-center bg-[var(--face)] text-ink-fixed transition-colors duration-500`}>
         {typeof sticker === 'number' && (
@@ -76,15 +77,6 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         <div className="company-mark grid h-[60px] w-[60px] place-items-center overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
-        <button
-          type="button"
-          onClick={() => onHideCompany(job.company)}
-          aria-label={job.company ? `Hide ${job.company}` : 'Hide this company'}
-          title={`Hide every posting from ${job.company}; bring it back from the Left out list`}
-          className="absolute right-2.5 top-2.5 grid h-11 w-11 place-items-center rounded-full bg-white/75 text-ink-fixed transition-transform hover:rotate-90 hover:scale-110 hover:bg-white"
-        >
-          <EyeOff className="h-4 w-4" aria-hidden="true" />
-        </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-5 pb-5 pt-3.5">
@@ -238,6 +230,15 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         </AnimatePresence>
       </div>
       </div>
+      <button
+        type="button"
+        onClick={() => onHideCompany(job.company)}
+        aria-label={job.company ? `Hide ${job.company}` : 'Hide this company'}
+        title={`Hide every posting from ${job.company}; bring it back from the Left out list`}
+        className="absolute right-2.5 top-2.5 z-[1] grid h-11 w-11 place-items-center rounded-full bg-white/75 text-ink-fixed transition-transform hover:rotate-90 hover:scale-110 hover:bg-white"
+      >
+        <EyeOff className="h-4 w-4" aria-hidden="true" />
+      </button>
     </motion.article>
   );
 };
