@@ -52,6 +52,11 @@ Triggered by **Mark applied** and by confirming the "did you apply?" toast. Tota
 5. Undo reverses the colours with no confetti. Reduced motion: colour change only.
 - Tuned live with the owner (speed, colours) before merge; durations live in one constants file.
 
+## Definition of done for EVERY phase (owner requirement)
+- Before changing anything: load `/jobhopper-practices` (tests first, small commits, gates, Playwright, review pair, docs).
+- At the end of each phase: run `/impeccable` (detect on the changed files + finish review of the rendered result in light, dark and phone), fix what it finds, and report findings as fixed / skipped / recorded.
+- Then the review pair (ponytail-review + caveman-review as parallel subagents), the gates, a commit, and a status line in the plan doc.
+
 ## Phase 7: verify and ship
 - Gates every phase: `npm test`, `cd web && npm run lint && npm run build`.
 - Playwright against real data: board counts equal `jobs.json`; default sort; paging; hide/restore; applied persists; v1 switch; light/dark; 1440, 680, 390; no console errors; no horizontal overflow; sticker never overlaps logo or hide button.
