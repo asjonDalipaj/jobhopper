@@ -1,0 +1,65 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobHopper · A · Sunny Window</title><link rel="stylesheet" href="../shared/base.css"><script src="../shared/ui.js"></script>
+<style>
+:root{--page:var(--sun);--win:#fff;--text:var(--ink);--soft:#5b5063;--line:#ece6f0;--chip:#f6f2fa}
+:root[data-theme=dark]{--page:#2b2230;--win:#171320;--text:#f5f0fa;--soft:#b9aec4;--line:#2d2638;--chip:#241e2e}
+.win{max-width:1280px;margin:clamp(8px,2.5vw,32px) auto;background:var(--win);border-radius:36px;padding:0 clamp(18px,3.4vw,52px) 44px;overflow:hidden}
+header{display:flex;align-items:center;gap:20px;padding:22px 0 18px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 24px var(--disp);letter-spacing:-.04em}.brand img{width:44px;height:44px}
+nav{display:flex;gap:6px;margin:0 auto}nav a{padding:8px 16px;border-radius:999px;font-weight:700;color:var(--soft);text-decoration:none}nav a[aria-current]{background:var(--ink);color:#fff}:root[data-theme=dark] nav a[aria-current]{background:var(--sun);color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--text)}.ib.dark{background:var(--ink);border-color:var(--ink);color:#fff}:root[data-theme=dark] .ib.dark{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.hero{text-align:center;padding:46px 0 0;position:relative}
+.hero h1{font-size:clamp(40px,7vw,92px);line-height:.95;font-weight:800;max-width:14ch;margin:0 auto}
+.hero h1 mark{background:var(--sun);color:var(--ink);border-radius:.22em;padding:0 .12em;box-decoration-break:clone}
+.hero p{color:var(--soft);font-size:18px;max-width:46ch;margin:18px auto 0}
+.spk{position:absolute;color:var(--gum)}.spk.s1{left:6%;top:50px;width:44px}.spk.s2{right:7%;top:120px;width:34px;color:var(--sky)}.spk.s3{left:16%;top:200px;width:26px;color:var(--sun)}
+.stage{position:relative;height:210px;margin-top:6px}.stage:after{content:"";position:absolute;left:8%;right:8%;bottom:6px;border-top:3px dashed var(--line)}
+#walker{position:absolute;left:0;bottom:8px;width:210px;z-index:1}
+.tiles{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-top:6px}
+.tile{--vc:var(--mint);flex:1 1 0;max-width:220px;border-radius:28px;background:var(--bg);padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;color:var(--ink);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.tile:hover{transform:translateY(-8px) rotate(-1deg)}
+.tile:nth-child(1){--bg:var(--peach);height:300px}.tile:nth-child(2){--bg:var(--sky);height:360px}.tile:nth-child(3){--bg:var(--mint);height:430px;max-width:250px}.tile:nth-child(4){--bg:var(--lilac);height:360px}.tile:nth-child(5){--bg:var(--gum);height:300px}
+.tile .sc{font:800 clamp(44px,5vw,64px)/.9 var(--disp);letter-spacing:-.06em}.tile .sc small{font-size:.38em;letter-spacing:0;margin-left:2px}
+.tile .logo{width:46px;height:46px;border-radius:50%;position:absolute;right:14px;top:14px}
+.tile h3{font-size:19px;line-height:1.1;margin:0 0 4px}.tile .co{font-weight:700;font-size:13.5px}.tile .pl{font-size:12.5px;opacity:.78}
+.tile .ch{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.tile .ch span{background:rgba(255,255,255,.7);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}.tile .ac{display:flex;gap:6px;margin-top:10px}
+.cb{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;color:var(--ink);transition:transform .15s,background .15s}.cb:hover{transform:scale(1.12) rotate(-6deg);background:#fff}.cb.on{background:var(--ink);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:44px 0 18px}.bar h2{font-size:34px;margin-right:auto}.bar h2 span{font:700 15px var(--body);color:var(--soft);margin-left:8px}
+.chip{border-radius:999px;border:2px solid var(--line);background:var(--chip);padding:6px 14px;font-weight:700;font-size:13.5px;display:inline-flex;gap:6px;align-items:center;color:var(--text)}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.left{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:13.5px;margin-bottom:16px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.row{--vc:var(--mint);display:flex;gap:14px;align-items:center;padding:14px;border-radius:24px;background:var(--chip);transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s;position:relative}
+.row:hover{transform:translateY(-3px);background:var(--line)}
+.row .logo{width:52px;height:52px;border-radius:16px;border:2px solid var(--line)}
+.row .tx{min-width:0;flex:1}.row b{display:block;font:700 16px/1.2 var(--disp);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.row .m{font-size:13px;color:var(--soft)}
+.pill{border-radius:999px;background:var(--vc);color:var(--ink);font-weight:800;font-size:13px;padding:3px 11px;display:inline-block;margin-top:6px}
+.row .ac{display:flex;gap:6px}.row .cb{background:var(--win);border:2px solid var(--line);color:var(--text)}.row .cb.on{background:var(--ink);color:#fff;border-color:var(--ink)}:root[data-theme=dark] .row .cb.on{background:var(--mint);color:var(--ink)}
+.more{display:block;margin:26px auto 0;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;padding:14px 28px}:root[data-theme=dark] .more{background:var(--sun);color:var(--ink)}
+.more[hidden]{display:none}
+@media(max-width:900px){nav{display:none}.brand{margin-right:auto}.tiles{overflow-x:auto;justify-content:flex-start;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:calc(-1*clamp(18px,3.4vw,52px));padding-inline:clamp(18px,3.4vw,52px)}.tile{flex:0 0 200px;scroll-snap-align:start}.spk{display:none}.rows{grid-template-columns:1fr}}
+</style></head><body>
+<div class="win">
+<header><a class="brand" href="#"><img src="../shared/mark.svg" alt="">jobhopper</a>
+<nav aria-label="Main"><a href="#" aria-current="page">Board</a><a href="#">Applied</a><a href="#">Companies</a><a href="#">Hidden</a></nav>
+<button class="ib" id="theme"></button><button class="ib dark" aria-label="Auto-fill queue"><script>document.write(icon('arrow'))</script></button></header>
+<section class="hero"><span class="spk s1"><script>document.write(icon('spark',44).replace('stroke="currentColor"','fill="currentColor" stroke="currentColor"'))</script></span><span class="spk s2"><script>document.write(icon('spark',34).replace('fill="none"','fill="currentColor"'))</script></span><span class="spk s3"><script>document.write(icon('spark',26).replace('fill="none"','fill="currentColor"'))</script></span>
+<h1>Your best matches, <mark>first.</mark></h1><p>Ranked by how well each role fits you. Mark one applied and we throw a little confetti.</p>
+<div class="stage"><div id="walker"></div></div>
+<div class="tiles" id="tiles"></div></section>
+<section><div class="bar"><h2 id="count">All open roles</h2><button class="chip" aria-pressed="true">Best fit first</button><button class="chip" aria-pressed="false">Strong only</button><button class="chip" aria-pressed="false">Pay stated</button><button class="chip" aria-pressed="false">Remote</button></div>
+<div class="left">Left out by: <span class="chip">rejected roles (4) <span aria-label="show them">✕</span></span><span class="chip">1 company hidden <span aria-label="restore">✕</span></span></div>
+<div class="rows" id="rows"></div><button class="more" id="more">Show more</button></section></div>
+<script src="../shared/gsap.min.js"></script><script src="../shared/crab.js"></script>
+<script>
+initTheme(document.getElementById('theme'));
+loadData().then(d=>{const jobs=d.jobs.slice().sort((a,b)=>b.score-a.score);
+ mountCrab(document.getElementById('walker'),document.querySelector('.stage'));
+ const top=jobs.filter(j=>j.verdict==='strong'&&!j.applied).slice(0,5);const order=[1,3,0,4,2].map(i=>top[i]); // biggest in the middle
+ const act=(j)=>`<button class="cb" aria-label="Hide ${j.company}" data-a="hide">${icon('eyeoff',17)}</button><button class="cb" aria-label="Good match" data-a="up">${icon('up',17)}</button><button class="cb done" aria-label="Mark ${j.company} applied" data-a="ok">${icon('check',17)}</button>`;
+ document.getElementById('tiles').innerHTML=order.map(j=>`<article class="tile v-${vOf(j)}"><div class="sc">${j.score}<small>%</small></div><span class="logo">${logoImg(j)}</span><div><div class="co">${j.company}</div><h3>${cleanTitle(j.title)}</h3><div class="ch">${(j.skills||[]).slice(0,2).map(s=>`<span>${s}</span>`).join("")}</div><div class="pl">${place(j)}${money(j)?' · '+money(j):''} · ${ago(j)}</div><div class="ac">${act(j)}</div></div></article>`).join('');
+ document.getElementById('count').innerHTML=`All open roles<span>${d.counts.open}</span>`;
+ const row=j=>`<article class="row v-${vOf(j)}"><span class="logo">${logoImg(j)}</span><div class="tx"><b>${cleanTitle(j.title)}</b><div class="m">${j.company} · ${place(j)}${money(j)?' · '+money(j):''} · ${ago(j)}</div><span class="pill">${j.score} · ${VERDICT[vOf(j)]}</span></div><div class="ac"><button class="cb${j.applied?' on':''}" aria-label="Mark applied" data-a="ok">${icon('check',17)}</button></div></article>`;
+ pager(jobs,row,document.getElementById('rows'),document.getElementById('more'),8);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ok]');if(!b)return;b.classList.toggle('on');const r=b.getBoundingClientRect();if(b.classList.contains('on'))confetti(r.x+r.width/2,r.y+r.height/2,['#ffd23f','#ff9ec4','#8de3c0','#9ad7ff','#c9b8ff','#ffb88f'])});
+});
+</script></body></html>
