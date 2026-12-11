@@ -3,7 +3,7 @@ import type { FilterState } from '../types';
 /**
  * Filters in the address bar, so a link or bookmark opens with the same view.
  * Only values that differ from the defaults are written: a default view has a
- * clean URL, and a new default later does not break old links.
+ * clean URL. The copy kept on the device always names its sort, because the two UIs (v1: newest, new look: best fit) default differently and share it.
  */
 
 const STORAGE_KEY = 'jobhopper.filters';
@@ -52,6 +52,13 @@ export function hasFilterParams(search: string): boolean {
   return params.size > 0;
 }
 
+/** What is kept on the device: the URL query plus the sort, whatever the default is. */
+export function savedQuery(filters: FilterState, defaults: FilterState): string {
+  const params = new URLSearchParams(filtersToQuery(filters, defaults));
+  params.set('sort', filters.sort);
+  return params.toString();
+}
+
 /** The URL wins; with no filters in it, the last view on this device is restored. */
 export function loadFilters(defaults: FilterState): FilterState {
   if (hasFilterParams(window.location.search)) return filtersFromQuery(window.location.search, defaults);
@@ -68,7 +75,7 @@ export function saveFilters(filters: FilterState, defaults: FilterState): void {
   const query = filtersToQuery(filters, defaults);
   window.history.replaceState(null, '', (query ? `?${query}` : window.location.pathname) + window.location.hash);
   try {
-    localStorage.setItem(STORAGE_KEY, query);
+    localStorage.setItem(STORAGE_KEY, savedQuery(filters, defaults));
   } catch {
     // Storage full or unavailable (private mode): the URL still carries the view.
   }

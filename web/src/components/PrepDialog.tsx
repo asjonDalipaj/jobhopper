@@ -28,7 +28,7 @@ interface PrepDialogProps {
 function StepIcon({ status }: { status: PrepStep['status'] }) {
   if (status === 'running') return <Loader2 className="h-4 w-4 animate-spin text-teal" aria-hidden="true" />;
   if (status === 'done') return <Check className="h-4 w-4 text-ink" aria-hidden="true" />;
-  if (status === 'failed') return <AlertTriangle className="h-4 w-4 text-coral" aria-hidden="true" />;
+  if (status === 'failed') return <AlertTriangle className="h-4 w-4 text-danger" aria-hidden="true" />;
   return <Circle className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />;
 }
 
@@ -198,7 +198,7 @@ export const PrepDialog: React.FC<PrepDialogProps> = ({ job, base, onClose, onRu
                       : step.detail;
                   if (!detail) return null;
                   return (
-                    <p className={`mt-0.5 break-words text-xs ${step.status === 'failed' ? 'text-coral' : 'text-ink-soft'}`}>
+                    <p className={`mt-0.5 break-words text-xs ${step.status === 'failed' ? 'text-danger' : 'text-ink-soft'}`}>
                       {detail}
                       {typeof step.ms === 'number' && step.ms > 0 ? ` · ${(step.ms / 1000).toFixed(0)}s` : ''}
                     </p>
@@ -217,7 +217,7 @@ export const PrepDialog: React.FC<PrepDialogProps> = ({ job, base, onClose, onRu
 
         {run?.awaitingReview && (
           <div className={`mt-5 flex items-start gap-3 rounded-xl border px-3 py-3 ${run.fillError ? 'border-coral/40 bg-coral/10' : 'border-teal/30 bg-teal/10'}`}>
-            <MonitorUp className={`mt-0.5 h-4 w-4 shrink-0 ${run.fillError ? 'text-coral' : 'text-teal'}`} aria-hidden="true" />
+            <MonitorUp className={`mt-0.5 h-4 w-4 shrink-0 ${run.fillError ? 'text-danger' : 'text-teal'}`} aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold text-ink">
                 {run.fillError ? 'The form is open, but auto-fill stopped' : 'The form is open in your browser'}
@@ -246,7 +246,7 @@ export const PrepDialog: React.FC<PrepDialogProps> = ({ job, base, onClose, onRu
 
         {error && (
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-coral/40 bg-coral/10 px-3 py-2.5 text-sm text-ink">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
             <span className="break-words">{error}</span>
           </div>
         )}
@@ -354,7 +354,7 @@ export const PrepDialog: React.FC<PrepDialogProps> = ({ job, base, onClose, onRu
         {run?.stage === 'failed' && (
           <div className="mt-5 space-y-3 border-t border-ink/10 pt-4">
             <div className="flex items-start gap-2 rounded-xl border border-coral/40 bg-coral/10 px-3 py-2.5 text-sm text-ink">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="font-semibold">Auto-fill stopped</p>
                 <p className="mt-0.5 break-words text-ink-soft">

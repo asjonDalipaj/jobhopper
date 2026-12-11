@@ -13,7 +13,6 @@
   --peach: #ffb88f;
   --aqua: #a9e7ef;
   --lime: #d6ef9b;
-  --ink-fixed: #2b2230;
 
   --canvas: var(--sun);
   --canvas-2: var(--sun);
@@ -24,14 +23,14 @@
   --line-strong: #d9d2e4;
   --ink: #2b2230;
   --ink-soft: #5b5063;
-  --ink-faint: #6f6479;
+  --ink-faint: #5f5568;
   --ring: rgba(43, 34, 48, 0.28);
   --brand: #2b2230;
   --on-brand: #ffffff;
   --brand-2: #d9f4eb;
   --coral: #ff9ec4;
   --butter: #ffd23f;
-  --shadow-soft: 0 12px 30px rgba(43, 34, 48, 0.1);
+  --danger: #b3261e;
 }
 
 .dark {
@@ -51,7 +50,7 @@
   --brand-2: #8de3c0;
   --coral: #ff9ec4;
   --butter: #ffd23f;
-  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.4);
+  --danger: #ff9a9a;
 }
 
 /* Map tokens to Tailwind color names so utilities react to theme class */
@@ -71,6 +70,7 @@
   --color-on-brand: var(--on-brand);
   --color-brand-2: var(--brand-2);
   --color-coral: var(--coral);
+  --color-danger: var(--danger);
   --color-butter: var(--butter);
   --color-sun: var(--sun);
   --color-gum: var(--gum);
@@ -80,9 +80,11 @@
   --color-peach: var(--peach);
   --color-aqua: var(--aqua);
   --color-lime: var(--lime);
-  --color-ink-fixed: var(--ink-fixed);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
+}
+
+@theme {
+  --font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
 }
 
 /* Self-hosted variable fonts (hashed by Vite). Latin only: the board is English. */
@@ -101,9 +103,7 @@
 
 @layer base {
   :root {
-    --font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
-    --font-display: 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
   }
 
   html {
