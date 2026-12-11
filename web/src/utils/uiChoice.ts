@@ -10,9 +10,14 @@ export function resolveUi(search: string, saved: string | null): { ui: Ui; save:
   return { ui: isUi(saved) ? saved : 'next', save: false };
 }
 
-/** Link to the other UI that keeps the filters in the URL. */
-export function uiHref(ui: Ui, search: string): string {
+/**
+ * Link to the other UI that keeps the filters in the URL. The two UIs default to different sorts, so when the URL
+ * carries filters but no sort, `ownSort` (the sort of the UI being left) is written in and the order does not flip.
+ */
+export function uiHref(ui: Ui, search: string, ownSort?: string): string {
   const params = new URLSearchParams(search);
+  const hadFilters = [...params.keys()].some((key) => key !== 'ui');
   params.set('ui', ui);
+  if (ownSort && hadFilters && !params.has('sort')) params.set('sort', ownSort);
   return `?${params.toString()}`;
 }

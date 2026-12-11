@@ -15,7 +15,7 @@ export const Header: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <a href={uiHref('next', window.location.search)} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-ink">Try the new look</a>
+          <a href={uiHref('next', '')} onClick={(event) => { event.currentTarget.href = uiHref('next', window.location.search, 'newest'); }} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-ink">Try the new look</a>
           <ThemeToggle />
         </div>
       </div>

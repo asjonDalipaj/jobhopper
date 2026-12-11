@@ -28,3 +28,13 @@ test('the saved view always names its sort, so v1 (newest) and the new look (bes
   assert.equal(savedQuery(base, base), 'sort=score');
   assert.equal(savedQuery({ ...base, sort: 'newest', verdict: 'strong' }, base), 'verdict=strong&sort=newest');
 });
+
+import { withUi } from './filterUrl.ts';
+
+test('the address bar keeps ?ui= when the filters are written back', () => {
+  assert.equal(withUi('verdict=strong', '?ui=v1&q=x'), 'verdict=strong&ui=v1');
+  assert.equal(withUi('', '?ui=next'), 'ui=next');
+  assert.equal(withUi('verdict=strong', '?verdict=fair'), 'verdict=strong');
+  assert.equal(withUi('', ''), '');
+  assert.equal(withUi('verdict=strong', '?ui=zzz'), 'verdict=strong');
+});

@@ -13,7 +13,7 @@ export const Header: React.FC = () => (
       <a
         href={uiHref('v1', '')}
         // The address bar follows the filters in an effect, so read it when the link is used, not when it rendered.
-        onClick={(event) => { event.currentTarget.href = uiHref('v1', window.location.search); }}
+        onClick={(event) => { event.currentTarget.href = uiHref('v1', window.location.search, 'score'); }}
         className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-2 border-line px-3 text-sm font-bold sm:px-4 text-ink-soft hover:text-ink"
       >
         <span className="sm:hidden">Classic</span><span className="hidden sm:inline">Classic view</span>

@@ -52,6 +52,15 @@ export function hasFilterParams(search: string): boolean {
   return params.size > 0;
 }
 
+/** Keeps a valid `?ui=` of the current address when the filter query is rewritten. */
+export function withUi(query: string, currentSearch: string): string {
+  const ui = new URLSearchParams(currentSearch).get('ui');
+  if (ui !== 'v1' && ui !== 'next') return query;
+  const params = new URLSearchParams(query);
+  params.set('ui', ui);
+  return params.toString();
+}
+
 /** What is kept on the device: the URL query plus the sort, whatever the default is. */
 export function savedQuery(filters: FilterState, defaults: FilterState): string {
   const params = new URLSearchParams(filtersToQuery(filters, defaults));
@@ -73,7 +82,8 @@ export function loadFilters(defaults: FilterState): FilterState {
 
 export function saveFilters(filters: FilterState, defaults: FilterState): void {
   const query = filtersToQuery(filters, defaults);
-  window.history.replaceState(null, '', (query ? `?${query}` : window.location.pathname) + window.location.hash);
+  const shown = withUi(query, window.location.search);
+  window.history.replaceState(null, '', (shown ? `?${shown}` : window.location.pathname) + window.location.hash);
   try {
     localStorage.setItem(STORAGE_KEY, savedQuery(filters, defaults));
   } catch {

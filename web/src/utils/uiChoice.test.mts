@@ -32,3 +32,11 @@ test('the first ui parameter wins and the value is case sensitive', () => {
   assert.deepEqual(resolveUi('?ui=v1&ui=next', null), { ui: 'v1', save: true });
   assert.deepEqual(resolveUi('?ui=V1', null), { ui: 'next', save: false });
 });
+
+test('switching UIs with filters in the URL names the sort of the UI you are leaving, so it does not flip', () => {
+  assert.equal(uiHref('v1', '?verdict=strong', 'score'), '?verdict=strong&ui=v1&sort=score');
+  assert.equal(uiHref('next', '?verdict=strong', 'newest'), '?verdict=strong&ui=next&sort=newest');
+  assert.equal(uiHref('v1', '?verdict=strong&sort=newest', 'score'), '?verdict=strong&sort=newest&ui=v1', 'an explicit sort is kept');
+  assert.equal(uiHref('v1', '?ui=next', 'score'), '?ui=v1', 'no filters: the saved view (which names its sort) decides');
+  assert.equal(uiHref('v1', '', 'score'), '?ui=v1');
+});
