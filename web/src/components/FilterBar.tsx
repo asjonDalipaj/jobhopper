@@ -10,9 +10,9 @@ interface FilterBarProps {
 }
 
 export const FilterBar: React.FC<FilterBarProps> = ({ filters, onChange, locationOptions }) => (
-  <section className="search-panel mt-2" aria-label="Search jobs">
+  <section className="mt-2" aria-label="Search jobs">
     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(180px,0.65fr)]">
-      <label className="search-field flex min-w-0 items-center gap-3 min-h-12 rounded-full border-2 border-line bg-surface-well px-5">
+      <label className="flex min-w-0 items-center gap-3 min-h-12 rounded-full border-2 border-line bg-surface-well px-5">
         <Search className="h-4 w-4 shrink-0 text-ink-soft" aria-hidden="true" />
         <span className="sr-only">Search jobs</span>
         <input

@@ -44,7 +44,7 @@ interface JobCardProps {
 }
 
 const TONE: Record<ChipTone, string> = { good: 'bg-mint text-ink-fixed', warn: 'bg-sun text-ink-fixed', neutral: 'bg-surface-well text-ink' };
-const PILL = 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold';
+const PILL = 'inline-flex max-w-full items-center gap-1 truncate rounded-full px-2.5 py-1 text-xs font-bold';
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-transform hover:-translate-y-0.5';
 
 export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApplyClick, prepAvailable, prepState = 'none', onPrep, onToggleApplied, onHideCompany, thumb, onThumb, onOpen, askReason, rating, onRate }) => {
@@ -79,7 +79,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         <button
           type="button"
           onClick={() => onHideCompany(job.company)}
-          aria-label={`Hide ${job.company}`}
+          aria-label={job.company ? `Hide ${job.company}` : 'Hide this company'}
           title={`Hide every posting from ${job.company}; bring it back from the Left out list`}
           className="absolute right-2.5 top-2.5 grid h-11 w-11 place-items-center rounded-full bg-white/75 text-ink-fixed transition-transform hover:rotate-90 hover:scale-110 hover:bg-white"
         >
@@ -88,8 +88,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-5 pb-5 pt-3.5">
-        <div className="text-[13px] font-bold text-ink-soft">{job.company}</div>
-        <h3 className="font-display text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{job.title}</h3>
+        <div className="break-words text-[13px] font-bold text-ink-soft">{job.company}</div>
+        <h3 className="break-words font-display text-[21px] font-bold leading-[1.1] tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{job.title}</h3>
 
         <div className="flex flex-wrap items-center gap-2 [&>span]:whitespace-nowrap">
           {typeof job.score === 'number' && <span className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] text-ink" title="Fit score, 0-100">{job.score}</span>}
@@ -105,7 +105,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
-          <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{job.location}</span>
+          <span className="inline-flex items-center gap-1 break-words"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{job.location}</span>
           {job.group_locations && job.group_locations.length > 1 && (
             <span className="rounded-full bg-surface-well px-2 py-0.5 text-[11px] font-bold text-ink-soft" title={`Also posted in:\n${job.group_locations.join('\n')}\n\nThe verdict shown is the best across these copies.`}>
               +{job.group_locations.length - 1} more

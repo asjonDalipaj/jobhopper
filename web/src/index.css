@@ -187,7 +187,7 @@
 
 /* ---- Loading board: bars the colour of the card, breathing in turn. Still under reduced motion. ---- */
 .skeleton-bar { background: rgba(255, 255, 255, 0.6); }
-.dark .skeleton-bar { background: var(--surface-well); }
+.dark .skeleton-bar { background: rgba(43, 34, 48, 0.18); }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-card { animation: skeleton-breathe 1.4s ease-in-out infinite; }
   .skeleton-bar { animation: skeleton-glow 1.4s ease-in-out infinite; }

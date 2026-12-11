@@ -17,6 +17,8 @@ interface Props {
 
 const CHIP = 'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 text-sm font-bold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface-well text-ink hover:border-line-strong'}`;
+/** One scrolling row on a phone (padded so the focus ring is not clipped), wrapping from sm up. */
+const ROW = 'flex gap-2 overflow-x-auto px-1 pb-1 pt-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible';
 const FIELD = 'mt-2 min-h-11 w-full rounded-2xl border-2 border-line bg-surface px-3 text-sm text-ink';
 
 const VERDICTS: [FilterState['verdict'], string][] = [
@@ -32,15 +34,15 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Match" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
-        {VERDICTS.filter(([value]) => value !== 'no' || verdictCounts.no > 0).map(([value, label]) => (
+      <div role="group" aria-label="Match" className={ROW}>
+        {VERDICTS.filter(([value]) => value !== 'no' || verdictCounts.no > 0 || filters.verdict === 'no').map(([value, label]) => (
           <button key={value} type="button" aria-pressed={filters.verdict === value} onClick={() => set({ verdict: value })} className={chip(filters.verdict === value)}>
             {label} <span className="text-xs font-semibold tabular-nums opacity-70">{verdictCounts[value]}</span>
           </button>
         ))}
       </div>
 
-      <div role="group" aria-label="Quick filters" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+      <div role="group" aria-label="Quick filters" className={ROW}>
         <button type="button" aria-pressed={filters.remoteOnly} onClick={() => set({ remoteOnly: !filters.remoteOnly })} className={chip(filters.remoteOnly)}>Remote</button>
         <button type="button" aria-pressed={filters.newOnly} onClick={() => set({ newOnly: !filters.newOnly })} title="First seen in the last 3 days" className={chip(filters.newOnly)}>New</button>
         <button type="button" aria-pressed={showingToday} onClick={() => set({ dateFrom: showingToday ? '' : today, dateTo: showingToday ? '' : today })} className={chip(showingToday)}>Posted today</button>

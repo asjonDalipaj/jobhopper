@@ -11,6 +11,13 @@ interface VerdictBadgeProps {
   className?: string;
 }
 
+const FACES: Record<Verdict, { label: string; bg: string; text: string }> = {
+  strong: { label: 'Strong', bg: 'bg-mint', text: 'text-ink-fixed' },
+  fair: { label: 'Fair', bg: 'bg-sun', text: 'text-ink-fixed' },
+  weak: { label: 'Weak', bg: 'bg-lilac', text: 'text-ink-fixed' },
+  no: { label: 'Pass', bg: 'bg-surface-well', text: 'text-ink-soft' },
+};
+
 export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, score, className }) => {
   if (!verdict) {
     return (
@@ -27,13 +34,7 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, thin, score
     );
   }
 
-  const faces: Record<Verdict, { label: string; bg: string; text: string }> = {
-    strong: { label: 'Strong', bg: 'bg-mint', text: 'text-ink-fixed' },
-    fair: { label: 'Fair', bg: 'bg-sun', text: 'text-ink-fixed' },
-    weak: { label: 'Weak', bg: 'bg-lilac', text: 'text-ink-fixed' },
-    no: { label: 'Pass', bg: 'bg-surface-well', text: 'text-ink-soft' },
-  };
-  const face = faces[verdict] || faces.weak;
+  const face = FACES[verdict] || FACES.weak;
 
   return (
     <span className={cn('inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold', face.bg, face.text, className)}>
