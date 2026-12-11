@@ -27,3 +27,11 @@ test('a shrinking list never shows a negative or oversized slice', () => {
   assert.deepEqual(visibleSlice([], 9), []);
   assert.deepEqual(visibleSlice(list, 0), []);
 });
+
+test('edge sizes: empty list, partial last page, negative shown', () => {
+  assert.equal(moreCount(0, 0), 0);
+  assert.equal(nextShown(0, 0), 0);
+  assert.equal(moreCount(20, 23), 3);
+  assert.equal(nextShown(-5, 23), 9);
+  assert.equal(moreCount(-5, 23), 9);
+});

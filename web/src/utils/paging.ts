@@ -5,10 +5,10 @@ export function visibleSlice<T>(list: readonly T[], shown: number): T[] {
   return list.slice(0, Math.max(0, shown));
 }
 
-export function nextShown(shown: number, total: number, step: number = PAGE_SIZE): number {
-  return Math.min(total, shown + step);
+export function nextShown(shown: number, total: number): number {
+  return Math.min(total, Math.max(0, shown) + PAGE_SIZE);
 }
 
-export function moreCount(shown: number, total: number, step: number = PAGE_SIZE): number {
-  return Math.max(0, Math.min(step, total - shown));
+export function moreCount(shown: number, total: number): number {
+  return Math.max(0, Math.min(PAGE_SIZE, total - Math.max(0, shown)));
 }

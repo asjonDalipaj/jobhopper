@@ -29,3 +29,10 @@ test('rankByFit does not mutate its input', () => {
   rankByFit(rows);
   assert.deepEqual(rows, copy);
 });
+
+test('an unknown verdict or a NaN score ranks last instead of corrupting the sort', () => {
+  assert.equal(fitOf({ score: null, verdict: 'unjudged' as never }), -1);
+  assert.equal(fitOf({ score: Number.NaN, verdict: null }), -1);
+  const rows = [{ id: 'x', score: Number.NaN, verdict: null }, { id: 'y', score: 50, verdict: 'weak' as const }, { id: 'z', score: null, verdict: 'unjudged' as never }];
+  assert.deepEqual(rankByFit(rows).map((r) => r.id), ['y', 'x', 'z']);
+});

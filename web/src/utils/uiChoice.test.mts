@@ -27,3 +27,8 @@ test('the switch link keeps every other query parameter and replaces ui', () => 
   assert.equal(uiHref('v1', '?q=rust&sort=score'), '?q=rust&sort=score&ui=v1');
   assert.equal(uiHref('next', '?ui=v1&q=rust'), '?ui=next&q=rust');
 });
+
+test('the first ui parameter wins and the value is case sensitive', () => {
+  assert.deepEqual(resolveUi('?ui=v1&ui=next', null), { ui: 'v1', save: true });
+  assert.deepEqual(resolveUi('?ui=V1', null), { ui: 'next', save: false });
+});

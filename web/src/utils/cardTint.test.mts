@@ -19,4 +19,6 @@ test('the colours spread across companies', () => {
 
 test('a missing company name still gives a colour', () => {
   assert.ok((CARD_TINTS as readonly string[]).includes(cardTint('')));
+  assert.ok((CARD_TINTS as readonly string[]).includes(cardTint(null)));
+  assert.ok((CARD_TINTS as readonly string[]).includes(cardTint(undefined)));
 });

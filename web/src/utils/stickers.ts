@@ -36,11 +36,11 @@ export function stickerPose(key: string, mood: Mood): number | null {
   return pool[(hash >>> 10) % pool.length];
 }
 
-/** Drops stickers that sit closer than `gap` cards to the previous kept one. */
-export function thinStickers(poses: readonly (number | null)[], gap: number = MIN_GAP): (number | null)[] {
+/** Drops stickers that sit closer than MIN_GAP cards to the previous kept one. */
+export function thinStickers(poses: readonly (number | null)[]): (number | null)[] {
   let last = -Infinity;
   return poses.map((pose, index) => {
-    if (pose === null || index - last < gap) return null;
+    if (pose === null || index - last < MIN_GAP) return null;
     last = index;
     return pose;
   });

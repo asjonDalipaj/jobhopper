@@ -60,3 +60,9 @@ test('thinStickers leaves a sparse list alone and handles empty input', () => {
   assert.deepEqual(thinStickers(sparse), sparse);
   assert.deepEqual(thinStickers([]), []);
 });
+
+test('after thinning, a long list still carries a sticker on roughly one card in six to seven', () => {
+  const poses = keys.map((k) => stickerPose(k, 'strong'));
+  const kept = thinStickers(poses).filter((p) => p !== null).length / keys.length;
+  assert.ok(kept > 0.1 && kept <= STICKER_CHANCE, `combined density ${kept}`);
+});

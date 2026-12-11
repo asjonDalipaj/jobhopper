@@ -45,9 +45,16 @@ export function filtersFromQuery(query: string, defaults: FilterState): FilterSt
   return next;
 }
 
+/** True when the URL carries view filters. `ui` only picks the UI and must not count. */
+export function hasFilterParams(search: string): boolean {
+  const params = new URLSearchParams(search);
+  params.delete('ui');
+  return params.size > 0;
+}
+
 /** The URL wins; with no filters in it, the last view on this device is restored. */
 export function loadFilters(defaults: FilterState): FilterState {
-  if (window.location.search.length > 1) return filtersFromQuery(window.location.search, defaults);
+  if (hasFilterParams(window.location.search)) return filtersFromQuery(window.location.search, defaults);
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     // Dates are not restored: "today" saved yesterday would show an empty list.
