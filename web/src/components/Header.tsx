@@ -1,5 +1,6 @@
 import React from 'react';
 import { ThemeToggle } from './ThemeToggle';
+import { uiHref } from '../utils/uiChoice';
 
 export const Header: React.FC = () => {
   return (
@@ -13,7 +14,10 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <a href={uiHref('v1', window.location.search)} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-ink">Classic view</a>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

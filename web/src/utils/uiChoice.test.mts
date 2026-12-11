@@ -1,0 +1,29 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveUi, uiHref } from './uiChoice.ts';
+
+test('the new look is the default', () => {
+  assert.deepEqual(resolveUi('', null), { ui: 'next', save: false });
+});
+
+test('?ui= wins over the saved choice and is saved', () => {
+  assert.deepEqual(resolveUi('?ui=v1', 'next'), { ui: 'v1', save: true });
+  assert.deepEqual(resolveUi('?ui=next', 'v1'), { ui: 'next', save: true });
+});
+
+test('a saved choice is used when the URL says nothing', () => {
+  assert.deepEqual(resolveUi('', 'v1'), { ui: 'v1', save: false });
+  assert.deepEqual(resolveUi('?q=rust', 'v1'), { ui: 'v1', save: false });
+});
+
+test('garbage in the URL or in storage falls back instead of breaking the page', () => {
+  assert.deepEqual(resolveUi('?ui=zzz', 'v1'), { ui: 'v1', save: false });
+  assert.deepEqual(resolveUi('', 'banana'), { ui: 'next', save: false });
+  assert.deepEqual(resolveUi('?ui=', null), { ui: 'next', save: false });
+});
+
+test('the switch link keeps every other query parameter and replaces ui', () => {
+  assert.equal(uiHref('v1', ''), '?ui=v1');
+  assert.equal(uiHref('v1', '?q=rust&sort=score'), '?q=rust&sort=score&ui=v1');
+  assert.equal(uiHref('next', '?ui=v1&q=rust'), '?ui=next&q=rust');
+});

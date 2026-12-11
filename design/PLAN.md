@@ -47,9 +47,9 @@ Branch `design/redesign`, merged to `main` only after the owner approves the run
 Triggered by **Mark applied** and by confirming the "did you apply?" toast. Total ~2.8 s, never blocks input.
 1. Press: button squishes, label morphs to "Applied" with a drawn check (SVG stroke).
 2. Colour wash: the card top floods bubblegum then settles to the applied tone, as a circle expanding from the button (clip-path), 600 ms.
-3. Card play: a springy lift + wiggle (rotate -2, 2, 0), a "DONE!" stamp slams on the top corner (scale 2.2 to 1, slight tilt), the card sticker swaps to a celebrating pose and hops.
+3. Card play: a springy lift + wiggle (rotate -2, 2, 0); the card sticker swaps to a celebrating pose and hops. (No "DONE!" stamp: owner found it exaggerated.)
 4. Slow confetti: `canvas-confetti` from the card's centre in 3 soft waves 400 ms apart, `startVelocity` ~22, `gravity` ~0.45, `ticks` ~320, pastel palette plus round and square shapes; a few drifting hearts.
-5. Undo reverses colours/stamp with no confetti. Reduced motion: colour change and static stamp only.
+5. Undo reverses the colours with no confetti. Reduced motion: colour change only.
 - Tuned live with the owner (speed, colours) before merge; durations live in one constants file.
 
 ## Phase 7: verify and ship
