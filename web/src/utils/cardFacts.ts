@@ -37,3 +37,20 @@ export function yearsLabel(minYears: number | null | undefined): string | null {
   if (typeof minYears !== 'number' || !Number.isInteger(minYears) || minYears < 1 || minYears > 20) return null;
   return `${minYears}+ yr${minYears === 1 ? '' : 's'}`;
 }
+
+/** One spelling for labels that arrive as "Full Time", "FullTime" or "remote": sentence case. */
+export function tidyLabel(label: string): string {
+  const words = label.trim().replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The workplace and employment-type pills a card still needs: those a quick-read chip does not already say. */
+export function metaPills(job: { workplace_type?: string | null; employment_type?: string | null }, chipLabels: string[]): string[] {
+  const said = chipLabels.map((label) => label.toLowerCase());
+  const out: string[] = [];
+  for (const raw of [job.workplace_type, job.employment_type]) {
+    const label = raw ? tidyLabel(raw) : '';
+    if (label && !out.includes(label) && !said.some((text) => text.includes(label.toLowerCase()))) out.push(label);
+  }
+  return out;
+}

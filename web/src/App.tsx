@@ -385,7 +385,7 @@ export function App() {
       <div className="mx-auto max-w-[1280px] overflow-clip rounded-[28px] bg-surface px-[clamp(18px,3.4vw,52px)] pb-11 sm:rounded-[36px]">
         <Header />
 
-        <Hero shown={filteredJobs.length} total={jobs.length} filtered={!!hasActiveFilters} strong={filteredJobs.filter((job) => job.verdict === 'strong').length} />
+        <Hero shown={filteredJobs.length} total={verdictCounts[filters.verdict]} filtered={!!hasActiveFilters} strong={filteredJobs.filter((job) => job.verdict === 'strong').length} />
 
       <main className="py-6">
         {showActivity && <ActivityPanel jobs={jobs} appliedAtByKey={applied} />}
@@ -411,7 +411,7 @@ export function App() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Open roles <span className="ml-1 font-sans text-[15px] font-bold tracking-normal text-ink-soft">{filteredJobs.length}</span></h2>
-                <p className="mt-1 text-xs text-ink-soft">Showing {pageJobs.length} of {filteredJobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
+                <p className="mt-1 text-[13px] text-ink-soft">Showing {pageJobs.length} of {filteredJobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
                 {filterHides.length > 0 && (
                   <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
                     <span>Left out by:</span>
@@ -449,15 +449,15 @@ export function App() {
               </div>
               {answers > 0 && <button type="button" onClick={downloadRatings} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download ratings ({answers})</button>}
               {votes > 0 && <button type="button" onClick={downloadFeedback} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink">Download feedback ({votes})</button>}
-              <label className="flex items-center gap-2 text-xs text-ink-soft">
+              {filteredJobs.length > 0 && <label className="flex items-center gap-2 text-xs text-ink-soft">
                 Sort
                 <select value={filters.sort === 'learned' && !jobs.some((job) => job.learned != null) ? 'score' : filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value as FilterState['sort'] })} className="min-h-11 rounded-full border-2 border-line bg-surface px-3 text-xs font-bold text-ink">
                   <option value="score">Best fit</option>
                   <option value="newest">Newest</option>
                   {jobs.some((job) => job.learned != null) && <option value="learned">Learned order (experimental)</option>}
                 </select>
-              </label>
-              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex items-center gap-2 inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
+              </label>}
+              {hasActiveFilters && <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line px-4 text-xs font-bold text-ink-soft hover:text-ink"><SlidersHorizontal className="h-3.5 w-3.5" /> Clear filters</button>}
             </div>
 
             {usingSample && !loading && (

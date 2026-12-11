@@ -7,7 +7,7 @@ import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingE
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { isNewJob } from '../utils';
-import { relativeAge } from '../utils/cardFacts';
+import { relativeAge, metaPills } from '../utils/cardFacts';
 import { fitChips, type ChipTone } from '../utils/fitChips';
 import { cardTint } from '../utils/cardTint';
 import { hashString } from '../utils/stickers';
@@ -133,13 +133,13 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
       tabIndex={-1}
       className="job-card group relative flex min-h-[320px] flex-col overflow-hidden rounded-[26px] border-2 border-line bg-surface shadow-[0_12px_30px_rgba(43,34,48,0.1)]"
     >
-      <div ref={band} className={`${face} relative grid h-28 place-items-center overflow-hidden bg-[var(--face)] text-ink-fixed`}>
+      <div ref={band} className={`${face} relative grid h-[76px] place-items-center overflow-hidden sm:h-28 bg-[var(--face)] text-ink-fixed`}>
         <div ref={wash} hidden aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gum" />
         {typeof sticker === 'number' && (
-          <img data-sticker src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
+          <img data-sticker src={stickerUrl(sticker)} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-14 sm:w-[72px]" style={{ transform: `rotate(${tilt}deg)` }} />
         )}
-        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden src={stickerUrl(celebrationPose(poseKey))} alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-[72px]" />}
-        <div className="company-mark grid h-[60px] w-[60px] place-items-center overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
+        {typeof sticker !== 'number' && <img data-sticker ref={spare} hidden src={stickerUrl(celebrationPose(poseKey))} alt="" aria-hidden="true" decoding="async" className="pointer-events-none absolute bottom-0 left-3 w-14 sm:w-[72px]" />}
+        <div className="company-mark grid h-12 w-12 place-items-center sm:h-[60px] sm:w-[60px] overflow-hidden rounded-[18px] bg-white text-ink-fixed shadow-[0_6px_14px_rgba(43,34,48,0.16)]" aria-hidden="true">
           <CompanyMark key={job.logo ?? ''} company={job.company} logo={job.logo} />
         </div>
       </div>
@@ -171,8 +171,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         </div>
 
         <div className="flex flex-wrap gap-1.5 text-xs font-bold text-ink-soft">
-          {job.workplace_type && <span className="rounded-full bg-surface-well px-2.5 py-1">{job.workplace_type}</span>}
-          {job.employment_type && <span className="rounded-full bg-surface-well px-2.5 py-1">{job.employment_type}</span>}
+          {metaPills(job, chips.map((chip) => chip.label)).map((label) => <span key={label} className="rounded-full bg-surface-well px-2.5 py-1">{label}</span>)}
           {age && <time dateTime={age.at} title={`${age.seen ? 'First seen' : 'Posted'} ${age.full}`} className="inline-flex items-center gap-1 rounded-full bg-surface-well px-2.5 py-1"><Calendar className="h-3 w-3" aria-hidden="true" />{age.seen ? `First seen ${age.text.toLowerCase()}` : age.text}</time>}
         </div>
 
@@ -234,24 +233,26 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPrep?.(job)}
-          disabled={!prepAvailable || prepState === 'running' || prepState === 'waiting'}
-          title={
-            !prepAvailable
-              ? 'Auto-fill runs on your machine. Start `jobhopper ui` to enable it.'
-              : 'Tailor the CV, write the cover letter and open the filled form in your browser — you click Submit'
-          }
-          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-dashed border-line-strong px-4 text-sm font-bold text-ink-soft transition-colors hover:bg-surface-well disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
-        >
-          {prepState === 'running' || prepState === 'waiting' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
-          {prepState === 'running'
-            ? 'Preparing application…'
-            : prepState === 'waiting'
-              ? 'Waiting for you to submit…'
-              : 'Auto-fill & apply'}
-        </button>
+        {(prepAvailable || prepState !== 'none') && (
+          <button
+            type="button"
+            onClick={() => onPrep?.(job)}
+            disabled={!prepAvailable || prepState === 'running' || prepState === 'waiting'}
+            title={
+              !prepAvailable
+                ? 'Auto-fill runs on your machine. Start `jobhopper ui` to enable it.'
+                : 'Tailor the CV, write the cover letter and open the filled form in your browser — you click Submit'
+            }
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-dashed border-line-strong px-4 text-sm font-bold text-ink-soft transition-colors hover:bg-surface-well disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+          >
+            {prepState === 'running' || prepState === 'waiting' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
+            {prepState === 'running'
+              ? 'Preparing application…'
+              : prepState === 'waiting'
+                ? 'Waiting for you to submit…'
+                : 'Auto-fill & apply'}
+          </button>
+        )}
 
         <AnimatePresence initial={false}>
           {expanded && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }} className="overflow-hidden">

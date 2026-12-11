@@ -20,7 +20,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ filters, onChange, locatio
           value={filters.search}
           onChange={(event) => onChange({ ...filters, search: event.target.value })}
           placeholder="Role, company or keyword"
-          className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft"
+          className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:appearance-none"
         />
       </label>
 

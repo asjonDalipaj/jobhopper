@@ -43,3 +43,20 @@ test('yearsLabel names the experience a posting asks for, and says nothing when 
   assert.equal(yearsLabel(2.5), null, 'not a whole number of years: the extractor guessed');
   assert.equal(yearsLabel(25), null, 'beyond a working career');
 });
+
+import { tidyLabel, metaPills } from './cardFacts.ts';
+
+test('tidyLabel gives "Full Time", "FullTime" and "full time" one spelling', () => {
+  assert.equal(tidyLabel('Full Time'), 'Full time');
+  assert.equal(tidyLabel('FullTime'), 'Full time');
+  assert.equal(tidyLabel('remote'), 'Remote');
+  assert.equal(tidyLabel('  Hybrid '), 'Hybrid');
+  assert.equal(tidyLabel(''), '');
+});
+
+test('metaPills drops a workplace or type a quick-read chip already says, and keeps the rest', () => {
+  assert.deepEqual(metaPills({ workplace_type: 'remote', employment_type: 'Full Time' }, ['Product company', 'Remote, one country']), ['Full time']);
+  assert.deepEqual(metaPills({ workplace_type: 'Hybrid', employment_type: 'FullTime' }, ['Staff']), ['Hybrid', 'Full time']);
+  assert.deepEqual(metaPills({ workplace_type: null, employment_type: undefined }, []), []);
+  assert.deepEqual(metaPills({ workplace_type: 'remote', employment_type: 'remote' }, []), ['Remote']);
+});
