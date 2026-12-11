@@ -34,7 +34,7 @@ window.confetti=(x,y,cols)=>{if(matchMedia('(prefers-reduced-motion:reduce)').ma
 window.initTheme=btn=>{const r=document.documentElement,set=t=>{r.dataset.theme=t;try{localStorage.setItem('jh-theme',t)}catch{}btn&&(btn.innerHTML=icon(t==='dark'?'sun':'moon'),btn.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode'))};
  let t='light';try{t=localStorage.getItem('jh-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}set(t);btn&&btn.addEventListener('click',()=>set(r.dataset.theme==='dark'?'light':'dark'))};
 /* paging: show N more */
-window.pager=(list,render,host,btn,step=9)=>{let n=step;const go=()=>{host.innerHTML=list.slice(0,n).map(render).join('');btn.hidden=n>=list.length;btn.textContent=`Show ${Math.min(step,list.length-n)} more`};btn.addEventListener('click',()=>{n+=step;go()});go()};
+window.pager=(list,render,host,btn,step=9)=>{let n=0;const go=()=>{host.insertAdjacentHTML('beforeend',list.slice(n,n+step).map(render).join(''));n+=step;btn.hidden=n>=list.length;btn.textContent=`Show ${Math.min(step,list.length-n)} more`};btn.addEventListener('click',go);go()};
 
 /* decorative card tint (confetti): stable per company; verdict is always spelled out separately */
 window.tint=(j,skip=[])=>{const p=['var(--peach)','var(--sky)','var(--mint)','var(--lilac)','var(--gum)','var(--sun)'].filter(x=>!skip.includes(x));let h=0;for(const c of j.company)h=(h*31+c.charCodeAt(0))>>>0;return p[h%p.length]};

@@ -7,7 +7,7 @@ Collected from the owner's words so far. Every redesign version must satisfy it.
 
 **Idea:** a job board that celebrates the match. Colour carries meaning (verdict), personality lives in the hero and in feedback moments, never between you and the next role.
 
-**Mascot, Hopper:** kawaii hermit crab, peach body, lilac briefcase shell with a gold clasp, big googly eyes, pink cheeks, thick plum outline, flat fills. Appears only in the hero. Walks slowly with its job bag, pauses for a gag (woo-hoo hop, love hearts, bag check). Reduced motion: stands still.
+**Mascot, Hopper:** the owner's kawaii hermit-crab sticker sheet (16 poses, peach crab, pastel spiral shells, die-cut white border). Walks slowly in the hero and pauses for a pose gag (cheer hop, heart eyes, pearl, wink). Sprinkled randomly but minimally elsewhere: two grid fillers per 7 cards (never in the first row, never adjacent) and two peeks at the hero edges; hidden on small screens. Never inside cards, never over content. Reduced motion: stands still. (Supersedes the earlier hero-only SVG crab.)
 
 **Palette:** ink #2b2230, sunshine #ffd23f, bubblegum #ff9ec4, mint #8de3c0, sky #9ad7ff, lilac #c9b8ff, peach #ffb88f, plus white and a tinted page ground. Card colour is decorative confetti, stable per company. The verdict is always spelled out (Strong, Fair, Weak, Applied) in a verdict pill coloured mint, sunshine, lilac, bubblegum, never carried by colour alone. Ink text on every pastel; faces stay pastel in dark mode.
 

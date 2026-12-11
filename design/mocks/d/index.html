@@ -1,0 +1,62 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobHopper · D · Sunny window + colour-top cards</title><link rel="stylesheet" href="../shared/base.css"><script src="../shared/ui.js"></script>
+<style>
+:root{--page:var(--sun);--win:#fff;--text:var(--ink);--soft:#5b5063;--line:#ebe7f1;--chip:#f3f0f8;--prime:var(--ink);--onprime:#fff;--sh:0 12px 30px rgba(43,34,48,.1)}
+:root[data-theme=dark]{--page:#2b2230;--win:#171320;--text:#f5f0fa;--soft:#b9aec4;--line:#2d2638;--chip:#241e2e;--prime:var(--sun);--onprime:var(--ink);--sh:0 12px 30px rgba(0,0,0,.4)}
+.win{position:relative;max-width:1280px;margin:clamp(8px,2.5vw,32px) auto;background:var(--win);border-radius:36px;padding:0 clamp(18px,3.4vw,52px) 44px;overflow:hidden}
+header{display:flex;align-items:center;gap:20px;padding:20px 0 16px;border-bottom:2px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 24px var(--disp);letter-spacing:-.04em}.brand img{width:46px;height:auto}
+nav{display:flex;gap:6px;margin:0 auto}nav a{padding:8px 16px;border-radius:999px;font-weight:700;color:var(--soft)}nav a[aria-current]{background:var(--prime);color:var(--onprime)}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--text)}.ib.prime{background:var(--prime);border-color:var(--prime);color:var(--onprime)}
+.hero{text-align:center;padding:24px 0 0;position:relative}
+.hero h1{font-size:clamp(40px,7vw,92px);line-height:.95;font-weight:800;max-width:14ch;margin:0 auto;letter-spacing:-.035em}
+.hero h1 mark{background:var(--sun);color:var(--ink);border-radius:.22em;padding:0 .12em;box-decoration-break:clone}
+.hero p{color:var(--soft);font-size:18px;max-width:46ch;margin:18px auto 0}
+.stage{position:relative;height:130px;margin-top:4px}.stage:after{content:"";position:absolute;left:6%;right:6%;bottom:6px;border-top:3px dashed var(--line)}
+#walker{position:absolute;left:0;bottom:8px;width:140px;z-index:1}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 14px}.bar h2{font-size:34px;margin-right:auto}.bar h2 span{font:700 15px var(--body);color:var(--soft);margin-left:8px}
+.chip{border-radius:999px;border:2px solid var(--line);background:var(--chip);padding:6px 14px;font-weight:700;font-size:13.5px;display:inline-flex;gap:6px;align-items:center;color:var(--text);white-space:nowrap}.chip[aria-pressed=true]{background:var(--prime);border-color:var(--prime);color:var(--onprime)}
+.left{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:13.5px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--win);border:2px solid var(--line);border-radius:26px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.card:hover{transform:translateY(-6px)}
+.top{background:var(--vc);height:112px;position:relative;display:grid;place-items:center;color:var(--ink)}
+.top .logo{width:60px;height:60px;border-radius:18px;box-shadow:0 6px 14px rgba(43,34,48,.16)}
+.top .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;color:var(--ink);transition:transform .15s}.top .x:hover{transform:rotate(90deg) scale(1.1);background:#fff}
+.body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body .co{font-size:13px;font-weight:700;color:var(--soft)}.body h3{font-size:21px;line-height:1.1}
+.sline{display:flex;align-items:center;gap:10px}.big{font:800 34px/1 var(--disp);letter-spacing:-.04em}
+.vd{background:var(--vc,var(--mint));color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:12.5px}
+.meta{font-size:13.5px;color:var(--soft)}.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}.acts button{flex:1;border-radius:999px;min-height:44px;font-weight:800;font-size:13.5px;border:2px solid var(--line);background:var(--chip);color:var(--text);transition:transform .15s}.acts button:hover{transform:translateY(-2px)}
+.acts .sm{flex:0 0 44px;padding:0;display:grid;place-items:center}.acts .ap{background:var(--prime);border-color:var(--prime);color:var(--onprime)}.acts .ap.on{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.spr{display:grid;place-items:center;transform:rotate(var(--r,0deg));transition:transform .4s cubic-bezier(.34,1.56,.64,1)}.spr img{width:min(150px,80%);height:auto}.spr:hover{transform:rotate(0) scale(1.12)}
+.more{display:block;margin:30px auto 0;border:0;border-radius:999px;background:var(--prime);color:var(--onprime);font-weight:800;padding:14px 28px}.more[hidden]{display:none}
+@media(max-width:960px){nav{display:none}.brand{margin-right:auto}.grid{grid-template-columns:1fr 1fr}.spk{display:none}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.stage{height:110px}#walker{width:110px}.bar h2{flex-basis:100%}.chip{min-height:44px}.hero p{display:none}}
+</style></head><body>
+<div class="win" id="win">
+<header><a class="brand" href="#"><img src="../shared/crabs/01.png" alt="">jobhopper</a>
+<nav aria-label="Main"><a href="#" aria-current="page">Board</a><a href="#">Applied</a><a href="#">Companies</a><a href="#">Hidden</a></nav>
+<button class="ib" id="theme"></button><button class="ib prime" aria-label="Auto-fill queue" title="Auto-fill queue"><script>document.write(icon('arrow'))</script></button></header>
+<section class="hero"><h1>Your best matches, <mark>first.</mark></h1><p>Ranked by how well each role fits you. Mark one applied and we throw a little confetti.</p>
+<div class="stage"><div id="walker"></div></div></section>
+<div class="bar"><h2 id="count">Open roles</h2><button class="chip" aria-pressed="true">Best fit first</button><button class="chip" aria-pressed="false">Strong only</button><button class="chip" aria-pressed="false">Pay stated</button><button class="chip" aria-pressed="false">Remote</button></div>
+<div class="left">Left out by: <button class="chip" aria-label="Show the 4 rejected roles">rejected roles (4) <script>document.write(icon("x",12))</script></button><button class="chip" aria-label="Restore the hidden company">1 company hidden <script>document.write(icon("x",12))</script></button></div>
+<div class="grid" id="grid"></div><button class="more" id="more">Show more</button></div>
+<script src="../shared/gsap.min.js"></script><script src="../shared/hopper.js"></script>
+<script>
+initTheme(document.getElementById('theme'));
+loadData().then(d=>{const jobs=d.jobs.slice().sort((a,b)=>b.score-a.score);
+ walkHopper(document.getElementById('walker'),document.querySelector('.stage'));
+ document.getElementById('count').innerHTML=`Open roles<span>${d.counts.open}</span>`;
+ const card=j=>{const v=vOf(j);return `<article class="card v-${v}"><div class="top" style="--vc:${tint(j,['var(--sun)','var(--gum)'])}"><button class="x" title="Hide ${j.company}" aria-label="Hide ${j.company}">${icon('x',16)}</button><span class="logo">${logoImg(j)}</span></div>
+ <div class="body"><div class="co">${j.company} · ${place(j)}</div><div class="sline"><span class="big">${j.score}%</span><span class="vd">${VERDICT[v]}</span></div><h3>${cleanTitle(j.title)}</h3>
+ <div class="tags">${[j.workplace_type,...(j.skills||[]).slice(0,2)].filter(Boolean).map(t=>`<span>${String(t)[0].toUpperCase()+String(t).slice(1)}</span>`).join('')}</div>
+ <div class="meta">${money(j)||'Pay not listed'} · ${ago(j)}</div><div class="acts"><button class="sm" aria-label="Good match">${icon('up',17)}</button><button>Details</button><button class="ap${j.applied?' on':''}" data-a="ok">${j.applied?'Applied':'Mark applied'}</button></div></div></article>`};
+ const grid=document.getElementById('grid'),more=document.getElementById('more');
+ pager(jobs,card,grid,more,7);sprinkleGrid(grid,2);sprinkleEdges(document.querySelector('.hero'));
+ more.addEventListener('click',()=>sprinkleGrid(grid,2));
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=ok]');if(!b)return;const on=b.classList.toggle('on');b.textContent=on?'Applied':'Mark applied';if(on){const r=b.getBoundingClientRect();confetti(r.x+r.width/2,r.y+r.height/2,['#ffd23f','#ff9ec4','#8de3c0','#9ad7ff','#c9b8ff','#ffb88f'])}});
+});
+</script></body></html>
