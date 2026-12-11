@@ -37,6 +37,6 @@ window.initTheme=btn=>{const r=document.documentElement,set=t=>{r.dataset.theme=
 window.pager=(list,render,host,btn,step=9)=>{let n=0;const go=()=>{host.insertAdjacentHTML('beforeend',list.slice(n,n+step).map(render).join(''));n+=step;btn.hidden=n>=list.length;btn.textContent=`Show ${Math.min(step,list.length-n)} more`};btn.addEventListener('click',go);go()};
 
 /* decorative card tint (confetti): stable per company; verdict is always spelled out separately */
-window.tint=(j,skip=[])=>{const p=['var(--peach)','var(--sky)','var(--mint)','var(--lilac)','var(--gum)','var(--sun)'].filter(x=>!skip.includes(x));let h=0;for(const c of j.company)h=(h*31+c.charCodeAt(0))>>>0;return p[h%p.length]};
+window.tint=(j,skip=[])=>{const p=['var(--peach)','var(--sky)','var(--aqua)','var(--lime)'].filter(x=>!skip.includes(x));let h=0;for(const c of j.company)h=(h*31+c.charCodeAt(0))>>>0;return p[h%p.length]};
 
 window.xbtn=(label,n)=>`<button class="xchip" aria-label="${label}">${n} ${icon('x',12)}</button>`;

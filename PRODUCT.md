@@ -28,7 +28,7 @@ Static React/Vite site on Cloudflare Pages fed by a scheduled GitHub Action ever
 
 ## Brand Commitments
 - Name: JobHopper. Existing mark: a hermit crab with a briefcase shell (`web/public/jobhopper-mark.svg`).
-- Binding from the owner: playful and colourful ("confetti"), pastel, clean, minimal clutter, still functional and professional, easy to use. The mascot is the owner's own hermit-crab sticker sheet (`design/mocks/shared/crabs/`, 16 poses). It walks slowly in the hero (GSAP) and is sprinkled minimally and randomly elsewhere: two grid fillers per page of cards and two edge peeks in the hero; never inside a card, never over content (owner decision, replaces the earlier hero-only rule). No "fresh from 540 employers" or "new strong matches since yesterday" hero text. Leave the CV header location line alone.
+- Binding from the owner: playful and colourful ("confetti"), pastel, clean, minimal clutter, still functional and professional, easy to use. The mascot is the owner's own hermit-crab sticker sheet (`design/mocks/shared/crabs/`, 16 poses). It walks slowly in the hero (GSAP). Sprinkled minimally: stickers on about 1 in 5 cards, inside the coloured top band, left side only, deterministic per job, mood by verdict (never angry or crying), never over the logo, hide button or text; two peeks beside the hero headline on desktop (hidden below 960px). No stickers replace grid cells (owner decision, supersedes hero-only). No "fresh from 540 employers" or "new strong matches since yesterday" hero text. Leave the CV header location line alone.
 
 ## Evidence on Hand
 Real snapshot at `.jobhopper/exports/jobs.json` and logos in `.jobhopper/exports/logos/`. No testimonials or external metrics exist; do not invent any.
