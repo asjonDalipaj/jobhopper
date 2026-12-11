@@ -45,3 +45,9 @@ export function thinStickers(poses: readonly (number | null)[]): (number | null)
     return pose;
   });
 }
+
+/** The mood pool a card draws its sticker from. */
+export function moodFor(verdict: string | null | undefined, applied: boolean): Mood {
+  if (applied) return 'applied';
+  return verdict === 'strong' || verdict === 'fair' || verdict === 'weak' ? verdict : 'weak';
+}

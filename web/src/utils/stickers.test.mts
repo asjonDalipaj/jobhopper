@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MOODS, FORBIDDEN_POSES, STICKER_CHANCE, MIN_GAP, hashString, stickerPose, thinStickers, type Mood } from './stickers.ts';
+import { moodFor, MOODS, FORBIDDEN_POSES, STICKER_CHANCE, MIN_GAP, hashString, stickerPose, thinStickers, type Mood } from './stickers.ts';
 
 const keys = Array.from({ length: 2000 }, (_, i) => `greenhouse-${i * 7919}`);
 
@@ -65,4 +65,13 @@ test('after thinning, a long list still carries a sticker on roughly one card in
   const poses = keys.map((k) => stickerPose(k, 'strong'));
   const kept = thinStickers(poses).filter((p) => p !== null).length / keys.length;
   assert.ok(kept > 0.1 && kept <= STICKER_CHANCE, `combined density ${kept}`);
+});
+
+test('moodFor: applied beats the verdict; a pass or an unjudged card borrows the gentle weak pool', () => {
+  assert.equal(moodFor('strong', true), 'applied');
+  assert.equal(moodFor('strong', false), 'strong');
+  assert.equal(moodFor('fair', false), 'fair');
+  assert.equal(moodFor('no', false), 'weak');
+  assert.equal(moodFor(null, false), 'weak');
+  assert.equal(moodFor(undefined, false), 'weak');
 });

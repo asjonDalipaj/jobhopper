@@ -179,27 +179,17 @@
   }
 }
 
-.card-tint-blue { background: #dce9ff; }
-.card-tint-mint { background: #d7f3e9; }
-.card-tint-pink { background: #f9e0ef; }
-.card-tint-lilac { background: #e8e0fa; }
-.card-tint-slate { background: #e7eaed; }
-.card-tint-peach { background: #fbe6d7; }
-
-.dark .card-tint-blue { background: #34445f; }
-.dark .card-tint-mint { background: #315448; }
-.dark .card-tint-pink { background: #583c50; }
-.dark .card-tint-lilac { background: #483e60; }
-.dark .card-tint-slate { background: #414449; }
-.dark .card-tint-peach { background: #5b4639; }
-
-.dark .company-mark { color: #171717; }
-
+/* Card faces: the coloured top of a card. Fixed pastels in both themes, with fixed dark ink on them. */
+.face-peach { --face: var(--peach); }
+.face-sky { --face: var(--sky); }
+.face-aqua { --face: var(--aqua); }
+.face-lime { --face: var(--lime); }
+.face-gum { --face: var(--gum); }
 
 /* ---- Playful touches: a card lifts and its logo hops on hover; a new chip pops in. Off under reduced motion. ---- */
 @media (prefers-reduced-motion: no-preference) {
-  .job-card { transition: box-shadow 0.2s, translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .job-card:hover { translate: 0 -4px; rotate: -0.35deg; }
+  .job-card { transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .job-card:hover { translate: 0 -6px; }
   .job-card:hover .company-mark { animation: logo-hop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .chip-pop { animation: chip-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
 }
@@ -216,7 +206,7 @@
 
 /* ---- Loading board: bars the colour of the card, breathing in turn. Still under reduced motion. ---- */
 .skeleton-bar { background: rgba(255, 255, 255, 0.6); }
-.dark .skeleton-bar { background: rgba(255, 255, 255, 0.12); }
+.dark .skeleton-bar { background: var(--surface-well); }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-card { animation: skeleton-breathe 1.4s ease-in-out infinite; }
   .skeleton-bar { animation: skeleton-glow 1.4s ease-in-out infinite; }

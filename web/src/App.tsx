@@ -22,6 +22,8 @@ import { ActivityPanel } from './components/ActivityPanel';
 import { LoadingBoard } from './components/LoadingBoard';
 import { useFlipList } from './utils/useFlipList';
 import { fitOf, rankByFit } from './utils/rank';
+import { PAGE_SIZE, visibleSlice, nextShown, moreCount } from './utils/paging';
+import { moodFor, stickerPose, thinStickers } from './utils/stickers';
 import { Inbox, SlidersHorizontal } from 'lucide-react';
 
 const initialFilters: FilterState = {
@@ -319,8 +321,23 @@ export function App() {
     [filteredJobs, filters.sort],
   );
 
+  // Show a page at a time; any change to the filters or sort starts again from the first page.
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const listKey = JSON.stringify(filters);
+  const [shownFor, setShownFor] = useState(listKey);
+  if (shownFor !== listKey) {
+    setShownFor(listKey);
+    setShown(PAGE_SIZE);
+  }
+  const pageJobs = useMemo(() => visibleSlice(rankedJobs, shown), [rankedJobs, shown]);
+  const stickers = useMemo(
+    () => thinStickers(pageJobs.map((job) => stickerPose(ratingKey(job), moodFor(job.verdict, Boolean(effectiveAppliedAt(job)))))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageJobs, applied],
+  );
+
   const gridRef = useRef<HTMLDivElement>(null);
-  useFlipList(gridRef, rankedJobs.map(ratingKey), filters.sort);
+  useFlipList(gridRef, pageJobs.map(ratingKey), filters.sort);
 
   const locationOptions = useMemo(() => getLocationFilterOptions(jobs), [jobs]);
 
@@ -524,9 +541,22 @@ export function App() {
             {loading ? (
               <LoadingBoard />
             ) : filteredJobs.length > 0 ? (
-              <div ref={gridRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankedJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} index={index} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} onHideCompany={toggleCompany} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
+              <>
+              <div ref={gridRef} className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {pageJobs.map((job, index) => <JobCard key={`${job.source}-${job.external_id}`} job={job} sticker={stickers[index]} appliedAt={effectiveAppliedAt(job)} onApplyClick={setToastJob} prepAvailable={prepBase !== null} prepState={prepStateFor(job)} onPrep={setPrepJob} onToggleApplied={toggleApplied} onHideCompany={toggleCompany} thumb={feedback[feedbackKey(job)]} onThumb={rateJob} onOpen={openJob} askReason={asks[ratingKey(job)] ?? null} rating={ratings[ratingKey(job)]} onRate={rateVerdict} />)}
               </div>
+              {moreCount(shown, rankedJobs.length) > 0 && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShown(nextShown(shown, rankedJobs.length))}
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-ink px-6 text-sm font-extrabold text-surface transition-transform hover:-translate-y-0.5"
+                  >
+                    Show {moreCount(shown, rankedJobs.length)} more
+                  </button>
+                </div>
+              )}
+              </>
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
                 <Inbox className="inbox-wiggle mx-auto mb-3 h-8 w-8 text-ink-faint" />
