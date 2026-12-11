@@ -22,6 +22,8 @@ export function Hero({ shown, total, filtered, strong }: Props) {
           src={stickerUrl(peek.pose)}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="pointer-events-none absolute z-[2] hidden min-[960px]:block"
           style={{ width: peek.width, [peek.side]: peek.offset, top: peek.top, transform: `rotate(${peek.rotate}deg)` }}
         />

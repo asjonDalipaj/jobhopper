@@ -20,6 +20,7 @@ export function Hopper() {
     if (!host || !el || !bb || !bw || !face || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let cancelled = false;
     let ctx: { revert: () => void } | undefined;
+    let lapTimeline: gsap.core.Timeline | undefined;
     let observer: IntersectionObserver | undefined;
 
     void import('gsap').then(({ gsap }) => {
@@ -27,10 +28,11 @@ export function Hopper() {
       Object.values(POSE).forEach((pose) => { new Image().src = stickerUrl(pose); });
       const setPose = (pose: number) => { face.src = stickerUrl(pose); };
       let visible = true;
-      let lapTimeline: gsap.core.Timeline | undefined;
-      const steps: gsap.core.Animation[] = [];
+      let bobbing: gsap.core.Timeline | undefined;
+      let breathing: gsap.core.Tween | undefined;
+      let bobWasPlaying = false;
 
-      ctx = gsap.context(() => {
+      const scope = gsap.context(() => {
         const gags = [
           () => { setPose(POSE.cheer); return gsap.timeline().to(el, { y: -24, duration: 0.32, ease: 'power2.out' }).to(el, { y: 0, duration: 0.4, ease: 'bounce.out' }).to(el, { y: -24, duration: 0.32, ease: 'power2.out' }).to(el, { y: 0, duration: 0.4, ease: 'bounce.out' }); },
           () => { setPose(POSE.love); return gsap.timeline().to(face, { scale: 1.1, duration: 0.35, yoyo: true, repeat: 3, ease: 'sine.inOut' }); },
@@ -39,50 +41,53 @@ export function Hopper() {
         ];
         let gag = 0, dir = 1;
         const room = () => Math.max(0, host.clientWidth - el.clientWidth);
-        const bobbing = gsap.timeline({ paused: true, repeat: -1 })
+        bobbing = gsap.timeline({ paused: true, repeat: -1 })
           .to(bb, { y: -7, rotation: 3, duration: 0.3, ease: 'sine.inOut', transformOrigin: '50% 100%' })
           .to(bb, { y: 0, rotation: -3, duration: 0.3, ease: 'sine.inOut' });
-        const breathing = gsap.to(bw, { scaleY: 0.97, scaleX: 1.02, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 100%' });
-        steps.push(bobbing, breathing);
+        breathing = gsap.to(bw, { scaleY: 0.97, scaleX: 1.02, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 100%' });
         gsap.set(el, { x: 0, scaleX: 1, transformOrigin: '50% 100%' });
 
         const lap = () => {
           lapTimeline = gsap.timeline()
-            .call(() => { setPose(POSE.base); gsap.set(el, { scaleX: dir }); bobbing.play(); })
+            .call(() => { setPose(POSE.base); gsap.set(el, { scaleX: dir }); bobbing?.play(); })
             .to(el, { x: dir > 0 ? room() : 0, duration: Math.max(7, room() / 32), ease: 'sine.inOut' })
-            .call(() => { bobbing.pause(); gsap.to(bb, { y: 0, rotation: 0, duration: 0.25 }); })
+            .call(() => { bobbing?.pause(); gsap.to(bb, { y: 0, rotation: 0, duration: 0.25 }); })
             .to({}, { duration: 0.3 })
             .add(() => gags[gag++ % gags.length]())
             .to({}, { duration: 0.5 })
-            .call(() => { dir *= -1; lap(); });
+            .call(() => { dir *= -1; scope.add(lap); });
           if (!visible) lapTimeline.pause();
         };
         lap();
       }, host);
+      ctx = scope;
 
       observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         lapTimeline?.paused(!visible);
-        // The bob only runs while a lap is walking; the breathing loop can always follow the hero.
-        steps[1]?.paused(!visible);
+        breathing?.paused(!visible);
+        // The bob only runs while a lap is walking: put it back only if it was running.
+        if (!visible) { bobWasPlaying = !!bobbing && !bobbing.paused(); bobbing?.pause(); }
+        else if (bobWasPlaying) bobbing?.play();
       });
       observer.observe(host);
     });
 
     return () => {
       cancelled = true;
+      lapTimeline?.kill();
       observer?.disconnect();
       ctx?.revert();
     };
   }, []);
 
   return (
-    <div ref={box} className="relative mt-1 h-[92px] sm:h-[104px]" aria-hidden="false">
+    <div ref={box} className="relative mt-1 h-[92px] sm:h-[104px]">
       <div className="absolute inset-x-[6%] bottom-1.5 border-t-[3px] border-dashed border-line" aria-hidden="true" />
       <div ref={walker} className="absolute bottom-2 left-0 z-[1] w-[92px] sm:w-[116px]">
         <div ref={bob}>
           <div ref={body}>
-            <img ref={img} src={stickerUrl(POSE.base)} alt="Hopper, the JobHopper hermit crab" className="block h-auto w-full" draggable={false} />
+            <img ref={img} src={stickerUrl(POSE.base)} alt="" className="block h-auto w-full" draggable={false} />
           </div>
         </div>
       </div>
