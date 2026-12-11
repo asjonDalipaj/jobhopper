@@ -2,16 +2,16 @@
 <title>JobHopper · C · Sticker Sheet</title><link rel="stylesheet" href="../shared/base.css"><script src="../shared/ui.js"></script>
 <style>
 :root{--page:#f1ecff;--dot:rgba(43,34,48,.13);--win:#fff;--text:var(--ink);--soft:#5b5063;--halo:#fff;--out:var(--ink)}
-:root[data-theme=dark]{--page:#16121f;--dot:rgba(255,255,255,.09);--win:#1f1a2b;--text:#f5f0fa;--soft:#b9aec4;--halo:#f5f0fa;--out:var(--ink)}
+:root[data-theme=dark]{--out:#f5f0fa;--page:#16121f;--dot:rgba(255,255,255,.09);--win:#1f1a2b;--text:#f5f0fa;--soft:#b9aec4;--halo:#f5f0fa;--out:var(--ink)}
 body{background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:26px 26px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 60px}
 header{display:flex;align-items:center;gap:16px;padding:22px 0}
 .brand{display:flex;align-items:center;gap:10px;font:800 25px var(--disp);letter-spacing:-.04em}.brand img{width:46px;height:46px}
 nav{display:flex;gap:8px;margin:0 auto}
-.st{display:inline-flex;align-items:center;gap:8px;border:3.5px solid var(--out);border-radius:16px;background:#fff;color:var(--ink);padding:7px 16px;font-weight:800;filter:drop-shadow(0 0 0 var(--halo)) drop-shadow(0 4px 0 rgba(43,34,48,.18));transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.st:hover{transform:rotate(-3deg) scale(1.06)}
+.st{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;border:3.5px solid var(--out);border-radius:16px;background:#fff;color:var(--ink);padding:7px 16px;font-weight:800;filter:drop-shadow(0 0 0 var(--halo)) drop-shadow(0 4px 0 rgba(43,34,48,.18));transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.st:hover{transform:rotate(-3deg) scale(1.06)}
 nav .st[aria-current]{background:var(--sun)}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:20px 0 10px}
-h1{font-size:clamp(46px,7vw,100px);line-height:.88;font-weight:800;color:var(--text);text-transform:none}
+h1{font-size:clamp(46px,7vw,96px);line-height:.88;font-weight:800;color:var(--text);text-transform:none}
 h1 span{display:inline-block;background:var(--gum);color:var(--ink);border:4px solid var(--out);border-radius:20px;padding:0 .14em;transform:rotate(-2.5deg);margin-top:6px}
 .lead{font-size:18px;color:var(--soft);max-width:36ch;margin:18px 0 0}
 .panel{position:relative;height:340px;border:4px solid var(--out);border-radius:38px;background:var(--sun);overflow:hidden;box-shadow:0 0 0 8px var(--halo),0 10px 24px rgba(43,34,48,.2)}
@@ -21,30 +21,30 @@ h1 span{display:inline-block;background:var(--gum);color:var(--ink);border:4px s
 .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:40px 0 10px}.bar h2{font-size:38px;margin-right:auto;color:var(--text)}.bar h2 span{font:800 16px var(--body);margin-left:8px;color:var(--soft)}
 button.st{cursor:pointer;font:inherit;font-weight:800}button.st[aria-pressed=true]{background:var(--mint)}
 .left{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--soft);margin-bottom:34px;font-weight:700;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 28px}
-.card{--vc:var(--mint);position:relative;filter:drop-shadow(0 0 0 var(--halo));transition:transform .3s cubic-bezier(.34,1.56,.64,1);transform:rotate(var(--r,0deg))}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 28px;align-items:stretch}@media(min-width:1500px){.grid{grid-template-columns:repeat(4,1fr)}.wrap{max-width:1500px}}
+.card{position:relative;filter:drop-shadow(0 0 0 var(--halo));transition:transform .3s cubic-bezier(.34,1.56,.64,1);transform:rotate(var(--r,0deg))}
 .card:nth-child(3n+1){--r:-1.2deg}.card:nth-child(3n+2){--r:.8deg}.card:nth-child(3n){--r:-.5deg}
 .card:hover{transform:rotate(0) translateY(-6px) scale(1.02)}
-.face{background:var(--vc);color:var(--ink);border:4px solid var(--out);border-radius:30px;padding:20px 18px 16px;display:flex;flex-direction:column;gap:11px;outline:8px solid var(--halo);box-shadow:0 12px 20px rgba(43,34,48,.22)}
+.face{height:100%;background:var(--vc,#fff);color:var(--ink);border:4px solid var(--out);border-radius:30px;padding:20px 18px 16px;display:flex;flex-direction:column;gap:11px;outline:8px solid var(--halo);box-shadow:0 12px 20px rgba(43,34,48,.22)}
 .cap{position:absolute;right:-8px;top:-20px;z-index:2;background:#fff;color:var(--ink);border:3.5px solid var(--out);border-radius:20px 20px 20px 4px;padding:3px 12px;font:800 15px var(--disp);transform:rotate(7deg);letter-spacing:-.01em}
-.who{display:flex;align-items:center;gap:11px;padding-right:70px}.who .logo{width:48px;height:48px;border-radius:50%;border:3.5px solid var(--out)}.who b{display:block;line-height:1.1}.who span{font-size:13px;opacity:.8}
+.who{display:flex;align-items:center;gap:11px;padding-right:70px}.who .logo{width:48px;height:48px;border-radius:50%;border:3.5px solid var(--out)}.who b{display:block;line-height:1.1}.who span{font-size:13px;font-weight:700;color:#4a3f52}
 .face h3{font-size:26px;line-height:1}
-.sc{font:800 64px/.85 var(--disp);letter-spacing:-.06em;display:flex;align-items:baseline;gap:6px}.sc small{font:800 13px var(--body);letter-spacing:.04em;text-transform:uppercase}
-.meter{height:16px;border:3.5px solid var(--out);border-radius:99px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);border-radius:99px;transform-origin:left;animation:fill .9s cubic-bezier(.22,1,.36,1) both}@keyframes fill{from{transform:scaleX(0)}}
+.sc{font:800 64px/.85 var(--disp);letter-spacing:-.04em;display:flex;align-items:baseline;gap:6px}.sc small{font:800 13px var(--body);letter-spacing:.04em;text-transform:uppercase}
+.vp{margin-left:auto;background:#fff;border:2.5px solid var(--out);border-radius:99px;padding:2px 11px;font:800 13px var(--body);letter-spacing:0;text-transform:none;align-self:center}.meter{height:16px;border:3.5px solid var(--out);border-radius:99px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);border-radius:99px;transform-origin:left;animation:fill .9s cubic-bezier(.22,1,.36,1) both}@keyframes fill{from{transform:scaleX(0)}}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#fff;border:2.5px solid var(--out);border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:800}
-.meta{display:flex;justify-content:space-between;font-weight:800;font-size:14px}.meta span:last-child{font-weight:600;opacity:.8}
-.acts{display:flex;gap:8px}.sq{width:42px;height:42px;border-radius:14px;border:3.5px solid var(--out);background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.sq:hover{transform:rotate(-7deg) scale(1.1)}.sq.on{background:var(--ink);color:#fff}
+.meta{display:flex;justify-content:space-between;font-weight:800;font-size:14px}.meta span:last-child{font-weight:700;color:#4a3f52}
+.acts{display:flex;gap:8px;margin-top:auto}.sq{width:42px;height:42px;border-radius:14px;border:3.5px solid var(--out);background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.sq:hover{transform:rotate(-7deg) scale(1.1)}.sq.on{background:var(--ink);color:#fff}
 .go{margin-left:auto;border:3.5px solid var(--out);border-radius:14px;background:var(--ink);color:#fff;font-weight:800;padding:0 16px}
 .more{display:block;margin:44px auto 0;font-size:16px;padding:12px 26px}.more[hidden]{display:none}
-@media(max-width:1000px){nav{display:none}.brand{margin-right:auto}.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+@media(max-width:640px){.panel{height:190px;border-radius:28px}#walker{width:130px}.hero{padding-top:6px}h1{font-size:44px}.lead{display:none}.bar{flex-wrap:nowrap;overflow-x:auto;margin-top:26px}.bar h2,.st{white-space:nowrap}.hero{gap:20px}}@media(max-width:1000px){nav{display:none}.brand{margin-right:auto}.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.grid{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap"><header><a class="brand" href="#"><img src="../shared/mark.svg" alt="">jobhopper</a>
 <nav aria-label="Main"><a class="st" href="#" aria-current="page">Board</a><a class="st" href="#">Applied</a><a class="st" href="#">Companies</a><a class="st" href="#">Hidden</a></nav>
-<button class="st" id="theme"></button><button class="st" style="background:var(--gum)">Auto-fill</button></header>
+<button class="st" id="theme"></button><button class="st" style="background:var(--gum)" aria-label="Auto-fill queue">Auto-fill</button></header>
 <section class="hero"><div><h1>Woo hoo, <span>pick one!</span></h1><p class="lead">Every role is scored against your profile. The strongest ones come first.</p></div>
 <div class="panel"><i></i><i></i><i></i><div class="mascot"><div id="walker"></div></div></div></section>
 <div class="bar"><h2 id="count">Open roles</h2><button class="st" aria-pressed="true">Best fit first</button><button class="st" aria-pressed="false">Strong only</button><button class="st" aria-pressed="false">Pay stated</button><button class="st" aria-pressed="false">Remote</button></div>
-<div class="left">Left out by: <span class="st" style="padding:2px 12px;font-size:13px">rejected roles (4) ✕</span><span class="st" style="padding:2px 12px;font-size:13px">1 company hidden ✕</span></div>
+<div class="left">Left out by: <button class="st" style="padding:2px 12px;font-size:13px" aria-label="Show the 4 rejected roles">rejected roles (4) <script>document.write(icon("x",12))</script></button><button class="st" style="padding:2px 12px;font-size:13px" aria-label="Restore the hidden company">1 company hidden <script>document.write(icon("x",12))</script></button></div>
 <div class="grid" id="grid"></div><button class="st more" id="more">Show more</button></div>
 <script src="../shared/gsap.min.js"></script><script src="../shared/crab.js"></script>
 <script>
@@ -55,7 +55,7 @@ loadData().then(d=>{const jobs=d.jobs.slice().sort((a,b)=>b.score-a.score);
  document.getElementById('count').innerHTML=`Open roles<span>${d.counts.open}</span>`;
  const card=(j,i)=>{const v=vOf(j);return `<article class="card v-${v}"><span class="cap">${SAY[v]}</span><div class="face" style="background:${tint(j)}">
  <div class="who"><span class="logo">${logoImg(j)}</span><div><b>${j.company}</b><span>${place(j)}</span></div></div>
- <h3>${cleanTitle(j.title)}</h3><div class="sc">${j.score}<small>% match</small></div><div class="meter" role="img" aria-label="${j.score} percent match"><i style="width:${j.score}%;animation-delay:${(i%9)*70}ms"></i></div>
+ <h3>${cleanTitle(j.title)}</h3><div class="sc">${j.score}<small>% match</small><span class="vp">${VERDICT[v]}</span></div>
  <div class="tags">${[j.workplace_type,...(j.skills||[]).slice(0,2)].filter(Boolean).map(t=>`<span>${String(t)[0].toUpperCase()+String(t).slice(1)}</span>`).join('')}</div>
  <div class="meta"><span>${money(j)||'Pay not listed'}</span><span>${ago(j)}</span></div>
  <div class="acts"><button class="sq" aria-label="Hide ${j.company}">${icon('eyeoff',19)}</button><button class="sq" aria-label="Good match">${icon('up',19)}</button><button class="sq${j.applied?' on':''}" aria-label="Mark applied" data-a="ok">${icon('check',19)}</button><button class="go">Details</button></div></div></article>`};
