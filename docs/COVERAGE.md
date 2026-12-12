@@ -3,7 +3,7 @@
 Research log for JobHopper’s source coverage. These are findings and decisions, not coding rules —
 the practices skill points here instead of carrying the measurements.
 
-Last updated: 2026-11-13.
+Last updated: 2026-12-12.
 
 ## Hiring.cafe’s playbook
 
@@ -1002,3 +1002,64 @@ Searching their index while logged in, reading only result lists and company lin
 - 133 boards registered in four batches (registry 532). About 220 careers pages stay unidentified.
 - Custom careers sites with no ATS: of 34, only 2 expose job pages through a sitemap with JobPosting JSON-LD. A generic reader is not worth building; add such companies one at a time.
 - Their public tracker (7,261 submissions) shows their rules: agencies, consulting shops, non-English boards and boards with no per-job URL are rejected, and many non-US employers are deferred. Their European coverage is thin by design.
+
+## HiringCafe's own AI-search digest vs this board (2026-12-12)
+
+Experiment: the 41 offers HiringCafe's Talent Agent returned for a software-engineer search (35 companies,
+posted 2026-12-09 to 12-12), plus the 86 "related" roles its page prefetched (127 hydrated, 129 unique with
+overlap). The page's private JSON (`/api/ai-search/hydrate-jobs`) carries, per job, `source` and
+`board_token` — the ATS and tenant the role was crawled from — which is the exact thing needed to grow the
+board registry. Raw capture stays local (`.jobhopper/tmp/hiringcafe-12-12.json`, gitignored).
+
+**What the 41 were.** 24 sit on ATSs this repo has an adapter for (Greenhouse 9, Ashby 3, Workable, Recruitee,
+BambooHR 3, SmartRecruiters 2, Workday 3, SuccessFactors 2, ...); 7 are on boards already registered; the
+rest are JOIN (3), Zoho Recruit (2), BetterTeam (3, all Turing), Phenom (2), Avature, iCIMS, Rippling,
+Deel, CSOD, Spark Hire, ADP-style `adhoc` — **no adapter**. Only **7 of 41 (17%)** came from a board we
+already scan. HiringCafe's edge is not better matching, it is reach: the same employers' roles, found on
+tenants we never registered.
+
+**Fit (read by hand against the profile: senior full-stack/backend/DevOps/SRE/platform, remote anywhere in the EU,
+or NL/IT on-site/hybrid).** Roughly **15 of 41** deserve a look and **~12** are clear misses of ours:
+Nebius (2, Amsterdam/Europe remote), Canonical Senior SRE Public Cloud (EMEA home-based), EDB Principal
+Forward Deployed Engineer (Europe remote), Whalar Senior DevOps (Spain/Estonia remote), Septeo Senior DevOps
+(Barcelona remote), Weflow Senior Platform Engineer, voize Senior Backend, Gilytics Senior Backend (Spain
+remote), Corastone Forward Deployed Engineer (Portugal remote), Chess.com Software Engineer (Spain remote),
+MDOTM SRE (Milan), Docebo Senior Product Engineer (Milan hybrid), SimScale Senior Backend. The rest are
+junior-wrong (Accenture integration, UniCredit architect, Open Text public-sector consulting, TeamSystem
+engineering manager, Deel team lead), non-EU-eligible (UK/US-only, Hungary/Poland on-site) or contracts
+via a marketplace (Turing: 3 identical "Remote Software Developer" rows).
+
+**Why we missed them — three different causes, only one is "not registered".**
+
+1. **Unregistered board (the biggest).** 99 of 129 jobs pass our market+role gate on HiringCafe's own
+   fields; **24 of those 99 are on boards we scan, 75 are not**. Unregistered boards with an adapter that
+   would yield roles today (live probe, current gates): Nebius 11, ClickHouse 15, Kraken/payward 12,
+   voize 5, Alpaca 3, Deblock 3, OrderYoyo 2, EDB 1, Whalar 1, SaaS Group 1, Lucanet 1, Searoutes 1.
+   (SmartRecruiters/BambooHR boards — Septeo, MDOTM, Corastone — need the adapter's different return shape
+   in the probe script; not measured yet.)
+2. **Gate: "Home based".** Canonical writes remote as `Home based - EMEA`; `REMOTE_MARKER` had no such
+   term, so all 320 Canonical rows (Senior SRE Public Cloud, posted the day before) were dropped as
+   "no remote marker". Fixed in `src/market.ts` with a unit test.
+3. **Gate: title keywords.** `isRelevantRole` is a keyword list, deliberately without bare "engineer"/"developer".
+   It rejected "Senior Product Engineer I - Node & Angular" (Docebo, a registered board), "Senior Database
+   Reliability Engineer", "Senior DevOp's Engineer" (typo) and "Senior Java Developer". Added `product engineer`,
+   `reliability engineer`, `devop's` and `<language> developer|engineer`; against 2,625 live rows from 8
+   boards the additions admitted only genuine roles (Java/Golang/Python engineers, Langfuse product engineers).
+
+Checked and fine: for the 24 jobs on boards we already scan, the adapter returns the role and every gate
+passes; the ones absent from the snapshot (DHIS2, SimScale) are in the scan database waiting for the
+judge (it takes ~20 new rows per scan). Judging backlog, not recall.
+
+**Decisions**
+
+1. Registering boards is the lever: add the unregistered, adapter-supported boards above that the probe
+   shows fresh in-market roles for (Nebius, ClickHouse, Kraken, voize, Alpaca, EDB, Whalar, Weflow, ...),
+   then re-measure with a second digest. Not done yet; each new board costs judge calls.
+2. Add adapters only where several offers share an ATS we lack: **JOIN** (3 of 41, 7 of 99 unregistered)
+   has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
+3. Aggregator-style tenants (Turing on BetterTeam) are marketplace rows, not employer postings: skip.
+4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: after a
+   saved-search email, capture the response, diff its `(source, board_token)` pairs against the registry.
+   Scripted version: `.jobhopper/tmp/hc-spike.mjs` (local).
+5. Pre-existing: `fingerprint bounds its labels` (src/test/fingerprint.test.ts) takes 800-950 ms against a
+   500 ms bound on this machine, with or without the gate change. Recorded, not fixed here.
