@@ -677,4 +677,20 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   as('Preply', 'preply'),
   gh('Alpaca', 'alpaca'),
   tt('ML6', 'ml6'),
+  // HiringCafe board harvest, batch 2 (2026-12-12): tier-B boards with two wanted roles, minus .NET shops and consulting
+  // (Axpo, M-KOPA, ARHS). Measured by an isolated scan (59 roles judged: 2 strong, 19 fair); the 14 boards with no strong or fair role were dropped again.
+  as('BlockTech', 'blocktech'),
+  rc('COWMANAGER', 'cowmanager'),
+  as('Datafold', 'datafold'),
+  tt('GTE', 'gtecombv'),
+  as('Matter Labs', 'matter-labs'),
+  as('Mistral AI', 'mistral.ai'),
+  gh('Naphora Games Group', 'alemnafora'),
+  rc('Paragin Group', 'paragingroup'),
+  as('Pleo', 'pleo'),
+  as('Polygon Labs', 'polygon-labs'),
+  rc('Priva', 'priva'),
+  as('Qdrant', 'qdrant.tech'),
+  as('Sparta Commodities', 'sparta-commodities'),
+  rc('Van Lanschot Kempen', 'vanlanschotkempen1'),
 ];
