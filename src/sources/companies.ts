@@ -664,4 +664,17 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   pe('Entrix', 'entrix'),
   pe('Hai Robotics Europe', 'hairoboticseurope'),
   pe('Otto Group one.O Spain', 'otto-group-solution-provider-spain-sl-1'),
+  // HiringCafe board harvest, batch 1 (2026-12-12): the tier-A boards (>= 3 wanted roles passing the market gate live),
+  // minus consulting shops, then measured: all 89 roles judged, and NICE, Aircall, voize, Proton and Musixmatch
+  // (0 strong or fair of 21) were dropped again. See docs/COVERAGE.md. Verified live 2026-12-12.
+  as('ClickHouse', 'clickhouse'),
+  as('Payward', 'payward'),
+  gh('Nebius', 'nebius'),
+  as('Alan', 'alan'),
+  rc('DPG Media', 'dpgmedia'),
+  rc('Cito', 'citonl'),
+  as('3Y Health', '3y-health'),
+  as('Preply', 'preply'),
+  gh('Alpaca', 'alpaca'),
+  tt('ML6', 'ml6'),
 ];
