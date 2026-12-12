@@ -1050,3 +1050,40 @@ For the 24 jobs on boards we already scan, the adapter returns the role and ever
    has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
 3. Aggregator-style tenants (Turing on BetterTeam) are marketplace rows, not employer postings: skip.
 4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: capture the saved-search response and diff its `(source, board_token)` pairs against the registry.
+
+## HiringCafe board harvest (2026-12-12)
+
+Method. HiringCafe's classic search page loads its results from `/_next/data/<build>/classic.json?searchState=<json>&page=N`
+(page 0 to 9, the site stops at page 10, about 40-90 jobs a page). Every hit names the ATS (`source`) and tenant
+(`board_token`) it was crawled from, which is the registry key. Harvest: 20 wordings (software/backend/full stack
+engineer and developer, devops, SRE, platform, cloud, infrastructure, forward deployed, Java/Python/TypeScript/Go
+developer, Italian/Spanish/Dutch titles) x four scopes (Netherlands, Netherlands+Remote, Spain, Italy), random 1-3.6 s
+pauses: **202 requests, 4,002 unique jobs (4,174 with the earlier captures), 1,630 boards**. The last queries hit
+HTTP 429 (40 requests, mostly "backend developer" in every scope), so those wordings are under-sampled; re-run them
+slower before treating the board list as closed.
+
+Funnel (our own gates and adapters, run live):
+
+| Step | Boards |
+|---|---|
+| Boards seen | 1,630 |
+| Already registered | 144 |
+| Unregistered with >= 1 role passing market+role+freshness on HiringCafe's data | ~330 |
+| On an ATS we have an adapter for (probed live) | 230 (26 probe errors: Workable and Teamtailor rate limits, one dead Lever token) |
+| With >= 1 role we want after the profile filter (no data, security, QA, mobile, .NET, management, junior, consulting, ERP) | **139 boards, 242 roles** |
+| Tier A (>= 3 wanted roles) | **17 boards, 89 roles** |
+| Tier B (1-2 wanted roles) | 122 boards, 153 roles (31 with 2, 91 with 1) |
+
+Tier A: ClickHouse 15, Payward/Kraken 12, Nebius 10, Alan 6, DPG Media 4, Logicalis Spain 4, NICE 4, Cito 4, Aircall 4,
+3Y Health 4, Preply 4, voize 3, Alpaca 3, ML6 3, Leyton 3, Proton 3, Musixmatch 3. Employer class is almost all
+`direct_employer` (136 of 139); two consulting shops (Leyton, Arηs) and one recruiting agency show up and are
+worth dropping.
+
+Where the rest is. Unsupported ATSs among the gate-passing boards (boards / roles): Workday 70 / 122, SuccessFactors
+44 / 88 (both have adapters, but need the tenant+site token the harvest does not carry), custom career pages 33 / 56,
+Phenom 19 / 33, Avature 7 / 20, Factorial 13 / 20, JOIN 13 / 15, Talentbrew 11 / 13. No single missing ATS is large;
+Workday and SuccessFactors tokens are the biggest pool and would need the host+site recovered from `apply_url`.
+
+Caveats. "Wanted" is a title filter, not a verdict: the judge still decides, and US-remote rows (NICE, ClickHouse) pass the
+market gate and are only kept when the posting is EU-eligible. 429s and the unmeasured Workable/Teamtailor boards mean
+this is a floor.
