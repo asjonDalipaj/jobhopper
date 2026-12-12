@@ -219,8 +219,8 @@ export function mentionsUs(text: string): boolean {
   return US_TOKEN.test(text) || REMOTE_US_MATCHERS.some((re) => re.test(text.toLowerCase()));
 }
 
-/** "remote", "work from home", "anywhere", "distributed" — how boards say remote. */
-const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|telecommut\w*|anywhere|distributed)\b/i;
+/** "remote", "work from home", "home based" (Canonical), "anywhere", "distributed" — how boards say remote. */
+const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|telecommut\w*|anywhere|distributed)\b/i;
 
 /**
  * True when a posting is remote AND based somewhere the candidate can work from:
@@ -340,6 +340,10 @@ const ENGINEERING_KEYWORDS = [
   'data engineer', 'ml engineer', 'machine learning', 'qa', 'sdet', 'test automation', 'test engineer',
   'security engineer', 'cybersecurity', 'systems engineer', 'cloud engineer', 'mobile', 'ios', 'android',
   'embedded', 'firmware', 'ai engineer', 'forward deployed',
+  // Titles found missing against a day of HiringCafe offers (docs/COVERAGE.md, 2026-12-12).
+  'product engineer', 'reliability engineer', "devop's",
+  ...['java', 'python', 'node', 'nodejs', 'golang', 'go', 'php', 'ruby', 'rust', 'react', 'typescript', 'kotlin', 'scala', 'angular', 'vue']
+    .flatMap((lang) => [`${lang} developer`, `${lang} engineer`]),
   // Italian titles. The gate used to be English-only, so these never reached the
   // judge. Broad on purpose: the judge is the quality gate.
   'sviluppo software', 'ingegnere informatico',
