@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workableDescriptions, workableJobsFromResponse, workableLocation } from '../sources/workable.js';
+import { workable, workableDescriptions, workableJobsFromResponse, workableLocation } from '../sources/workable.js';
 
 test('workableLocation joins every location as "City, Country" and keeps countryCode', () => {
   assert.equal(
@@ -65,4 +65,49 @@ test('workableDescriptions enriches by shortcode and strips HTML', () => {
   const map = workableDescriptions({ jobs: [{ shortcode: 'A1', description: '<p>Full body</p>' }, { shortcode: 'B2' }] });
   assert.equal(map.get('A1'), 'Full body');
   assert.equal(map.has('B2'), false);
+});
+
+/** A fake Workable account that serves `total` postings ten at a time, chained by `nextPage` tokens. */
+function fakeAccount(total: number, opts: { loop?: boolean } = {}): { restore: () => void; requests: Array<{ token?: string }> } {
+  const real = globalThis.fetch;
+  const requests: Array<{ token?: string }> = [];
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    if (!url.includes('/api/v3/accounts/')) return new Response(JSON.stringify({ jobs: [] }), { status: 200 });
+    const body = JSON.parse(String(init?.body ?? '{}')) as { token?: string };
+    requests.push(body);
+    const offset = body.token ? Number(body.token.replace('page', '')) : 0;
+    const results = Array.from({ length: Math.max(0, Math.min(10, total - offset)) }, (_, i) => ({
+      shortcode: `S${offset + i}`, title: 'Backend Engineer', published: new Date().toISOString(), workplace: 'remote',
+      locations: [{ city: 'Madrid', country: 'Spain' }],
+    }));
+    const more = offset + 10 < total;
+    const nextPage = opts.loop ? 'page0' : more ? `page${offset + 10}` : undefined;
+    return new Response(JSON.stringify({ total, results, nextPage }), { status: 200 });
+  }) as typeof fetch;
+  return { restore: () => { globalThis.fetch = real; }, requests };
+}
+
+test('a Workable board with more than ten postings is read to the end, following nextPage', async () => {
+  const { restore, requests } = fakeAccount(22);
+  try {
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    const jobs = Array.isArray(result) ? result : result.jobs;
+    assert.equal(jobs.length, 22);
+    assert.equal(new Set(jobs.map((j) => j.externalId)).size, 22);
+    assert.equal(requests.length, 3);
+    assert.equal(requests[0]!.token, undefined, 'the first request carries no page token');
+  } finally {
+    restore();
+  }
+});
+
+test('a Workable feed that keeps returning the same page token stops instead of looping', async () => {
+  const { restore, requests } = fakeAccount(50, { loop: true });
+  try {
+    await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.ok(requests.length <= 3, `made ${requests.length} requests`);
+  } finally {
+    restore();
+  }
 });
