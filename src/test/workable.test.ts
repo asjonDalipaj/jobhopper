@@ -105,9 +105,34 @@ test('a Workable board with more than ten postings is read to the end, following
 test('a Workable feed that keeps returning the same page token stops instead of looping', async () => {
   const { restore, requests } = fakeAccount(50, { loop: true });
   try {
-    await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
-    assert.ok(requests.length <= 3, `made ${requests.length} requests`);
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.equal(requests.length, 2, 'the repeated token is the second request');
+    assert.ok(!Array.isArray(result) && result.capped, 'a feed that loops was not read to the end');
   } finally {
     restore();
+  }
+});
+
+test('a later page that fails keeps the postings read so far and marks the board capped; a failing first page throws', async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    if (!String(input).includes('/api/v3/accounts/')) return new Response('{}', { status: 404 });
+    calls++;
+    if (calls === 1) {
+      const results = Array.from({ length: 10 }, (_, i) => ({ shortcode: `S${i}`, title: 'Backend Engineer', locations: [] }));
+      return new Response(JSON.stringify({ results, nextPage: 'p2' }), { status: 200 });
+    }
+    throw new Error('network down');
+  }) as typeof fetch;
+  try {
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.ok(!Array.isArray(result));
+    assert.equal(result.jobs.length, 10);
+    assert.equal(result.capped, true);
+    globalThis.fetch = (async () => new Response('', { status: 500 })) as typeof fetch;
+    await assert.rejects(workable.fetchCompany!({ name: 'Acme', token: 'acme' }), /HTTP 500/);
+  } finally {
+    globalThis.fetch = real;
   }
 });

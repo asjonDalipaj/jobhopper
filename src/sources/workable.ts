@@ -65,10 +65,10 @@ export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
  * Verified live: returns structured country/city per posting.
  */
-/** The list request body; the board check in verify.ts sends the same one. */
 /** Pages of ten; the largest boards seen have a few hundred postings. */
 const MAX_PAGES = 30;
 
+/** The list request body; the board check in verify.ts sends the same one. */
 export const WORKABLE_BODY = { query: '', location: [], department: [], worktype: [], remote: [] };
 
 export const workable: JobSource = {
@@ -81,24 +81,30 @@ export const workable: JobSource = {
     let pageToken: string | undefined;
     let capped = false;
     for (let page = 0; page < MAX_PAGES; page++) {
-      const res = await fetchWithTimeout(url, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
-        body: JSON.stringify(pageToken ? { ...WORKABLE_BODY, token: pageToken } : WORKABLE_BODY),
-      });
-      if (!res.ok) {
-        // A later page failing leaves the board partly read: keep it, but say "not returned" is not "gone".
-        if (page === 0) throw new Error(`workable(${company.name}): HTTP ${res.status}`);
+      let body: { results?: WorkableJob[]; nextPage?: string | null };
+      try {
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
+          body: JSON.stringify(pageToken ? { ...WORKABLE_BODY, token: pageToken } : WORKABLE_BODY),
+        });
+        if (!res.ok) throw new Error(`workable(${company.name}): HTTP ${res.status}`);
+        body = (await res.json()) as typeof body;
+      } catch (err) {
+        // The first page failing is a failed board. A later page failing leaves it partly read: keep what we
+        // have and say so, so "not returned" is not read as "gone".
+        if (page === 0) throw err;
         capped = true;
         break;
       }
-      const body = (await res.json()) as { results?: WorkableJob[]; nextPage?: string | null };
       jobs.push(...workableJobsFromResponse(company, body));
-      pageToken = body.nextPage ?? undefined;
+      pageToken = body.nextPage || undefined;
       if (!pageToken) break;
-      if (seen.has(pageToken)) break;
+      if (seen.has(pageToken) || page === MAX_PAGES - 1) {
+        capped = true; // a feed that repeats a token, or outruns the cap, was not read to the end
+        break;
+      }
       seen.add(pageToken);
-      if (page === MAX_PAGES - 1) capped = true;
     }
     try {
       const detailRes = await fetchWithTimeout(
