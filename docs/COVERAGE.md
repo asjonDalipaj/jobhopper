@@ -1018,16 +1018,7 @@ Deel, CSOD, Spark Hire, one custom careers page (`adhoc`) — **no adapter**. On
 already scan. HiringCafe's edge is not better matching, it is reach: the same employers' roles, found on
 tenants we never registered.
 
-**Fit (read by hand against the profile: senior full-stack/backend/DevOps/SRE/platform, remote anywhere in the EU,
-or NL/IT on-site/hybrid).** Roughly **15 of 41** deserve a look and **~12** are clear misses of ours:
-Nebius (2, Amsterdam/Europe remote), Canonical Senior SRE Public Cloud (EMEA home-based), EDB Principal
-Forward Deployed Engineer (Europe remote), Whalar Senior DevOps (Spain/Estonia remote), Septeo Senior DevOps
-(Barcelona remote), Weflow Senior Platform Engineer (JOIN), voize Senior Backend, Gilytics Senior Backend (Spain
-remote), Corastone Forward Deployed Engineer (Portugal remote), Chess.com Software Engineer (Spain remote),
-MDOTM SRE (Milan), Docebo Senior Product Engineer (Milan hybrid), SimScale Senior Backend. The rest are
-junior-wrong (Accenture integration, UniCredit architect, Open Text public-sector consulting, TeamSystem
-engineering manager, Deel team lead), non-EU-eligible (UK/US-only, Hungary/Poland on-site) or contracts
-via a marketplace (Turing: 3 identical "Remote Software Developer" rows).
+**Fit (read by hand against the profile).** Roughly **15 of 41** deserve a look and **~12** are clear misses of ours (Nebius, Canonical SRE, EDB forward-deployed, Whalar and Septeo DevOps, Weflow platform, voize and Gilytics backend, Docebo product engineer, SimScale ...). The rest are junior-wrong, non-EU-eligible, or Turing marketplace contracts.
 
 **Why we missed them — three different causes, only one is "not registered".**
 
@@ -1043,23 +1034,19 @@ via a marketplace (Turing: 3 identical "Remote Software Developer" rows).
 3. **Gate: title keywords.** `isRelevantRole` is a keyword list, deliberately without bare "engineer"/"developer".
    It rejected "Senior Product Engineer I - Node & Angular" (Docebo, a registered board), "Senior Database
    Reliability Engineer", "Senior DevOp's Engineer" (typo) and "Senior Java Developer". Added `product engineer`,
-   `reliability engineer`, `devop's` and `<language> developer|engineer`; against 2,625 live rows from 8
-   boards the additions admitted only genuine roles (Java/Golang/Python engineers, Langfuse product engineers).
+   `reliability engineer`, `devop's` and `<language> developer|engineer` (one regex, `LANGUAGE_ROLE`, with a
+   plant-job exclusion for mechanical/manufacturing/maintenance). Against 2,625 live rows from 8 mostly
+   software boards the additions admitted genuine roles (Java/Golang/Python engineers, Langfuse product
+   engineers). Rows the old gate already dropped (Canonical's 320) return only on the next scan or backfill.
 
-Checked and fine: for the 24 jobs on boards we already scan, the adapter returns the role and every gate
-passes; the ones absent from the snapshot (DHIS2, SimScale) are in the scan database waiting for the
-judge (it takes ~20 new rows per scan). Judging backlog, not recall.
+For the 24 jobs on boards we already scan, the adapter returns the role and every gate passes; those absent from the snapshot are waiting for the judge (~20 new rows per scan): backlog, not recall.
 
 **Decisions**
 
 1. Registering boards is the lever: add the unregistered, adapter-supported boards above that the probe
    shows fresh in-market roles for (Nebius, ClickHouse, Kraken, voize, Alpaca, EDB, Whalar, ...),
-   then re-measure with a second digest. Not done yet; each new board costs judge calls.
+   then re-measure with a second digest. Each new board costs judge calls.
 2. Add adapters only where several offers share an ATS we lack: **JOIN** (3 of 41, 7 of 99 unregistered)
    has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
 3. Aggregator-style tenants (Turing on BetterTeam) are marketplace rows, not employer postings: skip.
-4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: after a
-   saved-search email, capture the response, diff its `(source, board_token)` pairs against the registry.
-   Scripted version: `.jobhopper/tmp/hc-spike.mjs` (local).
-5. Pre-existing: `fingerprint bounds its labels` (src/test/fingerprint.test.ts) takes 800-950 ms against a
-   500 ms bound on this machine, with or without the gate change. Recorded, not fixed here.
+4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: capture the saved-search response and diff its `(source, board_token)` pairs against the registry.

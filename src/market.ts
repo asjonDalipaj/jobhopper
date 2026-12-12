@@ -340,10 +340,6 @@ const ENGINEERING_KEYWORDS = [
   'data engineer', 'ml engineer', 'machine learning', 'qa', 'sdet', 'test automation', 'test engineer',
   'security engineer', 'cybersecurity', 'systems engineer', 'cloud engineer', 'mobile', 'ios', 'android',
   'embedded', 'firmware', 'ai engineer', 'forward deployed',
-  // Titles found missing against a day of HiringCafe offers (docs/COVERAGE.md, 2026-12-12).
-  'product engineer', 'reliability engineer', "devop's",
-  ...['java', 'python', 'node', 'nodejs', 'golang', 'go', 'php', 'ruby', 'rust', 'react', 'typescript', 'kotlin', 'scala', 'angular', 'vue']
-    .flatMap((lang) => [`${lang} developer`, `${lang} engineer`]),
   // Italian titles. The gate used to be English-only, so these never reached the
   // judge. Broad on purpose: the judge is the quality gate.
   'sviluppo software', 'ingegnere informatico',
@@ -355,6 +351,10 @@ const MUSIC_KEYWORDS = [
   'music producer', 'music licensing', 'music supervisor', 'sound design', 'sound engineer',
   'audio engineer', 'a&r', 'composer', 'mastering', 'mixing engineer', 'dj', 'producer',
 ];
+/** Language-named roles ("Java Developer"); bare "developer" stays out, so sales and business roles do not pass. */
+const LANGUAGE_ROLE = /\b(java|javascript|typescript|python|node(\.?js)?|go(lang)?|php|ruby|rust|react(\.?js)?|kotlin|scala|angular|vue(\.?js)?|next\.?js|c#)\s+(developer|engineer)\b(?!\s+(advocate|recruiter|relations))|\bproduct engineer\b|\breliability engineer\b|devop's/i;
+/** "Product Engineer" and "Reliability Engineer" also name plant and hardware jobs. */
+const NON_SOFTWARE_TITLE = /\b(mechanical|manufacturing|maintenance|hvac|process|quality|civil|electrical|chemical|industrial)\b/i;
 /** The profile excludes junior/intern roles; drop them before the judge. */
 const EXCLUDED_TITLE = /\b(intern|internship|tirocinio|stage|junior|graduate|apprentice)\b/i;
 
@@ -379,7 +379,11 @@ export function isRelevantRole(title: string | null | undefined): boolean {
   if (!title) return false;
   if (EXCLUDED_TITLE.test(title)) return false;
   const lower = title.toLowerCase();
-  return KEYWORD_MATCHERS.some((re) => re.test(lower)) || STEM_MATCHERS.some((re) => re.test(lower));
+  return (
+    KEYWORD_MATCHERS.some((re) => re.test(lower)) ||
+    STEM_MATCHERS.some((re) => re.test(lower)) ||
+    (LANGUAGE_ROLE.test(lower) && !NON_SOFTWARE_TITLE.test(lower))
+  );
 }
 
 /**
