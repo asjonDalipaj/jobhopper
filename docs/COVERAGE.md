@@ -1014,7 +1014,7 @@ board registry. Raw capture stays local (`.jobhopper/tmp/hiringcafe-12-12.json`,
 **What the 41 were.** 24 sit on ATSs this repo has an adapter for (Greenhouse 9, Ashby 3, Workable, Recruitee,
 BambooHR 3, SmartRecruiters 2, Workday 3, SuccessFactors 2, ...); 7 are on boards already registered; the
 rest are JOIN (3), Zoho Recruit (2), BetterTeam (3, all Turing), Phenom (2), Avature, iCIMS, Rippling,
-Deel, CSOD, Spark Hire, ADP-style `adhoc` — **no adapter**. Only **7 of 41 (17%)** came from a board we
+Deel, CSOD, Spark Hire, one custom careers page (`adhoc`) — **no adapter**. Only **7 of 41 (17%)** came from a board we
 already scan. HiringCafe's edge is not better matching, it is reach: the same employers' roles, found on
 tenants we never registered.
 
@@ -1022,7 +1022,7 @@ tenants we never registered.
 or NL/IT on-site/hybrid).** Roughly **15 of 41** deserve a look and **~12** are clear misses of ours:
 Nebius (2, Amsterdam/Europe remote), Canonical Senior SRE Public Cloud (EMEA home-based), EDB Principal
 Forward Deployed Engineer (Europe remote), Whalar Senior DevOps (Spain/Estonia remote), Septeo Senior DevOps
-(Barcelona remote), Weflow Senior Platform Engineer, voize Senior Backend, Gilytics Senior Backend (Spain
+(Barcelona remote), Weflow Senior Platform Engineer (JOIN), voize Senior Backend, Gilytics Senior Backend (Spain
 remote), Corastone Forward Deployed Engineer (Portugal remote), Chess.com Software Engineer (Spain remote),
 MDOTM SRE (Milan), Docebo Senior Product Engineer (Milan hybrid), SimScale Senior Backend. The rest are
 junior-wrong (Accenture integration, UniCredit architect, Open Text public-sector consulting, TeamSystem
@@ -1053,7 +1053,7 @@ judge (it takes ~20 new rows per scan). Judging backlog, not recall.
 **Decisions**
 
 1. Registering boards is the lever: add the unregistered, adapter-supported boards above that the probe
-   shows fresh in-market roles for (Nebius, ClickHouse, Kraken, voize, Alpaca, EDB, Whalar, Weflow, ...),
+   shows fresh in-market roles for (Nebius, ClickHouse, Kraken, voize, Alpaca, EDB, Whalar, ...),
    then re-measure with a second digest. Not done yet; each new board costs judge calls.
 2. Add adapters only where several offers share an ATS we lack: **JOIN** (3 of 41, 7 of 99 unregistered)
    has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
