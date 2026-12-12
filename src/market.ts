@@ -219,8 +219,8 @@ export function mentionsUs(text: string): boolean {
   return US_TOKEN.test(text) || REMOTE_US_MATCHERS.some((re) => re.test(text.toLowerCase()));
 }
 
-/** "remote", "work from home", "anywhere", "distributed" — how boards say remote. */
-const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|telecommut\w*|anywhere|distributed)\b/i;
+/** "remote", "work from home", "home based" (Canonical), "anywhere", "distributed" — how boards say remote. */
+const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|telecommut\w*|anywhere|distributed)\b/i;
 
 /**
  * True when a posting is remote AND based somewhere the candidate can work from:
@@ -351,6 +351,10 @@ const MUSIC_KEYWORDS = [
   'music producer', 'music licensing', 'music supervisor', 'sound design', 'sound engineer',
   'audio engineer', 'a&r', 'composer', 'mastering', 'mixing engineer', 'dj', 'producer',
 ];
+/** Language-named roles ("Java Developer"); bare "developer" stays out, so sales and business roles do not pass. */
+const LANGUAGE_ROLE = /\b(java|javascript|typescript|python|node(\.?js)?|go(lang)?|php|ruby|rust|react(\.?js)?|kotlin|scala|angular|vue(\.?js)?|next\.?js|c#)\s+(developer|engineer)\b(?!\s+(advocate|recruiter|relations))|\bproduct engineer\b|\breliability engineer\b|devop's/i;
+/** "Product Engineer" and "Reliability Engineer" also name plant and hardware jobs. */
+const NON_SOFTWARE_TITLE = /\b(mechanical|manufacturing|maintenance|hvac|process|quality|civil|electrical|chemical|industrial)\b/i;
 /** The profile excludes junior/intern roles; drop them before the judge. */
 const EXCLUDED_TITLE = /\b(intern|internship|tirocinio|stage|junior|graduate|apprentice)\b/i;
 
@@ -375,7 +379,11 @@ export function isRelevantRole(title: string | null | undefined): boolean {
   if (!title) return false;
   if (EXCLUDED_TITLE.test(title)) return false;
   const lower = title.toLowerCase();
-  return KEYWORD_MATCHERS.some((re) => re.test(lower)) || STEM_MATCHERS.some((re) => re.test(lower));
+  return (
+    KEYWORD_MATCHERS.some((re) => re.test(lower)) ||
+    STEM_MATCHERS.some((re) => re.test(lower)) ||
+    (LANGUAGE_ROLE.test(lower) && !NON_SOFTWARE_TITLE.test(lower))
+  );
 }
 
 /**

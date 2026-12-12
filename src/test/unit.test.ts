@@ -167,6 +167,22 @@ test('isRemoteEligible admits remote roles based anywhere in the EU/EEA', () => 
   assert.equal(isRemoteEligible('Warsaw (Remote)', null), true);
 });
 
+test('isRelevantRole admits product, reliability and language-named engineers, not bare "developer" or plant roles', () => {
+  for (const title of ['Senior Product Engineer I - Node & Angular', 'Senior Database Reliability Engineer', "Senior DevOp's Engineer", 'Senior Java Developer (blockchain)', 'JavaScript Developer', 'Node.js Developer', 'Senior C# Developer']) {
+    assert.equal(isRelevantRole(title), true, title);
+  }
+  for (const title of ['Business Developer', 'Junior Java Developer', 'Go-to-market Manager', 'Java Developer Advocate', 'Mechanical Product Engineer', 'Maintenance Reliability Engineer']) {
+    assert.equal(isRelevantRole(title), false, title);
+  }
+});
+
+test('isRemoteEligible reads "Home based" (Canonical) as remote, but not an office or a worldwide-only role', () => {
+  assert.equal(isRemoteEligible('Home based - EMEA', null), true);
+  assert.equal(isRemoteEligible('Home Based - Americas; Home based - EMEA', null), true);
+  assert.equal(isRemoteEligible('Home based - Worldwide', null), false, 'no geography to judge');
+  assert.equal(isRemoteEligible('Office Based - London, UK', null), false);
+});
+
 test('isRemoteEligible rejects non-remote and non-EU postings', () => {
   // No remote marker: an on-site German role is not doable from Italy.
   assert.equal(isRemoteEligible('Berlin, Germany', 'Onsite'), false);
