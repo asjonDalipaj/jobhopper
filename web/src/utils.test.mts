@@ -24,3 +24,9 @@ test('no dates at all, or an unreadable date, is not new', () => {
   assert.equal(isNewJob({ posted_at: 'soon', first_seen: days(1) }, NOW), true);
   assert.equal(isNewJob({ posted_at: 'soon', first_seen: 'x' }, NOW), false);
 });
+
+test('a posting date in the future is not trusted: it falls back to when the role was first seen', () => {
+  assert.equal(isNewJob({ posted_at: '2027-06-01T00:00:00Z', first_seen: days(10) }, NOW), false);
+  assert.equal(isNewJob({ posted_at: '2027-06-01T00:00:00Z', first_seen: days(1) }, NOW), true);
+  assert.equal(isNewJob({ posted_at: new Date(NOW + 3_600_000).toISOString() }, NOW), true); // an hour of clock slop is fine
+});

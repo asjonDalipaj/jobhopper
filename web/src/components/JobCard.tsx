@@ -48,6 +48,11 @@ interface JobCardProps {
 const TONE: Record<ChipTone, string> = { good: 'bg-mint text-ink-fixed', warn: 'bg-sun text-ink-fixed', neutral: 'bg-surface-well text-ink' };
 /** What each fit facet is called when read aloud. */
 const FACET_WORDS: Record<FitChip['facet'], string> = { Real: 'Employer', Reachable: 'Location', Right: 'Level', Rewarding: 'Pay', Effort: 'Application effort' };
+/** Why a role is marked New: the date isNewJob actually went by. */
+function newTitle(job: Job) {
+  const posted = job.posted_at && Number.isFinite(Date.parse(job.posted_at)) && Date.parse(job.posted_at) <= Date.now() + 864e5;
+  return posted ? `Posted ${new Date(job.posted_at!).toLocaleDateString()}` : `First seen ${new Date(job.first_seen!).toLocaleDateString()}`;
+}
 const PILL = 'inline-flex max-w-full items-center gap-1 truncate rounded-full px-2.5 py-1 text-xs font-bold';
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-transform hover:-translate-y-0.5';
 
@@ -155,7 +160,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         <div className="flex flex-wrap items-center gap-2 [&>span]:whitespace-nowrap">
           {typeof job.score === 'number' && <span className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] text-ink" title="Fit score, 0-100">{job.score}</span>}
           <VerdictBadge verdict={job.verdict} thin={job.thin_description} score={job.score} />
-          {isNewRow && <span className={`${PILL} bg-sun text-ink-fixed`} title={job.posted_at ? `Posted ${new Date(job.posted_at).toLocaleDateString()}` : `First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>New</span>}
+          {isNewRow && <span className={`${PILL} bg-sun text-ink-fixed`} title={newTitle(job)}>New</span>}
           {job.employer_class && job.employer_class !== 'product' && job.employer_class !== 'other' && (
             <span className={`${PILL} bg-surface-well capitalize text-ink`} title="Employer class, decided once per company"><span className="sr-only">Employer class: </span>{job.employer_class}</span>
           )}

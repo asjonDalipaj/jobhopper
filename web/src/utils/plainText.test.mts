@@ -23,3 +23,15 @@ test('empty and missing input give an empty string', () => {
   assert.equal(plainText(''), '');
   assert.equal(plainText(undefined), '');
 });
+
+test('a broken tag with no closing bracket cannot stall the card', () => {
+  const started = Date.now();
+  plainText('<p '.repeat(20_000));
+  plainText('<li'.repeat(20_000));
+  plainText(' '.repeat(50_000) + 'x');
+  assert.ok(Date.now() - started < 300, `took ${Date.now() - started} ms`);
+});
+
+test('entities that are lone surrogates stay as written', () => {
+  assert.equal(plainText('a &#xD800; b &#55357; c'), 'a &#xD800; b &#55357; c');
+});

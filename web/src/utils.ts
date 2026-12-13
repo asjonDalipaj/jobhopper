@@ -24,6 +24,7 @@ export function formatDate(dateStr?: string | null): string {
  * A row counts as "New" when posted within the last 3 days, or first seen within them when it has no posting date.
  */
 const NEW_SINCE_MS = 3 * 24 * 60 * 60 * 1000;
+const CLOCK_SLOP_MS = 24 * 60 * 60 * 1000;
 /** One card per posting: copies that differ only by location are hidden behind their group's lead. */
 export function leadJobs<T extends { group_lead?: boolean }>(jobs: T[]): T[] {
   return jobs.filter((job) => job.group_lead !== false);
@@ -48,7 +49,8 @@ export function isNewJob(job: { posted_at?: string | null; first_seen?: string |
   // added today would otherwise make every old opening "new".
   for (const at of [job.posted_at, job.first_seen]) {
     const ms = at ? Date.parse(at) : Number.NaN;
-    if (Number.isFinite(ms)) return now - ms <= NEW_SINCE_MS;
+    // A posting date more than a day ahead of now is a bad feed value, not a brand-new role: ignore it.
+    if (Number.isFinite(ms) && ms <= now + CLOCK_SLOP_MS) return now - ms <= NEW_SINCE_MS;
   }
   return false;
 }
