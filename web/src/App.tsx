@@ -43,6 +43,9 @@ const initialFilters: FilterState = {
   sort: 'score',
 };
 
+/** The "start jobhopper ui" hint only helps on the owner's own machine; the public site has no local server to start. */
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
+
 export function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   /** Jobs the judge rejected: the hosted snapshot does not list them, only counts them. */
@@ -443,7 +446,7 @@ export function App() {
                     )}
                   </div>
                 )}
-                {prepProbed && prepBase === null && (
+                {prepProbed && prepBase === null && LOCAL_HOSTS.has(location.hostname) && (
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-surface-well px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
