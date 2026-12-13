@@ -7,8 +7,9 @@ import { ratingKey, RATINGS, ASK_TEXT, type AskReason, type Rating, type RatingE
 import { VerdictBadge } from './VerdictBadge';
 import { CompanyMark } from './CompanyMark';
 import { isNewJob } from '../utils';
+import { plainText } from '../utils/plainText';
 import { relativeAge, metaPills } from '../utils/cardFacts';
-import { fitChips, type ChipTone } from '../utils/fitChips';
+import { fitChips, type ChipTone, type FitChip } from '../utils/fitChips';
 import { cardTint } from '../utils/cardTint';
 import { hashString } from '../utils/stickers';
 import { stickerUrl } from '../utils/stickerUrl';
@@ -45,6 +46,8 @@ interface JobCardProps {
 }
 
 const TONE: Record<ChipTone, string> = { good: 'bg-mint text-ink-fixed', warn: 'bg-sun text-ink-fixed', neutral: 'bg-surface-well text-ink' };
+/** What each fit facet is called when read aloud. */
+const FACET_WORDS: Record<FitChip['facet'], string> = { Real: 'Employer', Reachable: 'Location', Right: 'Level', Rewarding: 'Pay', Effort: 'Application effort' };
 const PILL = 'inline-flex max-w-full items-center gap-1 truncate rounded-full px-2.5 py-1 text-xs font-bold';
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-transform hover:-translate-y-0.5';
 
@@ -152,7 +155,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         <div className="flex flex-wrap items-center gap-2 [&>span]:whitespace-nowrap">
           {typeof job.score === 'number' && <span className="font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] text-ink" title="Fit score, 0-100">{job.score}</span>}
           <VerdictBadge verdict={job.verdict} thin={job.thin_description} score={job.score} />
-          {isNewRow && <span className={`${PILL} bg-sun text-ink-fixed`} title={`First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>New</span>}
+          {isNewRow && <span className={`${PILL} bg-sun text-ink-fixed`} title={job.posted_at ? `Posted ${new Date(job.posted_at).toLocaleDateString()}` : `First seen ${new Date(job.first_seen!).toLocaleDateString()}`}>New</span>}
           {job.employer_class && job.employer_class !== 'product' && job.employer_class !== 'other' && (
             <span className={`${PILL} bg-surface-well capitalize text-ink`} title="Employer class, decided once per company"><span className="sr-only">Employer class: </span>{job.employer_class}</span>
           )}
@@ -179,7 +182,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
         <ul className="flex flex-wrap gap-1.5 text-xs" aria-label="Quick read">
           {chips.map((chip) => (
             <li key={`${chip.facet}-${chip.label}`} title={chip.title} className={`rounded-full px-2.5 py-1 font-bold ${TONE[chip.tone]}`}>
-              <span className="sr-only">{chip.facet}: </span>{chip.label}
+              <span className="sr-only">{FACET_WORDS[chip.facet]}: </span>{chip.label}
             </li>
           ))}
         </ul>
@@ -296,7 +299,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, sticker, appliedAt, onApp
                   )}
                 </fieldset>
               )}
-              <div className="max-h-64 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-ink-soft">{job.description || 'No detailed description available.'}</div>
+              <div className="max-h-64 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-ink-soft">{plainText(job.description) || 'No detailed description available.'}</div>
             </div>
           </motion.div>}
         </AnimatePresence>
