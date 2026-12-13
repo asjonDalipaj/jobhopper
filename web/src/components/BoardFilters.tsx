@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { SlidersHorizontal, BarChart3 } from 'lucide-react';
 import type { FilterState } from '../types';
-import { visibleVerdicts } from '../utils/verdictChips';
 
 type VerdictCounts = Record<FilterState['verdict'], number>;
 
@@ -36,7 +35,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
   return (
     <div className="space-y-3">
       <div role="group" aria-label="Match" className={ROW}>
-        {VERDICTS.filter(([value]) => visibleVerdicts(verdictCounts, filters.verdict).includes(value)).map(([value, label]) => (
+        {VERDICTS.filter(([value]) => (value !== 'unjudged' && value !== 'no') || verdictCounts[value] > 0 || filters.verdict === value).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={filters.verdict === value} onClick={() => set({ verdict: value })} className={chip(filters.verdict === value)}>
             {label} <span className="text-xs font-semibold tabular-nums opacity-70">{verdictCounts[value]}</span>
           </button>
