@@ -24,7 +24,7 @@ const WORKPLACE: Record<string, string> = { REMOTE: 'Remote', HYBRID: 'Hybrid', 
  * (a bot-check shell or an unknown company), so a dead board is never mistaken for an empty one.
  */
 export function joinIsland(html: string): JoinPageData | null {
-  const raw = /<script[^>]*id="island-page-data"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  const raw = /<script[^>]*\sid="island-page-data"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
   if (!raw) return null;
   try {
     return ((JSON.parse(raw) as { pageData?: JoinPageData }).pageData ?? null) as JoinPageData | null;
@@ -53,10 +53,6 @@ export function joinJobsFromIsland(company: { name: string; token: string }, dat
     });
   }
   return jobs;
-}
-
-export function joinDescription(job: JoinPageData['job']): string {
-  return stripHtml(job?.description ?? '');
 }
 
 const MAX_PAGES = 20; // five postings a page
@@ -89,7 +85,15 @@ export const join: JobSource = {
     let capped = false;
     for (let n = 1; n <= MAX_PAGES; n++) {
       if (n > 1) await sleep(PAUSE_MS);
-      const data = await page(`${base}?page=${n}`, `join(${company.name})`);
+      let data: JoinPageData;
+      try {
+        data = await page(`${base}?page=${n}`, `join(${company.name})`);
+      } catch (err) {
+        if (n === 1) throw err;
+        // Keep the pages already read: a board that answers 429 halfway is slow, not empty.
+        capped = true;
+        break;
+      }
       jobs.push(...joinJobsFromIsland(company, data));
       const last = data.jobs?.pagination?.pageCount ?? 1;
       if (n >= last || !data.jobs?.items?.length) break;
@@ -104,15 +108,17 @@ export const join: JobSource = {
         capped = true;
         break;
       }
+      if (!job.url) continue;
       await sleep(PAUSE_MS);
+      enriched++;
       try {
-        const detail = (await page(job.url ?? '', `join(${company.name})`)).job;
-        job.description = joinDescription(detail);
+        const detail = (await page(job.url, `join(${company.name})`)).job;
+        job.description = stripHtml(detail?.description ?? '');
         job.postedAt = detail?.createdAt ?? job.postedAt;
       } catch {
-        // A missing description must not fail the scan.
+        // A posting that cannot be opened stays undated and unread, and the scan drops undated rows as stale: capped keeps its stored row alive.
+        capped = true;
       }
-      enriched++;
     }
     return { jobs, capped };
   },
