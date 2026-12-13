@@ -13,6 +13,7 @@ const BASE_URLS: Record<string, (token: string) => string> = {
   personio: (t) => `https://${encodeURIComponent(t)}.jobs.personio.de/xml?language=en`,
   recruitee: (t) => `https://${encodeURIComponent(t)}.recruitee.com/api/offers/`,
   pinpoint: (t) => `https://${encodeURIComponent(t)}.pinpointhq.com/postings.json`,
+  join: (t) => `https://join.com/companies/${encodeURIComponent(t)}`,
   bamboohr: (t) => `https://${encodeURIComponent(t)}.bamboohr.com/careers/list`,
   smartrecruiters: (t) => `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(t)}/postings?limit=1`,
 };

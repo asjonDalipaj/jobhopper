@@ -1050,3 +1050,11 @@ For the 24 jobs on boards we already scan, the adapter returns the role and ever
    has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
 3. Aggregator-style tenants (Turing on BetterTeam) are marketplace rows, not employer postings: skip.
 4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: capture the saved-search response and diff its `(source, board_token)` pairs against the registry.
+
+## JOIN adapter (2026-12-13)
+
+The 2026-11-30 study said not to build a JOIN adapter for the whole directory (about 50 target-country roles across 6,376 companies). This adapter is for the 13 boards the HiringCafe harvest found, registered one by one, so no sitemap crawl is involved.
+
+- **How it reads JOIN.** The old GraphQL call no longer works for us. A company's careers page embeds its postings as JSON (`island-page-data`), five to a page (`?page=N`), and each posting page embeds the description and the posting date. The listing often has no date, so postings that pass the location and role checks are opened and dated there. Pauses of 400 ms between requests keep under the platform's shared rate limit.
+- **Yield today.** 13 boards, 6 roles passing the market gate on 5 boards. SimScale and Shopfully were already scanned through Greenhouse. Judged: Weflow's Senior Platform Engineer is strong; Akdo and Newtone.ai are weak.
+- **Registered:** Weflow, plus 10 boards as a watch list to review by 2027-01-09. JOIN is a small source; it is worth the adapter only because boards are added one by one.
