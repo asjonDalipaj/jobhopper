@@ -1,5 +1,74 @@
 [
   {
+    "id": 1172,
+    "external_id": "dcc4709c-9f4f-4899-9df7-661de5c7b7b0",
+    "source": "lever",
+    "company": "Logz.io",
+    "title": "Full-Stack Engineer (Mid-Level): Product Application Team",
+    "location": "Warsaw",
+    "workplace_type": "remote",
+    "employment_type": "Contract",
+    "url": "https://jobs.lever.co/logz/dcc4709c-9f4f-4899-9df7-661de5c7b7b0",
+    "description": "About Logz.io\n\nAt Logz.io, we’re redefining observability for the age of AI. Trusted by 1,000+ customers worldwide, our platform helps engineering teams monitor, troubleshoot, and secure complex cloud environments. Now, with OrionIQ, we’re taking the next step toward AI-powered observability that doesn’t just detect problems, but helps teams understand and resolve them.\nAbout the Role\nOur team owns the full user-facing experience of the Logz.io platform. You will build features from the API to the UI with React, TypeScript and Node.js. You will work closely with product managers and senior engineers, and you will own your features from design to production.\nWhat You Will Do\nUse AI tools every day to write, debug and review code, and keep improving your AI-assisted workflow\nBuild interactive UIs with React, TypeScript and the TanStack ecosystem (Router, Query, Table)\nBuild and maintain backend APIs with Node.js and Express\nWrite unit and E2E tests, and participate in code reviews\nFind and fix performance problems in large tables, charts and dashboards: render cost, bundle size and query cost\nParticipate in an on-call rotation and own the reliability of your features in production\nWhat We Look For\n4+ years of professional full-stack experience\nStrong React and TypeScript skills in production\nHands-on experience with Node.js and REST APIs\nGood testing discipline with Jest and Testing Library, plus some E2E experience (preferably Playwright)\nComfort with Git, the terminal and modern build tools (Vite, esbuild or similar)\nActive use of AI tools in your daily work\nStrong written and spoken English\nResidence in Poland, with a valid work authorization\nBonus Points\nExperience in a large monorepo (Nx, Yarn Workspaces or similar)\nExperience with OpenSearch or Elasticsearch\nExperience with dashboards or charting libraries (Grafana, Perses, ECharts)\nKnowledge of observability concepts: logs, metrics and traces\nExperience with Docker, Kubernetes, AWS\nExperience with a design system or a shared component library\nExperience with multi-tenant SaaS: roles, permissions and SSO\nExperience with LLM features in a product (agents, MCP, OpenAI or Bedrock APIs)\nYou will feel at home here if you want to grow with a strong, AI-first team that owns every line it ships and keeps its code scalable and easy to maintain.",
+    "posted_at": "2026-12-13T10:30:11.206Z",
+    "tags": null,
+    "verdict": "weak",
+    "reasoning": "Logz.io is a genuine product company doing observability, which touches the candidate's DevOps/platform interest and his AI-tooling work, but the role is explicitly mid-level and requires residence in Poland with valid Polish work authorisation. The candidate is based in Utrecht and heading to Italy, so the location rule fails outright, and the level is below his ten years of senior experience. The stack is also a stretch: the posting centres on React, TypeScript, Node/Express and TanStack, whereas his production work is WebRatio, Java and SQL, with React/TypeScript only in side projects. Pay is unstated and the contract form is unspecified, adding further doubt. Only the AI-assisted development angle and the observability domain give it any pull.",
+    "score": null,
+    "model": null,
+    "applied_at": null,
+    "last_seen": "2026-12-13T12:19:58.944Z",
+    "category": "Software Development",
+    "locations": [
+      "Warsaw, Poland"
+    ],
+    "extracted_workplace_type": "Remote",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "TanStack",
+      "Jest",
+      "Testing Library",
+      "Playwright",
+      "Git",
+      "Vite",
+      "esbuild",
+      "REST APIs"
+    ],
+    "experience_min_years": 4,
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": null,
+    "salary_frequency": null,
+    "language": "en",
+    "employer_type": "Internal",
+    "eligibility": {
+      "remote_scope": "one_country",
+      "requires_work_authorization": true,
+      "visa_sponsorship": null,
+      "required_languages": [],
+      "seniority": "mid"
+    },
+    "extraction_model": "deepseek-flash",
+    "first_seen": "2026-12-13T12:21:18.456Z",
+    "thin_description": false,
+    "group_key": "d8a8a32d3618a655",
+    "group_lead": true,
+    "group_locations": [
+      "Warsaw"
+    ],
+    "group_members": [
+      "lever-dcc4709c-9f4f-4899-9df7-661de5c7b7b0"
+    ],
+    "repost_count": 0,
+    "group_first_posted": "2026-12-13T10:30:11.206Z",
+    "reappeared": 0,
+    "logo": null,
+    "employer_class": "product"
+  },
+  {
     "id": 1,
     "external_id": "8412118",
     "source": "greenhouse",
@@ -17,7 +86,7 @@
     "score": 86,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.771Z",
+    "last_seen": "2026-12-13T12:19:31.548Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -94,7 +163,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.005Z",
+    "last_seen": "2026-12-13T12:20:40.161Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands",
@@ -165,7 +234,7 @@
     "score": 94,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.005Z",
+    "last_seen": "2026-12-13T12:20:40.161Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -230,7 +299,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.876Z",
+    "last_seen": "2026-12-13T12:19:50.504Z",
     "category": "Information Technology",
     "locations": [
       "United States, US"
@@ -305,7 +374,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:52.928Z",
+    "last_seen": "2026-12-13T12:19:26.217Z",
     "category": "Data and Analytics",
     "locations": [
       "Milan, Italy"
@@ -376,7 +445,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.030Z",
+    "last_seen": "2026-12-13T12:20:40.714Z",
     "category": "Data and Analytics",
     "locations": [
       "Europe"
@@ -444,7 +513,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.768Z",
+    "last_seen": "2026-12-13T12:19:31.546Z",
     "category": "Software Development",
     "locations": [
       "Greece",
@@ -519,7 +588,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.065Z",
+    "last_seen": "2026-12-13T12:19:59.615Z",
     "category": "Information Technology",
     "locations": [
       "Europe",
@@ -589,7 +658,7 @@
     "score": 94,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.124Z",
+    "last_seen": "2026-12-13T12:19:42.877Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -663,7 +732,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:45.921Z",
+    "last_seen": "2026-12-13T12:20:40.257Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -735,7 +804,7 @@
     "score": 86,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.005Z",
+    "last_seen": "2026-12-13T12:20:40.161Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -800,7 +869,7 @@
     "score": 90,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.005Z",
+    "last_seen": "2026-12-13T12:20:40.161Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -862,7 +931,7 @@
     "score": 62,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.032Z",
+    "last_seen": "2026-12-13T12:19:46.852Z",
     "category": "Software Development",
     "locations": [
       "Utrecht, Netherlands"
@@ -930,7 +999,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.477Z",
+    "last_seen": "2026-12-13T12:19:58.199Z",
     "category": "Information Technology",
     "locations": [
       "Barcelona, Spain"
@@ -1002,7 +1071,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.452Z",
+    "last_seen": "2026-12-13T12:19:45.719Z",
     "category": "Software Development",
     "locations": [
       "A Coruña, Spain",
@@ -1086,7 +1155,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.345Z",
+    "last_seen": "2026-12-13T12:19:38.237Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -1149,7 +1218,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.453Z",
+    "last_seen": "2026-12-13T12:19:45.719Z",
     "category": "Data and Analytics",
     "locations": [
       "A Coruña, Spain",
@@ -1233,7 +1302,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.453Z",
+    "last_seen": "2026-12-13T12:19:45.719Z",
     "category": "Software Development",
     "locations": [
       "A Coruña, Spain",
@@ -1388,7 +1457,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.453Z",
+    "last_seen": "2026-12-13T12:19:45.719Z",
     "category": "Software Development",
     "locations": [
       "A Coruña, Spain",
@@ -1473,7 +1542,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.453Z",
+    "last_seen": "2026-12-13T12:19:45.719Z",
     "category": "Software Development",
     "locations": [
       "A Coruña, Spain",
@@ -1558,7 +1627,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.336Z",
+    "last_seen": "2026-12-13T12:19:57.660Z",
     "category": "Software Development",
     "locations": [
       "Athens, Greece"
@@ -1629,7 +1698,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": "2026-12-11T09:39:26.230Z",
-    "last_seen": "2026-12-13T09:19:15.407Z",
+    "last_seen": "2026-12-13T12:19:59.978Z",
     "category": "Engineering",
     "locations": [
       "North America",
@@ -1701,7 +1770,7 @@
     "score": 86,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:48.354Z",
+    "last_seen": "2026-12-13T12:20:42.405Z",
     "category": "Software Development",
     "locations": [
       "Nieuwegein, Netherlands"
@@ -1772,7 +1841,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.441Z",
+    "last_seen": "2026-12-13T12:19:44.026Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -1840,7 +1909,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.441Z",
+    "last_seen": "2026-12-13T12:19:44.026Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -1907,7 +1976,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.441Z",
+    "last_seen": "2026-12-13T12:19:44.027Z",
     "category": "Software Development",
     "locations": [
       "Valencia, Spain"
@@ -1974,7 +2043,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.441Z",
+    "last_seen": "2026-12-13T12:19:44.027Z",
     "category": "Software Development",
     "locations": [
       "Sevilla, Spain"
@@ -2042,7 +2111,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.442Z",
+    "last_seen": "2026-12-13T12:19:44.027Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -2113,7 +2182,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.454Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain",
@@ -2179,7 +2248,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": "2026-12-10T16:51:00.991Z",
-    "last_seen": "2026-12-13T09:19:15.421Z",
+    "last_seen": "2026-12-13T12:19:59.442Z",
     "category": "Software Development",
     "locations": [
       "Poznań, Poland"
@@ -2324,7 +2393,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.819Z",
+    "last_seen": "2026-12-13T12:19:33.427Z",
     "category": "Data and Analytics",
     "locations": [
       "Spain"
@@ -2393,7 +2462,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.422Z",
+    "last_seen": "2026-12-13T12:19:59.442Z",
     "category": "Software Development",
     "locations": [
       "Poznań, Poland"
@@ -2463,7 +2532,7 @@
     "score": 90,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.422Z",
+    "last_seen": "2026-12-13T12:19:59.442Z",
     "category": "Engineering",
     "locations": [
       "Berlin, Germany"
@@ -2539,7 +2608,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.104Z",
+    "last_seen": "2026-12-13T12:19:59.933Z",
     "category": "Software Development",
     "locations": [
       "Spain",
@@ -2616,7 +2685,7 @@
     "score": 88,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:48.087Z",
+    "last_seen": "2026-12-13T12:20:41.872Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, NL",
@@ -2686,7 +2755,7 @@
     "score": 86,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:48.087Z",
+    "last_seen": "2026-12-13T12:20:41.873Z",
     "category": "Data and Analytics",
     "locations": [
       "Amsterdam, Netherlands",
@@ -2754,7 +2823,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.301Z",
+    "last_seen": "2026-12-13T12:20:39.693Z",
     "category": "Software Development",
     "locations": [
       "Germany",
@@ -2825,7 +2894,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.683Z",
+    "last_seen": "2026-12-13T12:19:33.678Z",
     "category": "Data and Analytics",
     "locations": [
       "Rotterdam, Netherlands",
@@ -2874,11 +2943,10 @@
       "Rotterdam, Amsterdam, , Netherlands"
     ],
     "group_members": [
-      "smartrecruiters-744000166420881",
-      "smartrecruiters-744000163696420"
+      "smartrecruiters-744000166420881"
     ],
-    "repost_count": 1,
-    "group_first_posted": "2026-11-25T14:38:21.351Z",
+    "repost_count": 0,
+    "group_first_posted": "2026-12-10T11:13:48.603Z",
     "reappeared": 0,
     "logo": null,
     "employer_class": "consultancy"
@@ -2901,7 +2969,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.684Z",
+    "last_seen": "2026-12-13T12:19:33.678Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -2978,7 +3046,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.249Z",
+    "last_seen": "2026-12-13T12:20:00.025Z",
     "category": "Information Technology",
     "locations": [
       "Greece"
@@ -3136,7 +3204,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.345Z",
+    "last_seen": "2026-12-13T12:19:38.237Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -3209,7 +3277,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.287Z",
+    "last_seen": "2026-12-13T12:20:41.108Z",
     "category": "Software Development",
     "locations": [
       "London, United Kingdom",
@@ -3272,7 +3340,7 @@
     "score": 88,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.286Z",
+    "last_seen": "2026-12-13T12:20:41.107Z",
     "category": "Software Development",
     "locations": [
       "United Kingdom",
@@ -3421,7 +3489,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.452Z",
+    "last_seen": "2026-12-13T12:20:00.116Z",
     "category": "Software Development",
     "locations": [
       "United Kingdom"
@@ -3498,7 +3566,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:16.119Z",
+    "last_seen": "2026-12-13T12:20:00.523Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -3558,7 +3626,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.623Z",
+    "last_seen": "2026-12-13T12:20:39.927Z",
     "category": "Engineering",
     "locations": [
       "United States",
@@ -3636,7 +3704,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.454Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain"
@@ -3708,7 +3776,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.454Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain"
@@ -3784,7 +3852,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.050Z",
+    "last_seen": "2026-12-13T12:20:40.475Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain",
@@ -3858,7 +3926,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.624Z",
+    "last_seen": "2026-12-13T12:19:39.359Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -4008,7 +4076,7 @@
     "score": 34,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.299Z",
+    "last_seen": "2026-12-13T12:19:33.458Z",
     "category": "Information Technology",
     "locations": [
       "Germany"
@@ -4080,7 +4148,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.300Z",
+    "last_seen": "2026-12-13T12:19:33.459Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -4154,7 +4222,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.300Z",
+    "last_seen": "2026-12-13T12:19:33.459Z",
     "category": "Information Technology",
     "locations": [
       "Republic of Ireland"
@@ -4225,7 +4293,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": "2026-12-09T12:07:14.993Z",
-    "last_seen": "2026-12-13T09:19:02.346Z",
+    "last_seen": "2026-12-13T12:19:38.238Z",
     "category": "Software Development",
     "locations": [
       "Nieuwegein, Netherlands"
@@ -4304,7 +4372,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.456Z",
+    "last_seen": "2026-12-13T12:19:59.961Z",
     "category": "Software Development",
     "locations": [
       "Spain",
@@ -4376,7 +4444,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.228Z",
+    "last_seen": "2026-12-13T12:20:40.794Z",
     "category": "Software Development",
     "locations": [
       "Harmelen, Netherlands"
@@ -4442,7 +4510,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.346Z",
+    "last_seen": "2026-12-13T12:19:38.238Z",
     "category": "Software Development",
     "locations": [
       "Nantes, France"
@@ -4509,7 +4577,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.422Z",
+    "last_seen": "2026-12-13T12:19:59.442Z",
     "category": "Software Development",
     "locations": [
       "Austin, United States"
@@ -4641,7 +4709,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.422Z",
+    "last_seen": "2026-12-13T12:19:59.443Z",
     "category": "Software Development",
     "locations": [
       "Campbell, United States"
@@ -4715,7 +4783,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.049Z",
+    "last_seen": "2026-12-13T12:20:40.475Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -4774,7 +4842,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.049Z",
+    "last_seen": "2026-12-13T12:20:40.475Z",
     "category": "Software Development",
     "locations": [
       "London, United Kingdom",
@@ -4846,7 +4914,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.685Z",
+    "last_seen": "2026-12-13T12:19:33.679Z",
     "category": "Data and Analytics",
     "locations": [
       "Amsterdam, Netherlands"
@@ -4925,7 +4993,7 @@
     "score": 62,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.685Z",
+    "last_seen": "2026-12-13T12:19:33.679Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -4995,7 +5063,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.685Z",
+    "last_seen": "2026-12-13T12:19:33.679Z",
     "category": "Data and Analytics",
     "locations": [
       "Maastricht, Netherlands"
@@ -5074,7 +5142,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.686Z",
+    "last_seen": "2026-12-13T12:19:33.680Z",
     "category": "Software Development",
     "locations": [
       "Maastricht, Netherlands"
@@ -5151,7 +5219,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:48.290Z",
+    "last_seen": "2026-12-13T12:20:42.151Z",
     "category": "Software Development",
     "locations": [
       "De Lier, Netherlands"
@@ -5207,7 +5275,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.031Z",
+    "last_seen": "2026-12-13T12:19:44.171Z",
     "category": "Software Development",
     "locations": [
       "London, United Kingdom"
@@ -5284,7 +5352,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.228Z",
+    "last_seen": "2026-12-13T12:20:40.794Z",
     "category": "Software Development",
     "locations": [
       "Harmelen, Netherlands"
@@ -5353,7 +5421,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.552Z",
+    "last_seen": "2026-12-13T12:19:39.055Z",
     "category": "Other",
     "locations": [
       "Spain"
@@ -5418,7 +5486,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.551Z",
+    "last_seen": "2026-12-13T12:19:39.055Z",
     "category": "Other",
     "locations": [
       "Netherlands"
@@ -5483,7 +5551,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.550Z",
+    "last_seen": "2026-12-13T12:19:39.053Z",
     "category": "Other",
     "locations": [
       "Spain"
@@ -5549,7 +5617,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.549Z",
+    "last_seen": "2026-12-13T12:19:39.053Z",
     "category": "Other",
     "locations": [
       "Portugal"
@@ -5615,7 +5683,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.549Z",
+    "last_seen": "2026-12-13T12:19:39.052Z",
     "category": "Other",
     "locations": [
       "Netherlands"
@@ -5680,7 +5748,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.545Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Other",
     "locations": [
       "Portugal"
@@ -5744,7 +5812,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Other",
     "locations": [
       "Poland"
@@ -5810,7 +5878,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Other",
     "locations": [
       "Netherlands"
@@ -5876,7 +5944,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.537Z",
+    "last_seen": "2026-12-13T12:19:39.045Z",
     "category": "Other",
     "locations": [
       "Spain"
@@ -5942,7 +6010,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.536Z",
+    "last_seen": "2026-12-13T12:19:39.044Z",
     "category": "Other",
     "locations": [
       "Portugal"
@@ -6007,7 +6075,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.533Z",
+    "last_seen": "2026-12-13T12:19:39.038Z",
     "category": "Other",
     "locations": [
       "Netherlands"
@@ -6073,7 +6141,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.540Z",
+    "last_seen": "2026-12-13T12:20:37.796Z",
     "category": "Software Development",
     "locations": [
       "Bulgaria",
@@ -6153,7 +6221,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.471Z",
+    "last_seen": "2026-12-13T12:20:00.071Z",
     "category": "Software Development",
     "locations": [
       "Canada",
@@ -6229,7 +6297,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.527Z",
+    "last_seen": "2026-12-13T12:20:00.233Z",
     "category": "Engineering",
     "locations": [
       "United States",
@@ -6293,7 +6361,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.877Z",
+    "last_seen": "2026-12-13T12:19:50.504Z",
     "category": "Software Development",
     "locations": [
       "United States"
@@ -6370,7 +6438,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.832Z",
+    "last_seen": "2026-12-13T12:19:31.423Z",
     "category": "Information Technology",
     "locations": [
       "Amsterdam, Netherlands"
@@ -6447,7 +6515,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.006Z",
+    "last_seen": "2026-12-13T12:20:40.162Z",
     "category": "Information Technology",
     "locations": [
       "Amsterdam, Netherlands",
@@ -6516,7 +6584,7 @@
     "score": 88,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.032Z",
+    "last_seen": "2026-12-13T12:19:44.171Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -6592,7 +6660,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.770Z",
+    "last_seen": "2026-12-13T12:19:31.547Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -6668,7 +6736,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.064Z",
+    "last_seen": "2026-12-13T12:19:59.614Z",
     "category": "Information Technology",
     "locations": [
       "Europe"
@@ -6741,7 +6809,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.504Z",
+    "last_seen": "2026-12-13T12:19:39.015Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -6805,7 +6873,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.510Z",
+    "last_seen": "2026-12-13T12:19:39.020Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -6869,7 +6937,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.501Z",
+    "last_seen": "2026-12-13T12:19:39.009Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -6936,7 +7004,7 @@
     "score": 33,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.501Z",
+    "last_seen": "2026-12-13T12:19:39.009Z",
     "category": "Software Development",
     "locations": [
       "Ireland"
@@ -7001,7 +7069,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.503Z",
+    "last_seen": "2026-12-13T12:19:39.011Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -7066,7 +7134,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.502Z",
+    "last_seen": "2026-12-13T12:19:39.010Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -7131,7 +7199,7 @@
     "score": 34,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.519Z",
+    "last_seen": "2026-12-13T12:19:39.027Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -7196,7 +7264,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.515Z",
+    "last_seen": "2026-12-13T12:19:39.024Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -7262,7 +7330,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.518Z",
+    "last_seen": "2026-12-13T12:19:39.026Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -7328,7 +7396,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.514Z",
+    "last_seen": "2026-12-13T12:19:39.023Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -7395,7 +7463,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.520Z",
+    "last_seen": "2026-12-13T12:19:39.028Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -7463,7 +7531,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.504Z",
+    "last_seen": "2026-12-13T12:19:39.012Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -7528,7 +7596,7 @@
     "score": 32,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.507Z",
+    "last_seen": "2026-12-13T12:19:39.018Z",
     "category": "Software Development",
     "locations": [
       "Ireland"
@@ -7593,7 +7661,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.509Z",
+    "last_seen": "2026-12-13T12:19:39.019Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -7737,7 +7805,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.262Z",
+    "last_seen": "2026-12-13T12:20:41.045Z",
     "category": "Software Development",
     "locations": [],
     "extracted_workplace_type": "Remote",
@@ -7811,7 +7879,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:47.261Z",
+    "last_seen": "2026-12-13T12:20:41.045Z",
     "category": "Software Development",
     "locations": [],
     "extracted_workplace_type": "Remote",
@@ -7875,7 +7943,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:16.418Z",
+    "last_seen": "2026-12-13T12:20:01.213Z",
     "category": "Software Development",
     "locations": [
       "Poland"
@@ -7952,7 +8020,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.527Z",
+    "last_seen": "2026-12-13T12:20:00.233Z",
     "category": "Information Technology",
     "locations": [
       "EMEA",
@@ -8026,7 +8094,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.527Z",
+    "last_seen": "2026-12-13T12:20:00.232Z",
     "category": "Engineering",
     "locations": [
       "EMEA"
@@ -8102,7 +8170,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.767Z",
+    "last_seen": "2026-12-13T12:19:31.545Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -8172,7 +8240,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.814Z",
+    "last_seen": "2026-12-13T12:19:33.424Z",
     "category": "Software Development",
     "locations": [
       "Remote, Spain"
@@ -8244,7 +8312,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.765Z",
+    "last_seen": "2026-12-13T12:19:31.538Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -8315,7 +8383,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.770Z",
+    "last_seen": "2026-12-13T12:19:31.548Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -8458,7 +8526,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:55.494Z",
+    "last_seen": "2026-12-13T12:19:29.441Z",
     "category": "Information Technology",
     "locations": [
       "England",
@@ -8537,7 +8605,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.423Z",
+    "last_seen": "2026-12-13T12:19:59.443Z",
     "category": "Software Development",
     "locations": [
       "Poznań, Poland"
@@ -8614,7 +8682,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.033Z",
+    "last_seen": "2026-12-13T12:19:46.852Z",
     "category": "Data and Analytics",
     "locations": [
       "Utrecht, Netherlands"
@@ -8684,7 +8752,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.109Z",
+    "last_seen": "2026-12-13T12:19:31.809Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -8830,7 +8898,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.532Z",
+    "last_seen": "2026-12-13T12:19:39.038Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -8890,7 +8958,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Software Development",
     "locations": [
       "Poland"
@@ -8951,7 +9019,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.554Z",
+    "last_seen": "2026-12-13T12:19:39.057Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -9010,7 +9078,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.533Z",
+    "last_seen": "2026-12-13T12:19:39.038Z",
     "category": "Software Development",
     "locations": [
       "Ireland"
@@ -9069,7 +9137,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.543Z",
+    "last_seen": "2026-12-13T12:19:39.048Z",
     "category": "Software Development",
     "locations": [
       "United States"
@@ -9130,7 +9198,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.543Z",
+    "last_seen": "2026-12-13T12:19:39.048Z",
     "category": "Software Development",
     "locations": [
       "Austria"
@@ -9190,7 +9258,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.545Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Software Development",
     "locations": [
       "Sweden"
@@ -9251,7 +9319,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.543Z",
+    "last_seen": "2026-12-13T12:19:39.048Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -9312,7 +9380,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.546Z",
+    "last_seen": "2026-12-13T12:19:39.050Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -9374,7 +9442,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.548Z",
+    "last_seen": "2026-12-13T12:19:39.052Z",
     "category": "Software Development",
     "locations": [
       "Sweden"
@@ -9434,7 +9502,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.547Z",
+    "last_seen": "2026-12-13T12:19:39.051Z",
     "category": "Software Development",
     "locations": [
       "Poland"
@@ -9495,7 +9563,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.548Z",
+    "last_seen": "2026-12-13T12:19:39.052Z",
     "category": "Software Development",
     "locations": [
       "United States"
@@ -9556,7 +9624,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.048Z",
     "category": "Software Development",
     "locations": [
       "Ireland"
@@ -9615,7 +9683,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.542Z",
+    "last_seen": "2026-12-13T12:19:39.047Z",
     "category": "Software Development",
     "locations": [
       "United States"
@@ -9674,7 +9742,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.540Z",
+    "last_seen": "2026-12-13T12:19:39.046Z",
     "category": "Software Development",
     "locations": [
       "Poland"
@@ -9735,7 +9803,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -9796,7 +9864,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.545Z",
+    "last_seen": "2026-12-13T12:19:39.050Z",
     "category": "Software Development",
     "locations": [
       "Austria"
@@ -9857,7 +9925,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.546Z",
+    "last_seen": "2026-12-13T12:19:39.050Z",
     "category": "Software Development",
     "locations": [
       "Ireland"
@@ -9918,7 +9986,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.547Z",
+    "last_seen": "2026-12-13T12:19:39.051Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -9979,7 +10047,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.531Z",
+    "last_seen": "2026-12-13T12:19:39.037Z",
     "category": "Software Development",
     "locations": [
       "Austria"
@@ -10040,7 +10108,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.542Z",
+    "last_seen": "2026-12-13T12:19:39.047Z",
     "category": "Software Development",
     "locations": [
       "Sweden"
@@ -10178,7 +10246,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.302Z",
+    "last_seen": "2026-12-13T12:19:33.461Z",
     "category": "Software Development",
     "locations": [
       "Republic of Ireland, Ireland"
@@ -10246,7 +10314,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.302Z",
+    "last_seen": "2026-12-13T12:19:33.461Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -10314,7 +10382,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.303Z",
+    "last_seen": "2026-12-13T12:19:33.462Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -10382,7 +10450,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.303Z",
+    "last_seen": "2026-12-13T12:19:33.462Z",
     "category": "Software Development",
     "locations": [
       "United Kingdom"
@@ -10450,7 +10518,7 @@
     "score": 85,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.032Z",
+    "last_seen": "2026-12-13T12:19:44.171Z",
     "category": "Software Development",
     "locations": [
       "Paris, France"
@@ -10526,7 +10594,7 @@
     "score": 35,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.766Z",
+    "last_seen": "2026-12-13T12:19:31.539Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -10596,7 +10664,7 @@
     "score": 82,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.032Z",
+    "last_seen": "2026-12-13T12:19:44.172Z",
     "category": "Software Development",
     "locations": [
       "Paris, France"
@@ -10662,7 +10730,7 @@
     "score": 85,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.033Z",
+    "last_seen": "2026-12-13T12:19:44.172Z",
     "category": "Software Development",
     "locations": [
       "London, United Kingdom"
@@ -10739,7 +10807,7 @@
     "score": 85,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.469Z",
+    "last_seen": "2026-12-13T12:19:58.268Z",
     "category": "Software Development",
     "locations": [
       "US, Remote"
@@ -10893,7 +10961,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.304Z",
+    "last_seen": "2026-12-13T12:19:33.463Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -10967,7 +11035,7 @@
     "score": 65,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.305Z",
+    "last_seen": "2026-12-13T12:19:33.463Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -11041,7 +11109,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.304Z",
+    "last_seen": "2026-12-13T12:19:33.463Z",
     "category": "Software Development",
     "locations": [
       "Dublin, Ireland"
@@ -11186,7 +11254,7 @@
     "score": 68,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.674Z",
+    "last_seen": "2026-12-13T12:19:59.767Z",
     "category": "Software Development",
     "locations": [
       "Milan, Italy"
@@ -11485,7 +11553,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.454Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain"
@@ -11709,7 +11777,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.348Z",
+    "last_seen": "2026-12-13T12:19:38.240Z",
     "category": "Software Development",
     "locations": [
       "Nantes, France"
@@ -11781,7 +11849,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.418Z",
+    "last_seen": "2026-12-13T12:20:37.669Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -11857,7 +11925,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.417Z",
+    "last_seen": "2026-12-13T12:20:37.668Z",
     "category": "Software Development",
     "locations": [
       "Portugal"
@@ -11934,7 +12002,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:53.011Z",
+    "last_seen": "2026-12-13T12:19:26.290Z",
     "category": "Data and Analytics",
     "locations": [
       "Milan, Italy"
@@ -12012,7 +12080,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.313Z",
+    "last_seen": "2026-12-13T12:19:43.377Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12089,7 +12157,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.349Z",
+    "last_seen": "2026-12-13T12:19:38.240Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12226,7 +12294,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.454Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Data and Analytics",
     "locations": [
       "Granada, Spain",
@@ -12303,7 +12371,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.015Z",
+    "last_seen": "2026-12-13T12:19:31.870Z",
     "category": "Information Technology",
     "locations": [
       "Barcelona, Spain"
@@ -12379,7 +12447,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.349Z",
+    "last_seen": "2026-12-13T12:19:38.240Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12448,7 +12516,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.468Z",
+    "last_seen": "2026-12-13T12:19:58.265Z",
     "category": "Software Development",
     "locations": [
       "US, Remote"
@@ -12524,7 +12592,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.446Z",
+    "last_seen": "2026-12-13T12:19:44.031Z",
     "category": "Software Development",
     "locations": [
       "Sevilla, Spain"
@@ -12601,7 +12669,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.446Z",
+    "last_seen": "2026-12-13T12:19:44.031Z",
     "category": "Software Development",
     "locations": [
       "Palma, ES"
@@ -12678,7 +12746,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:45.922Z",
+    "last_seen": "2026-12-13T12:20:40.257Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12755,7 +12823,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.446Z",
+    "last_seen": "2026-12-13T12:19:44.031Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12832,7 +12900,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.446Z",
+    "last_seen": "2026-12-13T12:19:44.031Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -12906,7 +12974,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.476Z",
+    "last_seen": "2026-12-13T12:19:58.198Z",
     "category": "Information Technology",
     "locations": [
       "Barcelona, Spain"
@@ -13133,7 +13201,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.768Z",
+    "last_seen": "2026-12-13T12:19:31.545Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -13200,7 +13268,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.071Z",
+    "last_seen": "2026-12-13T12:19:30.976Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -13272,7 +13340,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.769Z",
+    "last_seen": "2026-12-13T12:19:31.547Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -13338,7 +13406,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.901Z",
+    "last_seen": "2026-12-13T12:19:34.516Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -13405,7 +13473,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.901Z",
+    "last_seen": "2026-12-13T12:19:34.516Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -13461,7 +13529,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.309Z",
+    "last_seen": "2026-12-13T12:19:33.753Z",
     "category": "Software Development",
     "locations": [
       "Munich, Germany",
@@ -13535,7 +13603,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.015Z",
+    "last_seen": "2026-12-13T12:19:31.870Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -13606,7 +13674,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.455Z",
+    "last_seen": "2026-12-13T12:19:45.720Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain"
@@ -13671,7 +13739,7 @@
     "score": 32,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.349Z",
+    "last_seen": "2026-12-13T12:19:38.240Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -13735,7 +13803,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:10.513Z",
+    "last_seen": "2026-12-13T12:19:53.240Z",
     "category": "Information Technology",
     "locations": [
       "Málaga, Spain"
@@ -14043,7 +14111,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.447Z",
+    "last_seen": "2026-12-13T12:19:44.031Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -14106,7 +14174,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.917Z",
+    "last_seen": "2026-12-13T12:19:34.415Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain",
@@ -14179,7 +14247,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.878Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Cork, Ireland"
@@ -14247,7 +14315,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.878Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Dublin, Ireland"
@@ -14340,7 +14408,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Atlanta, United States"
@@ -14408,7 +14476,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Dallas, United States"
@@ -14476,7 +14544,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Boston, MA, United States"
@@ -14544,7 +14612,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Chicago, United States"
@@ -14612,7 +14680,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Austin, United States"
@@ -14680,7 +14748,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.506Z",
     "category": "Software Development",
     "locations": [
       "Seattle, United States"
@@ -14748,7 +14816,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.879Z",
+    "last_seen": "2026-12-13T12:19:50.507Z",
     "category": "Software Development",
     "locations": [
       "New York, NY, United States"
@@ -14889,7 +14957,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.447Z",
+    "last_seen": "2026-12-13T12:19:44.032Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -15164,76 +15232,6 @@
     "employer_class": "product"
   },
   {
-    "id": 216,
-    "external_id": "744000163696420",
-    "source": "smartrecruiters",
-    "company": "SIA",
-    "title": "Consultant Data Engineer - Google Cloud (GCP)",
-    "location": "Rotterdam, Amsterdam, , Netherlands",
-    "workplace_type": "Hybrid",
-    "employment_type": "Full-time",
-    "url": "https://jobs.smartrecruiters.com/sia/744000163696420",
-    "description": "The Data Science team is young, diverse and growing. As we are still relatively small you will be in the driver seat to shape its future. We have a flat structure and value the entrepreneurial spirit of our members: initiative is highly encouraged. We are also striving for well-being, diversity and knowledge-sharing inside the team, so that we all grow. As a Data engineer consultant you will be working on various client projects as well as on building our own Sia AI solutions, together with our French Data Engineering team: Google Cloud (GCP): Hands-on experience with Google Cloud computing, data, and AI/ML services, including cloud architecture, compute and storage, IAM, cost optimization, and Infrastructure as Code. Experience applying GCP to data engineering and/or machine learning workloads is required. Docker and Kubernetes: containerization & orchestration of applications, management of K8s clusters adapted to Data Science workloads Python programming: development of server-side tools (bulk data processing, REST API server, authentication, ...) CI/CD: managing the integration and ongoing deployment of our applications and internal platforms, supporting the deployment of Data Science projects at our clients' sites Data pipelines: development of ETL scripts in Big Data environments Infrastructures & Services adapted to Machine Learning: technology watch and implementation of solutions useful to Data Scientists in the learning and provision of their ML models.\n\n&#xa0;You hold a Master’s Degree with a strong quantitative component (e.g. Econometrics, Physics, Mathematics, Statistics, Quantitative Finance) You have 1-3 years of relevant experience in Data, DevOps, Cloud or Software Engineering. You have a good level in Python and have a solid foundation in other languages. You are familiar with at least one SQL DBMS (ideally PostgreSQL) and ideally noSQL (ideally MongoDB). Ideally, you are already familiar with at least one cloud services platform (GCP, AWS, Azure) with experience mixing different services within the same project. If not, you have a strong appetite to learn more about these topics. You are comfortable using Docker, automating CI/CD pipelines and have a strong appetite for gaining competence in Kubernetes if you do not yet have experience with this solution. You will be able to work in a DevOps culture, taking responsibility for the code lifecycle, from development to deployment and maintenance of applications (mastery of the Gitlab-CE ecosystem is a plus). You are also familiar with Infrastructure as Code concepts and tools (ideally Terraform). You are sensitive to security issues and have experience in implementing application protection solutions (certificate management, HTTPS security, OAuth2 authentication, credential management) You have a strong interest in data and AI-related topics, the ability to quickly build expertise in these areas, and you’re excited about helping our clients seize the opportunities they offer. You have excellent interpersonal and team working skills Excellent English and&#xa0;Dutch&#xa0;verbal and written skills are required.\n\nWe are unable to provide a work permit for this position &#xa0; Sia is an equal opportunity employer. All aspects of employment, including hiring, promotion, remuneration, or discipline, are based solely on performance, competence, conduct, or business needs.&#xa0;",
-    "posted_at": "2026-11-25T14:38:21.351Z",
-    "tags": null,
-    "verdict": "weak",
-    "reasoning": "This is a GCP-focused data engineering consultant role at SIA, and the candidate's profile is a much better match for Java/WebRatio enterprise application work than for cloud data engineering. The posting explicitly requires hands-on GCP experience across compute, storage, IAM, IaC and data/ML workloads, plus Docker/Kubernetes and Terraform — none of which appear on the CV. It also asks for 1-3 years of relevant experience, which is well below the candidate's 10+ years and signals a mid-level rather than senior position. The candidate's Python, SQL, CI/CD and LLM/agentic tooling experience are relevant touchpoints, and the Rotterdam/Amsterdam hybrid location fits the Netherlands rule, but the core cloud-data stack and the Dutch language requirement are significant gaps.",
-    "score": null,
-    "model": "deepseek-flash",
-    "applied_at": null,
-    "last_seen": "2026-12-10T10:57:00.147Z",
-    "category": "Data and Analytics",
-    "locations": [
-      "Rotterdam, Netherlands",
-      "Amsterdam, Netherlands"
-    ],
-    "extracted_workplace_type": "Hybrid",
-    "skills": [
-      "Google Cloud Platform",
-      "GCP",
-      "Docker",
-      "Kubernetes",
-      "Python",
-      "CI/CD",
-      "ETL",
-      "Big Data",
-      "SQL",
-      "PostgreSQL",
-      "NoSQL",
-      "MongoDB",
-      "AWS",
-      "Azure",
-      "Terraform",
-      "Infrastructure as Code",
-      "GitLab",
-      "OAuth2",
-      "REST API"
-    ],
-    "experience_min_years": 1,
-    "salary_min": null,
-    "salary_max": null,
-    "salary_currency": null,
-    "salary_frequency": null,
-    "language": "en",
-    "employer_type": "Internal",
-    "eligibility": {
-      "remote_scope": null,
-      "requires_work_authorization": true,
-      "visa_sponsorship": false,
-      "required_languages": [
-        "nl"
-      ],
-      "seniority": null
-    },
-    "extraction_model": "deepseek-flash",
-    "first_seen": "2026-11-25T15:19:10.620Z",
-    "thin_description": false,
-    "group_key": "61ac0e5a5c8c9879",
-    "group_lead": false,
-    "logo": null,
-    "employer_class": "consultancy"
-  },
-  {
     "id": 217,
     "external_id": "744000163699850",
     "source": "smartrecruiters",
@@ -15251,7 +15249,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.687Z",
+    "last_seen": "2026-12-13T12:19:33.681Z",
     "category": "Software Development",
     "locations": [
       "Maastricht, Netherlands"
@@ -15407,7 +15405,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.880Z",
+    "last_seen": "2026-12-13T12:19:50.507Z",
     "category": "Software Development",
     "locations": [
       "Warsaw, Poland"
@@ -15472,7 +15470,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.880Z",
+    "last_seen": "2026-12-13T12:19:50.507Z",
     "category": "Software Development",
     "locations": [
       "Bucharest, Romania"
@@ -15545,7 +15543,7 @@
     "score": 42,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.302Z",
+    "last_seen": "2026-12-13T12:19:31.108Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -15771,7 +15769,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.901Z",
+    "last_seen": "2026-12-13T12:19:34.516Z",
     "category": "Software Development",
     "locations": [
       "Munich, Germany"
@@ -15839,7 +15837,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.663Z",
+    "last_seen": "2026-12-13T12:20:38.145Z",
     "category": "Software Development",
     "locations": [
       "Estonia"
@@ -15912,7 +15910,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:55.493Z",
+    "last_seen": "2026-12-13T12:19:29.441Z",
     "category": "Software Development",
     "locations": [
       "United States",
@@ -16067,7 +16065,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.423Z",
+    "last_seen": "2026-12-13T12:19:59.443Z",
     "category": "Software Development",
     "locations": [
       "Riga, Latvia"
@@ -16135,7 +16133,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.423Z",
+    "last_seen": "2026-12-13T12:19:59.443Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -16219,7 +16217,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.423Z",
+    "last_seen": "2026-12-13T12:19:59.444Z",
     "category": "Software Development",
     "locations": [
       "Sofia, Bulgaria"
@@ -16286,7 +16284,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.424Z",
+    "last_seen": "2026-12-13T12:19:59.444Z",
     "category": "Software Development",
     "locations": [
       "Prague, Czechia"
@@ -16354,7 +16352,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.424Z",
+    "last_seen": "2026-12-13T12:19:59.444Z",
     "category": "Software Development",
     "locations": [
       "Poznań, Poland"
@@ -16487,7 +16485,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.447Z",
+    "last_seen": "2026-12-13T12:19:44.032Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -16561,7 +16559,7 @@
     "score": 62,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.447Z",
+    "last_seen": "2026-12-13T12:19:44.032Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -16638,7 +16636,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:00.616Z",
+    "last_seen": "2026-12-13T12:19:35.186Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -16704,7 +16702,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.410Z",
+    "last_seen": "2026-12-13T12:19:39.419Z",
     "category": "Software Development",
     "locations": [
       "Valencia, Spain"
@@ -16779,7 +16777,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.921Z",
+    "last_seen": "2026-12-13T12:19:40.868Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -16848,7 +16846,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.674Z",
+    "last_seen": "2026-12-13T12:19:59.767Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -16923,7 +16921,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.674Z",
+    "last_seen": "2026-12-13T12:19:59.767Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -16993,7 +16991,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.468Z",
+    "last_seen": "2026-12-13T12:19:58.265Z",
     "category": "Software Development",
     "locations": [
       "US, Remote"
@@ -17070,7 +17068,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.016Z",
+    "last_seen": "2026-12-13T12:19:31.871Z",
     "category": "Data and Analytics",
     "locations": [
       "Lisboa, Portugal"
@@ -17135,7 +17133,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:11.131Z",
+    "last_seen": "2026-12-13T12:19:53.942Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -17214,7 +17212,7 @@
     "score": null,
     "model": "deepseek/deepseek-v4-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.625Z",
+    "last_seen": "2026-12-13T12:19:39.360Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -17281,7 +17279,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.745Z",
+    "last_seen": "2026-12-13T12:20:39.864Z",
     "category": "Software Development",
     "locations": [
       "Valencia, Spain"
@@ -17342,7 +17340,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.745Z",
+    "last_seen": "2026-12-13T12:20:39.863Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -17496,7 +17494,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:53.206Z",
+    "last_seen": "2026-12-13T12:19:26.654Z",
     "category": "Software Development",
     "locations": [
       "Italy"
@@ -17563,7 +17561,7 @@
     "score": 94,
     "model": "deepseek/deepseek-v4-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:58.815Z",
+    "last_seen": "2026-12-13T12:19:33.425Z",
     "category": "Software Development",
     "locations": [
       "Remote, Spain"
@@ -17633,7 +17631,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.476Z",
+    "last_seen": "2026-12-13T12:19:58.198Z",
     "category": "Engineering",
     "locations": [
       "Barcelona, Spain"
@@ -17710,7 +17708,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.675Z",
+    "last_seen": "2026-12-13T12:19:59.767Z",
     "category": "Software Development",
     "locations": [
       "Lausanne, Switzerland"
@@ -17786,7 +17784,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.884Z",
+    "last_seen": "2026-12-13T12:19:50.509Z",
     "category": "Software Development",
     "locations": [
       "New York, NY, United States"
@@ -17862,7 +17860,7 @@
     "score": null,
     "model": "deepseek/deepseek-v4-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.766Z",
+    "last_seen": "2026-12-13T12:19:31.539Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -17934,7 +17932,7 @@
     "score": null,
     "model": "deepseek/deepseek-v4-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.767Z",
+    "last_seen": "2026-12-13T12:19:31.544Z",
     "category": "Engineering",
     "locations": [
       "Spain"
@@ -18077,7 +18075,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.770Z",
+    "last_seen": "2026-12-13T12:19:31.548Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -18149,7 +18147,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.410Z",
+    "last_seen": "2026-12-13T12:19:39.418Z",
     "category": "Other",
     "locations": [
       "Valencia, Spain"
@@ -18221,7 +18219,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:55.403Z",
+    "last_seen": "2026-12-13T12:19:29.414Z",
     "category": "Data and Analytics",
     "locations": [
       "Netherlands, Netherlands"
@@ -18295,7 +18293,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:08.885Z",
+    "last_seen": "2026-12-13T12:19:50.510Z",
     "category": "Software Development",
     "locations": [
       "New York, NY, United States"
@@ -18372,7 +18370,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:04.125Z",
+    "last_seen": "2026-12-13T12:19:42.879Z",
     "category": "Software Development",
     "locations": [
       "Amersfoort, Netherlands"
@@ -18447,7 +18445,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.921Z",
+    "last_seen": "2026-12-13T12:19:40.868Z",
     "category": "Data and Analytics",
     "locations": [
       "Amsterdam, Netherlands"
@@ -18583,7 +18581,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.452Z",
+    "last_seen": "2026-12-13T12:20:37.699Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -18656,7 +18654,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.928Z",
+    "last_seen": "2026-12-13T12:19:32.676Z",
     "category": "Software Development",
     "locations": [
       "Brazil",
@@ -18732,7 +18730,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.455Z",
+    "last_seen": "2026-12-13T12:19:45.721Z",
     "category": "Software Development",
     "locations": [
       "A Coruña, Spain",
@@ -18816,7 +18814,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.455Z",
+    "last_seen": "2026-12-13T12:19:45.721Z",
     "category": "Information Technology",
     "locations": [
       "A Coruña, Spain",
@@ -18900,7 +18898,7 @@
     "score": 66,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.647Z",
+    "last_seen": "2026-12-13T12:19:31.296Z",
     "category": "Software Development",
     "locations": [
       "Lecce, Italy"
@@ -18974,7 +18972,7 @@
     "score": 32,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.181Z",
+    "last_seen": "2026-12-13T12:19:31.856Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -19045,7 +19043,7 @@
     "score": 32,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.180Z",
+    "last_seen": "2026-12-13T12:19:31.856Z",
     "category": "Software Development",
     "locations": [
       "Remote Netherlands"
@@ -19116,7 +19114,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.674Z",
+    "last_seen": "2026-12-13T12:19:59.766Z",
     "category": "Software Development",
     "locations": [
       "Amsterdam, Netherlands"
@@ -19344,7 +19342,7 @@
     "score": 30,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.181Z",
+    "last_seen": "2026-12-13T12:19:31.857Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -19415,7 +19413,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.469Z",
+    "last_seen": "2026-12-13T12:19:58.268Z",
     "category": "Software Development",
     "locations": [
       "US, Remote"
@@ -19491,7 +19489,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:05.034Z",
+    "last_seen": "2026-12-13T12:19:44.173Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -19568,7 +19566,7 @@
     "score": 32,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.178Z",
+    "last_seen": "2026-12-13T12:19:31.853Z",
     "category": "Software Development",
     "locations": [
       "Remote Netherlands"
@@ -19639,7 +19637,7 @@
     "score": 30,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.178Z",
+    "last_seen": "2026-12-13T12:19:31.854Z",
     "category": "Software Development",
     "locations": [
       "Germany"
@@ -19785,7 +19783,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.455Z",
+    "last_seen": "2026-12-13T12:19:45.721Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -19862,7 +19860,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.353Z",
+    "last_seen": "2026-12-13T12:19:38.243Z",
     "category": "Software Development",
     "locations": [
       "Nieuwegein, Netherlands"
@@ -19939,7 +19937,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": "2026-11-18T12:18:31.286Z",
-    "last_seen": "2026-12-13T09:18:58.818Z",
+    "last_seen": "2026-12-13T12:19:33.427Z",
     "category": "Software Development",
     "locations": [
       "Remote, Spain"
@@ -20085,7 +20083,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.581Z",
+    "last_seen": "2026-12-13T12:20:38.192Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain",
@@ -20158,7 +20156,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:15.424Z",
+    "last_seen": "2026-12-13T12:19:59.444Z",
     "category": "Software Development",
     "locations": [
       "Raleigh, United States"
@@ -20235,7 +20233,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:00.516Z",
+    "last_seen": "2026-12-13T12:19:35.126Z",
     "category": "Software Development",
     "locations": [
       "Denmark",
@@ -20449,7 +20447,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.455Z",
+    "last_seen": "2026-12-13T12:19:45.721Z",
     "category": "Data and Analytics",
     "locations": [
       "Granada, Spain"
@@ -20520,7 +20518,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:45.456Z",
+    "last_seen": "2026-12-13T12:20:38.224Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -20576,7 +20574,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:45.716Z",
+    "last_seen": "2026-12-13T12:20:39.328Z",
     "category": "Software Development",
     "locations": [
       "Hamburg, Germany",
@@ -20646,7 +20644,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.016Z",
+    "last_seen": "2026-12-13T12:19:31.871Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -20722,7 +20720,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.016Z",
+    "last_seen": "2026-12-13T12:19:31.871Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -20799,7 +20797,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.016Z",
+    "last_seen": "2026-12-13T12:19:31.871Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -20875,7 +20873,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.902Z",
+    "last_seen": "2026-12-13T12:19:34.516Z",
     "category": "Information Technology",
     "locations": [
       "France"
@@ -20937,7 +20935,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.901Z",
+    "last_seen": "2026-12-13T12:19:34.516Z",
     "category": "Information Technology",
     "locations": [
       "Remote, Spain"
@@ -21012,7 +21010,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:14.339Z",
+    "last_seen": "2026-12-13T12:19:57.662Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -21078,7 +21076,7 @@
     "score": 86,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.301Z",
+    "last_seen": "2026-12-13T12:20:39.693Z",
     "category": "Software Development",
     "locations": [
       "Tutzing, Germany",
@@ -21151,7 +21149,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:07.456Z",
+    "last_seen": "2026-12-13T12:19:45.721Z",
     "category": "Software Development",
     "locations": [
       "Granada, Spain"
@@ -21219,7 +21217,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:57.929Z",
+    "last_seen": "2026-12-13T12:19:32.677Z",
     "category": "Software Development",
     "locations": [
       "United Kingdom",
@@ -21293,7 +21291,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:44.540Z",
+    "last_seen": "2026-12-13T12:20:37.795Z",
     "category": "Software Development",
     "locations": [
       "Bulgaria",
@@ -21521,7 +21519,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:00.517Z",
+    "last_seen": "2026-12-13T12:19:35.126Z",
     "category": "Information Technology",
     "locations": [
       "London, United Kingdom",
@@ -23060,7 +23058,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.523Z",
+    "last_seen": "2026-12-13T12:19:39.030Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23129,7 +23127,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.525Z",
+    "last_seen": "2026-12-13T12:19:39.032Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -23197,7 +23195,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.509Z",
+    "last_seen": "2026-12-13T12:19:39.019Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23265,7 +23263,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.505Z",
+    "last_seen": "2026-12-13T12:19:39.016Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -23333,7 +23331,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.511Z",
+    "last_seen": "2026-12-13T12:19:39.021Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23400,7 +23398,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.513Z",
+    "last_seen": "2026-12-13T12:19:39.022Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -23467,7 +23465,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.522Z",
+    "last_seen": "2026-12-13T12:19:39.029Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23532,7 +23530,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.541Z",
+    "last_seen": "2026-12-13T12:19:39.046Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23598,7 +23596,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.526Z",
+    "last_seen": "2026-12-13T12:19:39.032Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23663,7 +23661,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.530Z",
+    "last_seen": "2026-12-13T12:19:39.035Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23731,7 +23729,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.514Z",
+    "last_seen": "2026-12-13T12:19:39.023Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -23799,7 +23797,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.521Z",
+    "last_seen": "2026-12-13T12:19:39.028Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -23867,7 +23865,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.519Z",
+    "last_seen": "2026-12-13T12:19:39.027Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -23935,7 +23933,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.518Z",
+    "last_seen": "2026-12-13T12:19:39.027Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24003,7 +24001,7 @@
     "score": 40,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.506Z",
+    "last_seen": "2026-12-13T12:19:39.018Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -24070,7 +24068,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.502Z",
+    "last_seen": "2026-12-13T12:19:39.010Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24138,7 +24136,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.500Z",
+    "last_seen": "2026-12-13T12:19:39.008Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -24205,7 +24203,7 @@
     "score": 92,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.502Z",
+    "last_seen": "2026-12-13T12:19:39.011Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24272,7 +24270,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.504Z",
+    "last_seen": "2026-12-13T12:19:39.012Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24338,7 +24336,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.509Z",
+    "last_seen": "2026-12-13T12:19:39.020Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -24405,7 +24403,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.518Z",
+    "last_seen": "2026-12-13T12:19:39.026Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -24476,7 +24474,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.502Z",
+    "last_seen": "2026-12-13T12:19:39.010Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24551,7 +24549,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.514Z",
+    "last_seen": "2026-12-13T12:19:39.023Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -24618,7 +24616,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.517Z",
+    "last_seen": "2026-12-13T12:19:39.026Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -24873,80 +24871,6 @@
     "group_first_posted": "2026-11-10T15:16:32.743Z",
     "reappeared": 0,
     "logo": "emburse.com.png",
-    "employer_class": "product"
-  },
-  {
-    "id": 352,
-    "external_id": "4959743101",
-    "source": "greenhouse",
-    "company": "Vinted",
-    "title": "Senior Site Reliability Engineer, Persistence",
-    "location": "Amsterdam, Netherlands",
-    "workplace_type": null,
-    "employment_type": null,
-    "url": "https://careers.vinted.com/jobs/4959743101?gh_jid=4959743101",
-    "description": "<div class=\"content-intro\"><h2><strong>Brief info about Vinted&nbsp;</strong></h2> <p data-renderer-start-pos=\"1\"><span data-sheets-root=\"1\">Our mission is to make second-hand the first choice, and we're looking for people who want to help us get there. Every day, we work together to help our members buy and sell pre-loved clothing and lifestyle items, giving each piece a second life – or even a third. <br>The Vinted Group is made up of three business units that support this mission:<br><br><strong><a href=\"https://careers.vinted.com/marketplace\" target=\"_blank\">Vinted Marketplace</a></strong> is Europe’s leading platform for second-hand fashion and a go-to destination for all kinds of pre-loved items, with a growing range of categories. Our platform connects millions of members across 20+ markets, helping great items find a new life.<br><br><a href=\"https://careers.vinted.com/vintedgo\" target=\"_blank\"><strong>Vinted Go</strong></a> enhances the shipping experience with a vast network of over 500,000 pick-up and drop-off points, partnering with more than 60 carriers across Europe, with added services like item verification for peace of mind on high-value pieces.<br><br><a href=\"https://careers.vinted.com/vintedpay\" target=\"_blank\"><strong>Vinted Pay</strong></a> is the newest part of the Vinted Group, dedicated to bringing secure, reliable payments to buyers and sellers across Europe. Seamlessly integrated into the Vinted app, it helps keep every transaction safe, efficient, and easy for our members.<br><br>Founded in 2008 in Lithuania, Vinted began as a way for friends to find new homes for clothes they no longer needed. In 2019, we became Lithuania's first unicorn! Today, our headquarters remain in Vilnius, and we've grown with offices across Europe, supported by a team of over 2,000 people.&nbsp;</span></p></div><h2><strong>Information about the position&nbsp;</strong></h2> <p>As a Senior Site Reliability Engineer II on the Kafka team, you'll build and operate the software and infrastructure behind one of Vinted's busiest platforms. The Kafka platform spans multiple data centers and regions across the EU and US, 1000+ Kafka brokers across multiple clusters.</p> <p>You'll develop Kafka as a managed service, automation and client libraries, primarily using Go, Ruby and Java. You'll take ownership of solutions throughout their lifecycle: from technical design and implementation to deployment and production operation, and help shape the team's technical direction.</p> <p>This role balances systems design, backend development, infrastructure setup maintenance, and operations. It suits an experienced, hands-on engineer who wants to work on large-scale infrastructure.</p> <h2><strong>In this position, you’ll&nbsp;</strong></h2> <ul> <li>Design and develop managed services and automation for the Kafka platform.</li> <li>Build and operate reliable, scalable services on both bare metal and Kubernetes.</li> <li>Lead technical initiatives from design to production, solving complex software and infrastructure problems along the way.</li> <li>Lead high-impact, complex, multi-datacenter projects (e.g., cross-region replication topologies, storage lifecycle management).</li> <li>Work with Compute/Kubernetes, Production Engineering, Hardware Operations, and Product teams to deliver seamless Kafka APIs and client integrations.</li> <li>Partner closely with the Staff Engineer and Engineering Manager to define the architectural roadmap for our infrastructure across multiple continents.</li> <li>Define and own SLIs, SLOs, and error budgets for our Kafka fleet, while overseeing the health, performance, and maintenance of our clusters.</li> <li>Tackle the realities of running high-throughput, multi-datacenter infrastructure - optimizing systems for resilience, low latency, and efficient resource utilization.</li> <li>Participate in the on-call rotation, currently once every five to seven weeks.</li> <li>Key Tech Stack: Storage: Ceph (RGW, RADOS) (tiered storage) with S3 API, Kubernetes persistent volumes, physical disks;&nbsp;Languages &amp; Services: Go, Ruby, Java;&nbsp;Platform &amp; Infra: Bare-metal Linux, Kubernetes, Docker, ArgoCD, Chef;&nbsp;Observability: Prometheus, Grafana, Kibana, Datadog.</li> </ul> <h2><strong>About you&nbsp;</strong></h2> <ul> <li>Have strong backend software engineering and system design skills, ideally with production experience in Go; experience with other backend languages is also welcome.</li> <li>Have hands-on experience deploying, operating, and troubleshooting services on bare metal and Kubernetes.</li> <li>Designed and maintained distributed systems throughout their production lifecycle.</li> <li>Understand reliability, scalability, monitoring, safe deployments, and failure recovery.</li> <li>Have infrastructure operations or site reliability experience, or are motivated to develop these skills and participate in on-call.</li> <li>Communicate technical decisions clearly, collaborate effectively across teams, and have excellent written and spoken English.</li> </ul> <h2><strong>Work perks&nbsp; </strong></h2> <ul> <li>The opportunity to benefit from our share options programme</li> <li>25 days of paid annual leave</li> <li>Newest MacBook models</li> <li>Confidential Employee Assistance Program (EAP) for you and your family</li> <li>Frequent team-building events</li> <li>Home office support: we provide IT workstation equipment and a personal budget of up to €540 for home workplace furniture</li> <li>A daily lunch allowance</li> <li>Company bike leasing scheme</li> <li>Monthly budget for a flexible benefits platform</li> <li>Collective Defined Contribution Pension plan</li> <li>A personal monthly budget for shopping on Vinted</li> <li>An NS mobility card</li> <li>A dog-friendly office</li> </ul> <h2><strong>Working at Vinted&nbsp;</strong></h2> <p><strong>Workation policy</strong></p> <p>Better balance holidays with workdays by working remotely! Up to 90 days per year in the EU, of these, 21 days can be spent globally. For non-EU citizens, it's 21 days worldwide. This can be combined with time off for vacation or personal time.</p> <p><strong>Individual learning budget</strong></p> <p>Each year, you’ll be given a learning budget (starting at €3,000), and a total of up to 10 working days over a 2-year period to support your personal and professional development.</p> <p><strong>Hybrid work</strong></p> <p>Our hybrid model, with 2 recommended office days a week, gives you and your team the flexibility to decide if and when you want to work from home, and when to catch up in person.</p> <p><strong>Equal opportunity</strong></p> <p>We welcome applications from everybody, regardless of your background, identity, or life experiences. Job openings come with guides, not checklists. If you’re excited about a role, but don’t identify with every point in the ‘About you’ section, apply anyway – you might still be the perfect match!</p><div class=\"content-pay-transparency\"><div class=\"pay-input\"><div class=\"title\">The annual gross salary range for this position excluding 8% holiday pay is:</div><div class=\"pay-range\"><span>€98.200</span><span class=\"divider\">&mdash;</span><span>€132.800 EUR</span></div></div></div>",
-    "posted_at": "2026-11-10T12:13:27.000Z",
-    "tags": null,
-    "verdict": "weak",
-    "reasoning": "This is a Senior SRE role on Vinted's Kafka persistence team, and the core requirements — Go, Kubernetes, bare-metal Linux, Ceph/S3 storage, distributed systems operations, SLIs/SLOs and on-call — are largely absent from Asjon's profile. His ten years are in WebRatio model-driven development, Java/REST/SOAP integration, SQL/PLSQL and CI/CD at Rabobank; he has DevOps pipeline ownership but not infrastructure reliability engineering at the scale described (1000+ Kafka brokers, multi-datacenter). The location (Amsterdam) and pay (€98,200–€132,800) both satisfy his constraints, and his Java background and fintech experience are relevant, but the technical center of gravity is Kafka/Go/Kubernetes operations, which he would be stretching into significantly. It is a tangentially related role rather than a realistic near-term fit.",
-    "score": null,
-    "model": null,
-    "applied_at": null,
-    "last_seen": "2026-12-10T11:57:20.817Z",
-    "category": "Software Development",
-    "locations": [
-      "Amsterdam, Netherlands"
-    ],
-    "extracted_workplace_type": "Hybrid",
-    "skills": [
-      "Go",
-      "Ruby",
-      "Java",
-      "Kubernetes",
-      "Docker",
-      "ArgoCD",
-      "Chef",
-      "Ceph",
-      "Prometheus",
-      "Grafana",
-      "Kibana",
-      "Datadog",
-      "Bare-metal Linux",
-      "Kafka",
-      "S3 API",
-      "Distributed Systems",
-      "Site Reliability Engineering"
-    ],
-    "experience_min_years": null,
-    "salary_min": 98200,
-    "salary_max": 132800,
-    "salary_currency": "EUR",
-    "salary_frequency": "Yearly",
-    "language": "en",
-    "employer_type": "Internal",
-    "eligibility": {
-      "remote_scope": null,
-      "requires_work_authorization": null,
-      "visa_sponsorship": null,
-      "required_languages": [],
-      "seniority": "senior"
-    },
-    "extraction_model": "deepseek-flash",
-    "first_seen": "2026-11-30T14:57:46.543Z",
-    "thin_description": false,
-    "group_key": "274405f7b19bf591",
-    "group_lead": true,
-    "group_locations": [
-      "Amsterdam, Netherlands"
-    ],
-    "group_members": [
-      "greenhouse-4959743101"
-    ],
-    "repost_count": 0,
-    "group_first_posted": "2026-11-10T12:13:27.000Z",
-    "reappeared": 0,
-    "logo": "vinted.com.png",
     "employer_class": "product"
   },
   {
@@ -25385,7 +25309,7 @@
     "score": null,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:52.928Z",
+    "last_seen": "2026-12-13T12:19:26.216Z",
     "category": "Engineering",
     "locations": [
       "Milan, Italy"
@@ -25458,7 +25382,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.537Z",
+    "last_seen": "2026-12-13T12:19:39.044Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -25519,7 +25443,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.542Z",
+    "last_seen": "2026-12-13T12:19:39.047Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -25605,7 +25529,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.545Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -25690,7 +25614,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.544Z",
+    "last_seen": "2026-12-13T12:19:39.049Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -25749,7 +25673,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.548Z",
+    "last_seen": "2026-12-13T12:19:39.052Z",
     "category": "Software Development",
     "locations": [
       "Spain"
@@ -25833,7 +25757,7 @@
     "score": 94,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:02.547Z",
+    "last_seen": "2026-12-13T12:19:39.051Z",
     "category": "Software Development",
     "locations": [
       "Netherlands"
@@ -26038,7 +25962,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:59.974Z",
+    "last_seen": "2026-12-13T12:19:34.509Z",
     "category": "Software Development",
     "locations": [
       "Valencia, Spain"
@@ -26173,7 +26097,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:40.617Z",
+    "last_seen": "2026-12-13T12:20:32.515Z",
     "category": "Engineering",
     "locations": [
       "'s-Hertogenbosch, Netherlands"
@@ -26238,7 +26162,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:19.878Z",
+    "last_seen": "2026-12-13T12:20:04.675Z",
     "category": "Software Development",
     "locations": [
       "Utrecht, Netherlands"
@@ -26309,7 +26233,7 @@
     "score": 66,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:19.877Z",
+    "last_seen": "2026-12-13T12:20:04.674Z",
     "category": "Software Development",
     "locations": [
       "Utrecht, Netherlands"
@@ -26374,7 +26298,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:19.877Z",
+    "last_seen": "2026-12-13T12:20:04.674Z",
     "category": "Software Development",
     "locations": [
       "Düsseldorf, Germany"
@@ -26435,7 +26359,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:19.877Z",
+    "last_seen": "2026-12-13T12:20:04.674Z",
     "category": "Software Development",
     "locations": [
       "Hamburg, Germany"
@@ -26506,7 +26430,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:19.877Z",
+    "last_seen": "2026-12-13T12:20:04.674Z",
     "category": "Software Development",
     "locations": [
       "Utrecht, Netherlands"
@@ -26583,7 +26507,7 @@
     "score": 88,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:18.253Z",
+    "last_seen": "2026-12-13T12:20:03.212Z",
     "category": "Software Development",
     "locations": [
       "London, United Kingdom"
@@ -26732,7 +26656,7 @@
     "score": 38,
     "model": "deepseek-flash",
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.153Z",
+    "last_seen": "2026-12-13T12:20:31.528Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -26807,7 +26731,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:36.775Z",
+    "last_seen": "2026-12-13T12:20:27.709Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -26882,7 +26806,7 @@
     "score": 30,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.145Z",
+    "last_seen": "2026-12-13T12:20:38.011Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -26959,7 +26883,7 @@
     "score": 35,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:36.779Z",
+    "last_seen": "2026-12-13T12:20:27.713Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -27027,7 +26951,7 @@
     "score": 35,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.287Z",
+    "last_seen": "2026-12-13T12:20:20.931Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -27178,7 +27102,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:56.076Z",
+    "last_seen": "2026-12-13T12:21:01.419Z",
     "category": "Data and Analytics",
     "locations": [
       "Utrecht, Netherlands"
@@ -27323,7 +27247,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:56.056Z",
+    "last_seen": "2026-12-13T12:21:01.402Z",
     "category": "Software Development",
     "locations": [
       "Assen, Netherlands"
@@ -27400,7 +27324,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:56.092Z",
+    "last_seen": "2026-12-13T12:21:01.433Z",
     "category": "Data and Analytics",
     "locations": [
       "Utrecht, Netherlands"
@@ -27545,7 +27469,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:56.054Z",
+    "last_seen": "2026-12-13T12:21:01.401Z",
     "category": "Software Development",
     "locations": [
       "Groningen, Netherlands"
@@ -27609,7 +27533,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:56.053Z",
+    "last_seen": "2026-12-13T12:21:01.399Z",
     "category": "Information Technology",
     "locations": [
       "Den Haag, Netherlands",
@@ -27762,7 +27686,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:43.935Z",
+    "last_seen": "2026-12-13T12:20:37.558Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -27839,7 +27763,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:50.137Z",
+    "last_seen": "2026-12-13T12:20:49.028Z",
     "category": "Software Development",
     "locations": [
       "Malaga, Spain"
@@ -27904,7 +27828,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:50.134Z",
+    "last_seen": "2026-12-13T12:20:49.025Z",
     "category": "Engineering",
     "locations": [
       "Malaga, Spain"
@@ -29047,7 +28971,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:48.836Z",
+    "last_seen": "2026-12-13T12:20:42.387Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -29273,7 +29197,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:40.623Z",
+    "last_seen": "2026-12-13T12:20:32.518Z",
     "category": "Software Development",
     "locations": [
       "'s-Hertogenbosch, Netherlands"
@@ -29343,7 +29267,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.148Z",
+    "last_seen": "2026-12-13T12:20:38.013Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -29420,7 +29344,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.151Z",
+    "last_seen": "2026-12-13T12:20:38.016Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -29496,7 +29420,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.149Z",
+    "last_seen": "2026-12-13T12:20:38.014Z",
     "category": "Engineering",
     "locations": [
       "Madrid, Spain"
@@ -29573,7 +29497,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.146Z",
+    "last_seen": "2026-12-13T12:20:38.012Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -29648,7 +29572,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.148Z",
+    "last_seen": "2026-12-13T12:20:38.014Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -29723,7 +29647,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.152Z",
+    "last_seen": "2026-12-13T12:20:38.017Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -29800,7 +29724,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.147Z",
+    "last_seen": "2026-12-13T12:20:38.013Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -29877,7 +29801,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.147Z",
+    "last_seen": "2026-12-13T12:20:38.013Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -29954,7 +29878,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.152Z",
+    "last_seen": "2026-12-13T12:20:38.016Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -30031,7 +29955,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.149Z",
+    "last_seen": "2026-12-13T12:20:38.015Z",
     "category": "Software Development",
     "locations": [
       "ES"
@@ -30102,7 +30026,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:46.148Z",
+    "last_seen": "2026-12-13T12:20:38.014Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30256,7 +30180,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:40.639Z",
+    "last_seen": "2026-12-13T12:20:31.544Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -30412,7 +30336,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.156Z",
+    "last_seen": "2026-12-13T12:20:31.530Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30482,7 +30406,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.155Z",
+    "last_seen": "2026-12-13T12:20:31.529Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30559,7 +30483,7 @@
     "score": 42,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.155Z",
+    "last_seen": "2026-12-13T12:20:31.529Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30636,7 +30560,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.155Z",
+    "last_seen": "2026-12-13T12:20:31.529Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30713,7 +30637,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.154Z",
+    "last_seen": "2026-12-13T12:20:31.528Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30788,7 +30712,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:41.156Z",
+    "last_seen": "2026-12-13T12:20:31.530Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30861,7 +30785,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:36.777Z",
+    "last_seen": "2026-12-13T12:20:27.710Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -30936,7 +30860,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:38.947Z",
+    "last_seen": "2026-12-13T12:20:32.391Z",
     "category": "Software Development",
     "locations": [
       "Waalwijk, NL"
@@ -31076,7 +31000,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:42.888Z",
+    "last_seen": "2026-12-13T12:20:37.144Z",
     "category": "Data and Analytics",
     "locations": [
       "Esplugues Llobregat, Spain"
@@ -31147,7 +31071,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:42.900Z",
+    "last_seen": "2026-12-13T12:20:37.153Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -31220,7 +31144,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:36.679Z",
+    "last_seen": "2026-12-13T12:20:26.786Z",
     "category": "Information Technology",
     "locations": [
       "Amstelveen, NL"
@@ -31299,7 +31223,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:35.345Z",
+    "last_seen": "2026-12-13T12:20:27.037Z",
     "category": "Software Development",
     "locations": [
       "Rubí, Spain"
@@ -31370,7 +31294,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:35.345Z",
+    "last_seen": "2026-12-13T12:20:27.038Z",
     "category": "Software Development",
     "locations": [
       "Rubí, Spain"
@@ -31516,7 +31440,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.288Z",
+    "last_seen": "2026-12-13T12:20:20.932Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -31593,7 +31517,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.289Z",
+    "last_seen": "2026-12-13T12:20:20.933Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -31672,7 +31596,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.291Z",
+    "last_seen": "2026-12-13T12:20:20.934Z",
     "category": "Software Development",
     "locations": [
       "Barcelona, Spain"
@@ -31739,7 +31663,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.290Z",
+    "last_seen": "2026-12-13T12:20:20.934Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -31802,7 +31726,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.291Z",
+    "last_seen": "2026-12-13T12:20:20.934Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -31865,7 +31789,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.287Z",
+    "last_seen": "2026-12-13T12:20:20.931Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -31933,7 +31857,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.288Z",
+    "last_seen": "2026-12-13T12:20:20.932Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -32012,7 +31936,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.286Z",
+    "last_seen": "2026-12-13T12:20:20.931Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -32089,7 +32013,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.289Z",
+    "last_seen": "2026-12-13T12:20:20.932Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -32157,7 +32081,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.290Z",
+    "last_seen": "2026-12-13T12:20:20.934Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -32236,7 +32160,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.290Z",
+    "last_seen": "2026-12-13T12:20:20.934Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -32313,7 +32237,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.288Z",
+    "last_seen": "2026-12-13T12:20:20.932Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -32390,7 +32314,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.284Z",
+    "last_seen": "2026-12-13T12:20:20.929Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -32532,7 +32456,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.284Z",
+    "last_seen": "2026-12-13T12:20:20.928Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -32609,7 +32533,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.285Z",
+    "last_seen": "2026-12-13T12:20:20.929Z",
     "category": "Data and Analytics",
     "locations": [
       "Barcelona, Spain"
@@ -32684,7 +32608,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.283Z",
+    "last_seen": "2026-12-13T12:20:20.927Z",
     "category": "Software Development",
     "locations": [
       "Oviedo, Spain"
@@ -32761,7 +32685,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.285Z",
+    "last_seen": "2026-12-13T12:20:20.929Z",
     "category": "Data and Analytics",
     "locations": [
       "La Coruña, Spain"
@@ -32834,7 +32758,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:31.285Z",
+    "last_seen": "2026-12-13T12:20:20.929Z",
     "category": "Data and Analytics",
     "locations": [
       "Sevilla, Spain",
@@ -32908,7 +32832,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.162Z",
+    "last_seen": "2026-12-13T12:20:09.838Z",
     "category": "Data and Analytics",
     "locations": [
       "Getafe, Spain",
@@ -32974,7 +32898,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:24.166Z",
+    "last_seen": "2026-12-13T12:20:09.841Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -33038,7 +32962,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.616Z",
+    "last_seen": "2026-12-13T12:20:12.573Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -33189,7 +33113,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.619Z",
+    "last_seen": "2026-12-13T12:20:12.575Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -33265,7 +33189,7 @@
     "score": 38,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.616Z",
+    "last_seen": "2026-12-13T12:20:12.573Z",
     "category": "Information Technology",
     "locations": [
       "Madrid, Spain"
@@ -33342,7 +33266,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.615Z",
+    "last_seen": "2026-12-13T12:20:12.572Z",
     "category": "Data and Analytics",
     "locations": [
       "Madrid, Spain"
@@ -33417,7 +33341,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.618Z",
+    "last_seen": "2026-12-13T12:20:12.574Z",
     "category": "Software Development",
     "locations": [
       "Madrid, Spain"
@@ -33494,7 +33418,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:19:25.616Z",
+    "last_seen": "2026-12-13T12:20:12.573Z",
     "category": "Engineering",
     "locations": [
       "Madrid, Spain"
@@ -33636,7 +33560,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.187Z",
+    "last_seen": "2026-12-13T12:19:29.569Z",
     "category": "Software Development",
     "locations": [
       "Milan, Italy"
@@ -33713,7 +33637,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:55.460Z",
+    "last_seen": "2026-12-13T12:19:30.928Z",
     "category": "Software Development",
     "locations": [
       "Bergamo, Italy"
@@ -33780,7 +33704,7 @@
     "score": null,
     "model": null,
     "applied_at": null,
-    "last_seen": "2026-12-13T09:18:56.402Z",
+    "last_seen": "2026-12-13T12:19:30.816Z",
     "category": "Software Development",
     "locations": [
       "Milano, Italy"
