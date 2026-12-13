@@ -693,4 +693,23 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   as('Qdrant', 'qdrant.tech'),
   as('Sparta Commodities', 'sparta-commodities'),
   rc('Van Lanschot Kempen', 'vanlanschotkempen1'),
+  // HiringCafe watch list (2026-12-12, review by 2027-01-09): boards the two batches measured as having no strong or fair role
+  // *today*. A board's fit changes with its openings, so they stay registered for four weeks. At the review, run
+  // `jobhopper boards` and drop every board of this block that produced no strong or fair role since it was added.
+  gh('NICE', 'nice'),
+  gh('Aircall', 'aircallioinc'),
+  as('voize', 'voize'),
+  gh('Proton', 'proton'),
+  lv('Musixmatch', 'musixmatch'),
+  as('Back Market', 'backmarket'),
+  gh('CentralReach', 'centralreach'),
+  gh('Ebury', 'ebury'),
+  sr('Lely', 'lely1'),
+  tt('OrderYOYO', 'orderyoyo'),
+  sr('Ryanair', 'ryanairgroupholdings'),
+  sr('Septeo', 'septeo'),
+  tt('Shine', 'shine'),
+  pe('Spectral Enterprise', 'spectral'),
+  rc('Univé', 'univeit'),
+  rc('Vertimart', 'infomedics'),
 ];

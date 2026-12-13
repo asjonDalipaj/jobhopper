@@ -1050,3 +1050,18 @@ For the 24 jobs on boards we already scan, the adapter returns the role and ever
    has a public JSON API and is the best next one; Zoho Recruit and BetterTeam are small.
 3. Aggregator-style tenants (Turing on BetterTeam) are marketplace rows, not employer postings: skip.
 4. HiringCafe's `source_and_board_token` field makes its digest a free **discovery feed**: capture the saved-search response and diff its `(source, board_token)` pairs against the registry.
+
+## HiringCafe boards: measured yield and the watch list (2026-12-12)
+
+Registering a board costs judge calls, so each batch was scanned into an isolated database and every role judged before the board was kept.
+
+| Batch | Boards scanned | Roles judged | Strong or fair | Kept |
+|---|---|---|---|---|
+| 1 (tier A, 3+ wanted roles) | 15 | 89 | 40 (45%) | 10 |
+| 2 (tier B, 2 wanted roles) | 28 | 59 | 21 (36%) | 14 |
+
+For comparison, 19% of the existing board is strong or fair. Both batches beat that, so board-level harvesting from HiringCafe pays off.
+
+- **Workable pagination.** The v3 jobs list returns ten rows per request. Following `nextPage` took the 18 registered boards from 154 rows to 863. No new row passes the gates there (mostly non-EU), but a board is no longer silently truncated.
+- **A verdict is a snapshot.** A board with no strong or fair role today can post one next week. The 16 boards that had none (NICE, Aircall, voize, Proton, Musixmatch and 11 from batch 2) were registered anyway as a **watch list**, with a review date of 2027-01-09. At the review, run `jobhopper boards`, list the strong and fair roles each watch-list board produced, and drop the ones with none.
+- **Not done:** batch 3 (about 91 boards with a single wanted role; register only the profile-like ones); a slower re-run of the rate-limited `backend developer` queries; an adapter for JOIN; recovering Workday and SuccessFactors tenant tokens from `apply_url`.
