@@ -1083,3 +1083,15 @@ For comparison, 19% of the existing board is strong or fair. Both batches beat t
 | 42 | 46 | 24 (52%: 5 strong, 19 fair) | 22 |
 
 Picking by title lifted the rate from 36% (batch 2) to 52%, so a title filter is worth doing before a batch. The 20 boards with no strong or fair role (6 had no role passing the gate at scan time) were registered as a second watch list with the same review date, 2027-01-09. The other 49 single-role boards were not picked (junior, .NET, consulting, non-software) and stay unregistered.
+
+### Workday boards from the HiringCafe harvest (2026-12-17)
+
+HiringCafe's Workday board tokens are `tenant-shard-site` (for example `rakuten-wd1-rakuteneurope`), so all 70 split into the `tenant|shard|site` our adapter wants. 13 were already registered. The other 57 were probed live with the existing adapter: no errors, 35 boards with a role passing the market gate (65 roles; 43 boards stopped at the adapter's detail budget, so these are lower bounds).
+
+23 were picked by title and measured by an isolated scan with every role judged:
+
+| Boards scanned | Roles judged | Strong | Fair | Kept |
+|---|---|---|---|---|
+| 23 | 49 | 0 | 10 (20%) | 8 |
+
+That is no better than the existing board (19% strong or fair) and far below the ATS batches (36 to 52%): large employers post many roles that the judge rejects. The 8 boards with a fair role are registered; the 15 without are not watch-listed. SuccessFactors tokens are `eu_<instance>` with no careers host, so those 44 boards cannot be registered from the harvest alone.
