@@ -717,25 +717,26 @@ test('normalizePostedAt never guesses: offset-less times are UTC, loose text is 
 const NOW = new Date('2026-12-20T12:00:00Z');
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
 
-test('isJudgeFresh: only postings from the last 7 days are worth a judge call', () => {
-  assert.equal(JUDGE_MAX_AGE_DAYS, 7);
+test('isJudgeFresh: only postings from the last 14 days are worth a judge call', () => {
+  assert.equal(JUDGE_MAX_AGE_DAYS, 14);
   assert.equal(isJudgeFresh({ posted_at: daysAgo(3) }, NOW), true);
-  assert.equal(isJudgeFresh({ posted_at: daysAgo(7) }, NOW), true, 'exactly 7 days is still in');
-  assert.equal(isJudgeFresh({ posted_at: daysAgo(8) }, NOW), false);
-  assert.equal(isJudgeFresh({ postedAt: daysAgo(10) }, NOW), false, 'the scan reads postedAt');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(10) }, NOW), true, 'the 8 to 14 day band is judged now');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(14) }, NOW), true, 'exactly 14 days is still in');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(15) }, NOW), false);
+  assert.equal(isJudgeFresh({ postedAt: daysAgo(20) }, NOW), false, 'the scan reads postedAt');
 });
 
 test('isJudgeFresh: an undated posting counts from when we first saw it, and unknown means new', () => {
   assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(2) }, NOW), true);
-  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(10) }, NOW), false);
-  assert.equal(isJudgeFresh({ posted_at: 'soon', first_seen: daysAgo(10) }, NOW), false, 'unparsable falls back to first_seen');
+  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(20) }, NOW), false);
+  assert.equal(isJudgeFresh({ posted_at: 'soon', first_seen: daysAgo(20) }, NOW), false, 'unparsable falls back to first_seen');
   assert.equal(isJudgeFresh({}, NOW), true, 'a row we know nothing about was just ingested');
 });
 
 test('inSnapshotScope drops an unjudged posting that is past the judge window, but keeps judged and applied ones', () => {
   const base = { location: 'Milan', title: 'Backend Engineer', applied_at: null, source: 'ashby' };
   assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(3) }, NOW), true);
-  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12) }, NOW), false);
-  assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(12) }, NOW), true);
-  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12), applied_at: '2026-12-01' }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16) }, NOW), false);
+  assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(16) }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16), applied_at: '2026-12-01' }, NOW), true);
 });

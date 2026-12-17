@@ -20,7 +20,7 @@ import { loadJobsConfig, saveJobsConfig, toJobSpec, jobsConfigPath, type JobSpec
 import { runJob, runAllJobs } from '../jobs/run.js';
 import { exportToHtmlFile, exportJobsToJsonFile, mergeSnapshotRows, inSnapshotScope, flagThinRows, sortRowsByPostedAt, snapshotMetadata, type HtmlRow } from '../export/html.js';
 import { pendingSnapshotRows, pendingMetadataRows, applyMetadataToRow, snapshotTarget, type SnapshotRow } from '../export/backfill.js';
-import { isJudgeable, isJudgeFresh } from '../market.js';
+import { isJudgeable, isJudgeFresh, JUDGE_MAX_AGE_DAYS } from "../market.js";
 import { groupRows } from '../export/group.js';
 import { boardRoi } from '../export/roi.js';
 import { boardProposals, demoteBoards, restoreBoards, activeCompanies, type BoardState } from '../export/board-state.js';
@@ -571,7 +571,7 @@ program
       const rejudge = opts.rejudge as boolean;
       const pending = tabJobs.filter((j) => isJudgeable(j) && (rejudge || (!getJudgment(j.id) && isJudgeFresh(j))));
       if (!rejudge && pending.length < tabJobs.length) {
-        console.log(dim(`Skipping ${tabJobs.length - pending.length} job(s) already judged or past the 7-day window; pass --rejudge to redo them.`));
+        console.log(dim(`Skipping ${tabJobs.length - pending.length} job(s) already judged or past the ${JUDGE_MAX_AGE_DAYS}-day window; pass --rejudge to redo them.`));
       }
       targets.push(...pending.map((j) => j.id));
     } else if (opts.all) {
