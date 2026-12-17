@@ -176,6 +176,41 @@ test('isRelevantRole admits product, reliability and language-named engineers, n
   }
 });
 
+test('a location that is only a region (EMEA, Europe, EU) is a remote role: nobody has an office there', () => {
+  assert.equal(isMarketEligible('EMEA', null), true);
+  assert.equal(isMarketEligible('Europe', null), true);
+  assert.equal(isMarketEligible('EU', null), true);
+  assert.equal(isMarketEligible('Europe / EMEA', null), true);
+  assert.equal(isMarketEligible('European Union', null), true);
+  assert.equal(isMarketEligible('EMEA, Dubai', null), false, 'a region next to an office city is not region-only');
+  assert.equal(isMarketEligible('APAC', null), false);
+  assert.equal(isMarketEligible('Europe', 'Onsite'), false, 'the board says it is an office job');
+  assert.equal(isMarketEligible('EMEA', 'Hybrid'), false);
+  assert.equal(isMarketEligible('Europe or', null), false, 'a region has to end the string');
+});
+
+test('a remote marker in the title counts when the location is already in the EU', () => {
+  assert.equal(isMarketEligible('Rabat, Marokko; Sofia, Bulgarien', null, 'Senior DevOps Engineer / SRE (100% Remote)'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer - Remote'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer (Remote, EU)'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Remote Sensing Engineer'), false, '"remote" in a product name is not a work arrangement');
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer'), false);
+  assert.equal(isMarketEligible('Bangalore, India', null, 'Backend Engineer (Remote)'), false, 'the title never supplies the geography');
+  assert.equal(isRemoteEligible('Berlin, Germany', null, 'Platform Engineer - Remote'), true);
+  for (const title of ['Engineer (Non-Remote)', 'Engineer (No remote)', 'Engineer (Not fully remote)', 'Engineer (Hybrid/Remote)', 'Lead (Remote Sensing)', 'Manager (Remote Team Lead)', 'Engineer, not fully remote', 'Engineer - Remote Sensing']) {
+    assert.equal(isRemoteEligible('Berlin, Germany', null, title), false, title);
+  }
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Hybrid', 'Backend Engineer - Remote'), false, 'the title never overrides the board\'s own on-site or hybrid label');
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Remote', 'Backend Engineer'), true);
+});
+
+test('purgeReason reads a remote marker in the title like the scan does', () => {
+  const now = new Date('2026-01-31T00:00:00Z');
+  const row = { location: 'Berlin, Germany', postedAt: '2026-01-30', lastSeen: '2026-01-30', judged: false };
+  assert.equal(purgeReason({ ...row, title: 'Backend Engineer (Remote)' }, now), null);
+  assert.equal(purgeReason({ ...row, title: 'Remote Sensing Engineer Backend' }, now), 'off-market');
+});
+
 test('isRemoteEligible reads "Home based" (Canonical) as remote, but not an office or a worldwide-only role', () => {
   assert.equal(isRemoteEligible('Home based - EMEA', null), true);
   assert.equal(isRemoteEligible('Home Based - Americas; Home based - EMEA', null), true);
@@ -717,25 +752,26 @@ test('normalizePostedAt never guesses: offset-less times are UTC, loose text is 
 const NOW = new Date('2026-12-20T12:00:00Z');
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
 
-test('isJudgeFresh: only postings from the last 7 days are worth a judge call', () => {
-  assert.equal(JUDGE_MAX_AGE_DAYS, 7);
+test('isJudgeFresh: only postings from the last 14 days are worth a judge call', () => {
+  assert.equal(JUDGE_MAX_AGE_DAYS, 14);
   assert.equal(isJudgeFresh({ posted_at: daysAgo(3) }, NOW), true);
-  assert.equal(isJudgeFresh({ posted_at: daysAgo(7) }, NOW), true, 'exactly 7 days is still in');
-  assert.equal(isJudgeFresh({ posted_at: daysAgo(8) }, NOW), false);
-  assert.equal(isJudgeFresh({ postedAt: daysAgo(10) }, NOW), false, 'the scan reads postedAt');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(10) }, NOW), true, 'the 8 to 14 day band is judged now');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(14) }, NOW), true, 'exactly 14 days is still in');
+  assert.equal(isJudgeFresh({ posted_at: daysAgo(15) }, NOW), false);
+  assert.equal(isJudgeFresh({ postedAt: daysAgo(20) }, NOW), false, 'the scan reads postedAt');
 });
 
 test('isJudgeFresh: an undated posting counts from when we first saw it, and unknown means new', () => {
   assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(2) }, NOW), true);
-  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(10) }, NOW), false);
-  assert.equal(isJudgeFresh({ posted_at: 'soon', first_seen: daysAgo(10) }, NOW), false, 'unparsable falls back to first_seen');
+  assert.equal(isJudgeFresh({ posted_at: null, first_seen: daysAgo(20) }, NOW), false);
+  assert.equal(isJudgeFresh({ posted_at: 'soon', first_seen: daysAgo(20) }, NOW), false, 'unparsable falls back to first_seen');
   assert.equal(isJudgeFresh({}, NOW), true, 'a row we know nothing about was just ingested');
 });
 
 test('inSnapshotScope drops an unjudged posting that is past the judge window, but keeps judged and applied ones', () => {
   const base = { location: 'Milan', title: 'Backend Engineer', applied_at: null, source: 'ashby' };
   assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(3) }, NOW), true);
-  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12) }, NOW), false);
-  assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(12) }, NOW), true);
-  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(12), applied_at: '2026-12-01' }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16) }, NOW), false);
+  assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(16) }, NOW), true);
+  assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16), applied_at: '2026-12-01' }, NOW), true);
 });

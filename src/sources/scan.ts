@@ -8,6 +8,8 @@ import { workable } from './workable.js';
 import { teamtailor } from './teamtailor.js';
 import { personio } from './personio.js';
 import { recruitee } from './recruitee.js';
+import { join } from './join.js';
+import { factorial } from './factorial.js';
 import { pinpoint } from './pinpoint.js';
 import { bamboohr } from './bamboohr.js';
 import { smartrecruiters } from './smartrecruiters.js';
@@ -35,6 +37,8 @@ const SOURCES: Record<string, JobSource> = {
   teamtailor,
   personio,
   recruitee,
+  join,
+  factorial,
   pinpoint,
   bamboohr,
   smartrecruiters,
@@ -83,7 +87,7 @@ function passesMarketFilter(
   skipped: { stale: number; offMarket: number; offRole: number },
   maxAgeDays: number,
 ): boolean {
-  if (!isMarketEligible(job.location, job.workplaceType)) {
+  if (!isMarketEligible(job.location, job.workplaceType, job.title)) {
     skipped.offMarket++;
     return false;
   }

@@ -59,8 +59,8 @@ export function parseAtsUrl(url: string): { ats: AtsKind; token: string } | null
  * Keep a board only if at least one of its live postings is one the scan would
  * keep: in a target market, or remote for an EU employer.
  */
-export function boardHasTargetMarketJobs(jobs: Array<Pick<SourceJob, 'location' | 'workplaceType'>>): boolean {
-  return jobs.some((j) => isMarketEligible(j.location, j.workplaceType));
+export function boardHasTargetMarketJobs(jobs: Array<Pick<SourceJob, 'location' | 'workplaceType' | 'title'>>): boolean {
+  return jobs.some((j) => isMarketEligible(j.location, j.workplaceType, j.title));
 }
 
 /** True if the row's status means the board is worth scraping. */

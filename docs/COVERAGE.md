@@ -1087,3 +1087,121 @@ Workday and SuccessFactors tokens are the biggest pool and would need the host+s
 Caveats. "Wanted" is a title filter, not a verdict: the judge still decides, and US-remote rows (NICE, ClickHouse) pass the
 market gate and are only kept when the posting is EU-eligible. 429s and the unmeasured Workable/Teamtailor boards mean
 this is a floor.
+
+## JOIN adapter (2026-12-13)
+
+The 2026-11-30 study said not to build a JOIN adapter for the whole directory (about 50 target-country roles across 6,376 companies). This adapter is for the 13 boards the HiringCafe harvest found, registered one by one, so no sitemap crawl is involved.
+
+- **How it reads JOIN.** The old GraphQL call no longer works for us. A company's careers page embeds its postings as JSON (`island-page-data`), five to a page (`?page=N`), and each posting page embeds the description and the posting date. The listing often has no date, so postings that pass the location and role checks are opened and dated there. Pauses of 400 ms between requests keep under the platform's shared rate limit.
+- **Yield today.** 13 boards, 6 roles passing the market gate on 5 boards. SimScale and Shopfully were already scanned through Greenhouse. Judged: Weflow's Senior Platform Engineer is strong; Akdo and Newtone.ai are weak.
+- **Registered:** Weflow, plus 10 boards as a watch list to review by 2027-01-09. JOIN is a small source; it is worth the adapter only because boards are added one by one.
+
+## HiringCafe boards: measured yield and the watch list (2026-12-12)
+
+Registering a board costs judge calls, so each batch was scanned into an isolated database and every role judged before the board was kept.
+
+| Batch | Boards scanned | Roles judged | Strong or fair | Kept |
+|---|---|---|---|---|
+| 1 (tier A, 3+ wanted roles) | 15 | 89 | 40 (45%) | 10 |
+| 2 (tier B, 2 wanted roles) | 28 | 59 | 21 (36%) | 14 |
+
+For comparison, 19% of the existing board is strong or fair. Both batches beat that, so board-level harvesting from HiringCafe pays off.
+
+- **Workable pagination.** The v3 jobs list returns ten rows per request. Following `nextPage` took the 18 registered boards from 154 rows to 863. No new row passes the gates there (mostly non-EU), but a board is no longer silently truncated.
+- **A verdict is a snapshot.** A board with no strong or fair role today can post one next week. The 16 boards that had none (NICE, Aircall, voize, Proton, Musixmatch and 11 from batch 2) were registered anyway as a **watch list**, with a review date of 2027-01-09. At the review, run `jobhopper boards`, list the strong and fair roles each watch-list board produced, and drop the ones with none.
+- **Not done:** batch 3 (about 91 boards with a single wanted role; register only the profile-like ones); a slower re-run of the rate-limited `backend developer` queries; an adapter for JOIN; recovering Workday and SuccessFactors tenant tokens from `apply_url`.
+
+### Batch 3: single-role boards, picked by title (2026-12-17)
+
+42 of the 91 boards with one wanted role were picked by title (senior backend, platform, SRE, DevOps, full-stack at direct employers; no junior, .NET-only, consulting or non-software roles) and scanned in an isolated database with every role judged.
+
+| Boards scanned | Roles judged | Strong or fair | Kept |
+|---|---|---|---|
+| 42 | 46 | 24 (52%: 5 strong, 19 fair) | 22 |
+
+Picking by title lifted the rate from 36% (batch 2) to 52%, so a title filter is worth doing before a batch. The 20 boards with no strong or fair role (6 had no role passing the gate at scan time) were registered as a second watch list with the same review date, 2027-01-09. The other 49 single-role boards were not picked (junior, .NET, consulting, non-software) and stay unregistered.
+
+### Workday boards from the HiringCafe harvest (2026-12-17)
+
+HiringCafe's Workday board tokens are `tenant-shard-site` (for example `rakuten-wd1-rakuteneurope`), so all 70 split into the `tenant|shard|site` our adapter wants. 13 were already registered. The other 57 were probed live with the existing adapter: no errors, 35 boards with a role passing the market gate (65 roles; 43 boards stopped at the adapter's detail budget, so these are lower bounds).
+
+23 were picked by title and measured by an isolated scan with every role judged:
+
+| Boards scanned | Roles judged | Strong | Fair | Kept |
+|---|---|---|---|---|
+| 23 | 49 | 0 | 10 (20%) | 8 |
+
+That is no better than the existing board (19% strong or fair) and far below the ATS batches (36 to 52%): large employers post many roles that the judge rejects. The 8 boards with a fair role are registered; the 15 without are not watch-listed. SuccessFactors tokens are `eu_<instance>` with no careers host, so those 44 boards cannot be registered from the harvest alone.
+
+### SuccessFactors and the second HiringCafe re-run (2026-12-17)
+
+The first harvest hit HiringCafe's rate limit 40 times and did not keep apply links. A slower re-run (18 wordings x 4 scopes, up to 10 pages each, random 1.5 to 4 s pauses, 30 to 60 s backoff: 343 requests, 19 backoffs, none skipped) found 5,930 unique jobs, against 4,002, and kept each job's `apply_host`.
+
+- **SuccessFactors boards: 44 became 180.** 152 of them have their own careers domain, and the host from the apply link is exactly the token our adapter wants (`sf(name, host)`). The other 28 sit on shared datacenter hosts (`career5.successfactors.eu`), which only answer with a JavaScript shell, so they stay out of reach.
+- **Probed live:** 106 hosts answered (40 were already registered; 6 errors). SuccessFactors feeds carry no posting dates, so the market gate has to be applied to location and role only: 468 roles on 68 boards pass that.
+- **Measured:** 53 boards picked by title (public sector and consulting left out), up to 6 roles per board judged: 78 roles, 0 strong, 9 fair (12%). That is below the existing board (19%), and the 20 SuccessFactors boards we already scan hold 72 roles, all weak. Employers on SuccessFactors are mostly large corporates, industrial firms and public bodies, which is the wrong pool for this profile.
+- **Registered:** only the 4 boards with a fair role (Allseas, CNH Industrial, SIX Group, Schiphol). No watch list.
+- **Lesson for the next re-run:** probe an ATS with the gate it is scanned with (undated sources skip the freshness check), or the probe reports zero.
+
+### Batch 4: boards the second re-run found on supported ATSs (2026-12-17)
+
+The slower HiringCafe re-run (see the SuccessFactors section) left 79 unregistered boards on ATSs we already read that had at least one role passing the gate. Probed live: 5 errors, 46 boards with a wanted role (60 roles), 35 direct employers picked by title (no PHP, .NET, security, student or teaching roles).
+
+- **Measured** with an isolated scan, every role judged: 54 roles, **3 strong, 16 fair (35%)**. That is below batch 3 (52%) and above the Workday and SuccessFactors batches (20% and 12%): the newer a board's ATS is, the better the pool.
+- **Registered:** 18 boards with a strong or fair role. The other 17 are on a watch list with review date 2027-01-09 (`jobhopper boards`).
+- Remaining unregistered boards with a passing role sit on ATSs without an adapter (Workday leftovers, iCIMS, Phenom, Talentbrew, Eightfold, Oracle Cloud, Factorial, Avature): each needs its own adapter, so they are a separate decision.
+
+### Factorial adapter (2026-12-17)
+
+Factorial (factorialhr) careers pages are server-rendered: one page per company lists every open role (city, remote flag, contract type), and each posting has its own page. The token is the board's host (`excelia.factorial.es`), which the HiringCafe apply link gives.
+
+- **No posting dates and no country.** The source is undated (see `UNDATED_SOURCES`), so the freshness check cannot run and liveness closes stale rows instead. A remote role takes the host's country (`.es`, `.it`, ...); an on-site role keeps its city alone, because the host says where the company sits and not where the office is. The market gate only knows major cities, so roles in small towns are missed.
+- **Measured:** 56 roles judged: 0 strong, 8 fair (**14%**), below the board's 19% and Workday's 20%. Small Spanish and Italian employers were the hoped-for better pool; the sample does not show it.
+- **Registered:** the 6 boards with a fair role (Frontiere, OT Consulting, North, Playtomic, h&k, Qatium). No watch list.
+- **Decision:** the first adapter batch landed below 20%, so no further adapters (Phenom, Talentbrew, Oracle Cloud) are built on spec.
+- **Known gaps (recorded, not fixed):** detail pages are re-fetched on every scan (up to 40 a board, as JOIN does); a role in a small town the gate does not know is missed; the listing's `sleep` and headers duplicate `join.ts`.
+
+### Batch 5: companies a personalised Hiring.cafe agent matched (2026-12-17)
+
+A logged-in Hiring.cafe talent-agent view (read-only; nothing stored beyond local scratch files) listed 38 jobs at 30 companies. Checked against our registry by platform and board token:
+
+- 3 already in our snapshot, 9 on boards we register, **13 on a platform we read but not registered**, 8 on platforms without an adapter (Betterteam, Spark Hire, a custom site, iCIMS, Deel, Oracle Cloud, Phenom).
+- Of the 13, 11 were registered for a measured batch (HRM Group sits on its own Teamtailor domain; 1KOMMA5 is already scanned through Personio). 10 roles passed the gate: **1 strong, 2 fair (30%)**, 4 weak, 3 rejected. Most of the agent's matches sit outside our market on purpose: its filter is "Italy or Remote Europe", ours is NL, IT and ES plus EU-remote.
+- **Registered:** 3 boards with a strong or fair role (Joko, Principal 33, Genesys); 7 more on a watch list for 2027-01-09. Cassa Depositi e Prestiti is left out (its SuccessFactors feed does not load).
+- **Gaps recorded, not fixed:**
+  - Hiring.cafe dates a re-posted role by the repost; we date by the original posting. wealthAPI (JOIN created 2022) and 1KOMMA5 (July) show as 2 to 3 days old there and are stale here.
+  - A role first posted 8 days ago (GitLab) was past the 7-day judge window, so it was stored but never judged. Fixed below: the window is 14 days.
+  - A remote role whose location is only "EMEA" or whose title says "(100% Remote)" was not recognised as EU-remote. Fixed below.
+  - The agent's picks are a cheap source of new boards: each run is worth repeating when the profile or the harvest changes.
+
+### The preference-matched harvest and batch 6 (2026-12-17)
+
+A third Hiring.cafe harvest ran each of the owner's work-type preferences as its own search, so each gets its own result cap (about 400): Italy hybrid, Italy remote, Spain remote, and Netherlands onsite, hybrid and remote, across 20 wordings (440 requests, 20 backoffs, none skipped). It returned 4,425 jobs; 858 were new against the two earlier harvests, on 526 boards.
+
+- **Saturated:** only 10 of those boards were on a supported platform, unregistered, never probed and had a role passing the gate; 3 had a software-looking title. The supported-platform pool from Hiring.cafe's search is close to exhausted.
+- **Measured:** 3 roles judged: 2 fair, 1 rejected. Registered: Strukton Nederland and Marktlink Capital; WorkMotion is on the watch list (2027-01-09).
+- **Per-preference view of all harvests (2,805 jobs in the matrix, about 560 passing our gate):** 32% sit on boards we register, 46% on a supported platform but an unregistered board (many measured and left out as weak fits), 22% on platforms without an adapter. Spain remote is best covered (70 of 146), Italy the thinnest (18 of 102).
+- **Where the remaining upside is:** platforms without an adapter (Workday leftovers, Phenom, iCIMS, Oracle Cloud, Talentbrew, Avature, Betterteam), the re-posted-date gap, and the judge window; not more of the same searches.
+
+### The re-posted-date gap, measured and fixed for JOIN (2026-12-17)
+
+248 roles Hiring.cafe shows as posted in the last 14 days on 130 boards we register, compared with the live boards: 212 agree with our dates (within 3 days), 6 differ, **6 are repost gaps** (we call them stale, Hiring.cafe calls them fresh), 22 are gone since, 1 board errored. Five of the six are JOIN boards, one is Personio.
+
+- **Cause:** a re-posted JOIN posting keeps its creation date for years (2022, 2023 on live roles); its posting page also has an `updatedAt`, which moves. JOIN postings are now dated by the later of the two (an older, unreadable or future update never wins), and every row that passes the location and role checks is opened, because the listing's date is the creation date. Cost: up to 30 posting pages a board, as before.
+- **Not fixed:** Personio gives only a creation date (1 case); an edited old posting also looks fresh (the same trade-off Hiring.cafe makes).
+
+### The judge window, 7 to 14 days (2026-12-17)
+
+A full isolated scan of 708 boards, seeded from the snapshot as CI does and with judging off, left 1,468 stored roles; 95 unjudged ones were 8 to 14 days old (45 boards; GitLab 12, Payward 11, Coinbase 7), 190 were 15 to 30 days old and 84 were 0 to 7 days old (waiting behind the 20-calls-a-scan limit). 41% of recent roles on registered boards were 8 to 14 days old by our own date, so a 7-day window hid them.
+
+- **Change:** `JUDGE_MAX_AGE_DAYS` is 14. One-time cost about 95 judge calls, about 5 scans at the limit of 20; afterwards only roles first seen at 8 to 14 days old (a new board, a late arrival), a handful per scan.
+- **Not done:** 30 days would add about 190 mostly stale roles.
+
+### Region-only and title-only remote roles (2026-12-17)
+
+The market gate required a remote marker in the location or the board's workplace type. Two common shapes had none: a location that is only a region ("EMEA", "Europe", "EU"; Remote People) and a title that carries the arrangement ("... (100% Remote)"; Powerprozesse, Docplanner, Tether).
+
+- **Region-only location** is remote by nature (no office is there) unless the board labels the role on-site or hybrid; "EMEA, Dubai", "Europe or" and "APAC" are not region-only.
+- **Title marker** counts only as a stated arrangement (`(Remote)`, `- Remote`, `100% remote`, `fully remote`), never as the bare word ("Remote Sensing Engineer"), never as a negation or mix ("Non-Remote", "Hybrid/Remote"), never over the board's own on-site or hybrid label, and never supplies the geography: the location must still be in the EU or US.
+- The title is an optional third argument of `isMarketEligible`/`isRemoteEligible`, passed at every call site (scan, purge, snapshot export, adapters, tracker) so the boundaries stay one.
+- **Measured** on a full isolated scan of 708 boards (1,479 stored roles): 13 roles admitted only by the new rules (16 before the review tightened the title rule): 5 by the region rule (Remote People x2, EDB, bvnk, Exein) and 8 by the title (Powerprozesse x5, Docplanner, Tether, Arista). A small change by design. Known gap: a Workday role is fetched by location lane before its title is read, so a title-only remote role in a non-target city is not fetched.

@@ -41,7 +41,7 @@ export function inSnapshotScope(row: {
   // Same boundary as the scan and the purge, or the snapshot would silently
   // drop the remote-EU rows the scan just admitted.
   const workplaceType = row.workplace_type ?? row.extracted_workplace_type;
-  return isMarketEligible(row.location, workplaceType) && isRelevantRole(row.title);
+  return isMarketEligible(row.location, workplaceType, row.title) && isRelevantRole(row.title);
 }
 
 /**

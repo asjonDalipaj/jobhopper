@@ -1,4 +1,4 @@
-export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr';
+export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr' | 'join' | 'factorial';
 
 export interface CompanyEntry {
   name: string;
@@ -38,6 +38,12 @@ function rc(name: string, token: string): CompanyEntry {
 }
 function sr(name: string, token: string): CompanyEntry {
   return { name, ats: 'smartrecruiters', token };
+}
+function jn(name: string, token: string): CompanyEntry {
+  return { name, ats: 'join', token };
+}
+function fa(name: string, token: string): CompanyEntry {
+  return { name, ats: 'factorial', token };
 }
 function sf(name: string, token: string): CompanyEntry {
   return { name, ats: 'successfactors', token };
@@ -664,4 +670,197 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   pe('Entrix', 'entrix'),
   pe('Hai Robotics Europe', 'hairoboticseurope'),
   pe('Otto Group one.O Spain', 'otto-group-solution-provider-spain-sl-1'),
+  // HiringCafe board harvest, batch 1 (2026-12-12): the tier-A boards (>= 3 wanted roles passing the market gate live),
+  // minus consulting shops, then measured: all 89 roles judged, and NICE, Aircall, voize, Proton and Musixmatch
+  // (0 strong or fair of 21) were dropped again. See docs/COVERAGE.md. Verified live 2026-12-12.
+  as('ClickHouse', 'clickhouse'),
+  as('Payward', 'payward'),
+  gh('Nebius', 'nebius'),
+  as('Alan', 'alan'),
+  rc('DPG Media', 'dpgmedia'),
+  rc('Cito', 'citonl'),
+  as('3Y Health', '3y-health'),
+  as('Preply', 'preply'),
+  gh('Alpaca', 'alpaca'),
+  tt('ML6', 'ml6'),
+  // HiringCafe board harvest, batch 2 (2026-12-12): tier-B boards with two wanted roles, minus .NET shops and consulting
+  // (Axpo, M-KOPA, ARHS). Measured by an isolated scan (59 roles judged: 2 strong, 19 fair); the 14 boards with no strong or fair role were dropped again.
+  as('BlockTech', 'blocktech'),
+  rc('COWMANAGER', 'cowmanager'),
+  as('Datafold', 'datafold'),
+  tt('GTE', 'gtecombv'),
+  as('Matter Labs', 'matter-labs'),
+  as('Mistral AI', 'mistral.ai'),
+  gh('Naphora Games Group', 'alemnafora'),
+  rc('Paragin Group', 'paragingroup'),
+  as('Pleo', 'pleo'),
+  as('Polygon Labs', 'polygon-labs'),
+  rc('Priva', 'priva'),
+  as('Qdrant', 'qdrant.tech'),
+  as('Sparta Commodities', 'sparta-commodities'),
+  rc('Van Lanschot Kempen', 'vanlanschotkempen1'),
+  // JOIN boards from the HiringCafe harvest (2026-12-13). SimScale and Shopfully are skipped: their Greenhouse boards are registered.
+  // Measured by an isolated scan: Weflow's Senior Platform Engineer is strong.
+  jn('Weflow', 'getweflowcom'),
+  // Watch list, review by 2027-01-09 with `jobhopper boards`: no strong or fair role today (Akdo and Newtone.ai: weak; the rest had no
+  // role passing the market gate). Drop the ones that produced nothing.
+  jn('wealthAPI', 'wealthapi'),
+  jn('Tangible', 'tangible-marketscom'),
+  jn('Wintama IT Solutions', 'wintamade'),
+  jn('Gilytics', 'hire'),
+  jn('Cirql One', 'cirqlonecom'),
+  jn('3Brain', '3brain'),
+  jn('Akdo', 'empacto'),
+  jn('SOUS', 'poweredbysous'),
+  jn('Newtone.ai', 'newtoneai'),
+  jn('MOVISAT', 'movisat'),
+  // HiringCafe watch list (2026-12-12, review by 2027-01-09): boards the two batches measured as having no strong or fair role
+  // *today*. A board's fit changes with its openings, so they stay registered for four weeks. At the review, run
+  // `jobhopper boards` and drop every board of this block that produced no strong or fair role since it was added.
+  gh('NICE', 'nice'),
+  gh('Aircall', 'aircallioinc'),
+  as('voize', 'voize'),
+  gh('Proton', 'proton'),
+  lv('Musixmatch', 'musixmatch'),
+  as('Back Market', 'backmarket'),
+  gh('CentralReach', 'centralreach'),
+  gh('Ebury', 'ebury'),
+  sr('Lely', 'lely1'),
+  tt('OrderYOYO', 'orderyoyo'),
+  sr('Ryanair', 'ryanairgroupholdings'),
+  sr('Septeo', 'septeo'),
+  tt('Shine', 'shine'),
+  pe('Spectral Enterprise', 'spectral'),
+  rc('Univé', 'univeit'),
+  rc('Vertimart', 'infomedics'),
+  // HiringCafe board harvest, batch 3 (2026-12-17): boards with one wanted role passing the market gate live, picked by title
+  // (senior backend, platform, SRE, DevOps, full-stack at direct employers; no junior, .NET-only, consulting or non-software roles).
+  // Measured by an isolated scan: 46 roles judged, 5 strong, 19 fair. These 22 boards had at least one strong or fair role.
+  wk('Treatwell', 'treatwell'),
+  gh('Lucanet Group', 'lucanetgroup'),
+  gh('saas.group', 'saasgroup'),
+  gh('Whalar Group', 'whalarinc'),
+  bb('MDOTM', 'mdotm'),
+  tt('Gamdom', 'gamdom'),
+  rc('Solvinity', 'solvinity'),
+  rc('Lefebvre Sdu', 'lefebvresdu'),
+  rc('Tether', 'tether'),
+  as('RevenueCat', 'revenuecat'),
+  gh('Near AI', 'nearai'),
+  pe('Scholt Energy', 'scholtenergy'),
+  gh('Timeleft', 'timeleft'),
+  as('Nace AI', 'nace.ai'),
+  as('BLP Digital', 'blp-digital'),
+  rc('Shypple', 'shypple'),
+  rc('Talk360', 'talk360'),
+  gh('Infront', 'infront'),
+  rc('Simvia', 'simvia'),
+  rc('Mijndomein', 'mijndomein'),
+  as('Manychat', 'manychat'),
+  wk('Searoutes', 'searoutes'),
+  // Batch 3 watch list, review by 2027-01-09 with `jobhopper boards`: no strong or fair role today (several had no role passing the gate).
+  tt('Agile Lab', 'agilelab'),
+  rc('OPEN.nl Software Group', 'opennl'),
+  sr('SAP', 'sapitbusinesssysteme'),
+  pe('Thorizon', 'thorizon'),
+  gh('OneSpan', 'onespan'),
+  tt('Impress', 'impress'),
+  tt('Shalion', 'shalion'),
+  as('Codeway', 'codeway'),
+  as('VitVio', 'vitvio'),
+  rc('Klimaatroute', 'werkenbijklimaatroute'),
+  rc('Milence', 'milence'),
+  gh('Awin', 'awin'),
+  gh('Backbase', 'workatbackbase'),
+  gh('Axiomatic_AI', 'axiomaticai'),
+  as('Pinely', 'pinely'),
+  tt('Mangopay', 'mangopay'),
+  sr('Sportradar', 'sportradar'),
+  gh('Dataiku', 'dataiku'),
+  lv('Rover', 'rover'),
+  gh('EDB', 'edb'),
+  // Workday boards from the HiringCafe harvest (2026-12-17): its board tokens are tenant-shard-site, so they split directly.
+  // Probed live (57 boards, 35 with a role passing the market gate), 23 picked by title, then measured by an isolated scan:
+  // 49 roles judged, 0 strong, 10 fair (20%, no better than the board's 19%). Only the 8 boards with a fair role are kept; no watch list.
+  wd('NN Group', 'nngroup', 'wd3', 'wdexternal'),
+  wd('Diligent', 'diligent', 'wd115', 'diligent_careers'),
+  wd('Umusic', 'umusic', 'wd5', 'umgaw'),
+  wd('Nvidia', 'nvidia', 'wd5', 'nvidiaexternalcareersite'),
+  wd('Wolters Kluwer', 'wk', 'wd3', 'external'),
+  wd('Mesalvo', 'mesalvo', 'wd103', 'mesalvo'),
+  wd('Brooks Automation', 'brooksauto', 'wd1', 'brooks_conversion_site'),
+  wd('Iliad Italia', 'iliad', 'wd3', 'iliad'),
+  // SuccessFactors boards from the second HiringCafe harvest (2026-12-17): the careers host comes from each job's apply host.
+  // 106 hosts probed live, 53 picked by title, then measured by an isolated scan: 78 roles judged, 0 strong, 9 fair (12%, below the
+  // board's 19%). Only the 4 boards with a fair role are kept; no watch list.
+  sf('SIX Group Services AG', 'jobs.six-group.com'),
+  sf('CNH Industrial Italia S.p.A.', 'join.cnh.com'),
+  sf('Allseas Group S.A.', 'careers.allseas.com'),
+  sf('Schiphol Nederland BV', 'schipholprod.jobs.hr.cloud.sap'),
+  // HiringCafe board harvest, batch 4 (2026-12-17): boards the slower re-run found on ATSs we already read, probed live for roles passing
+  // the market gate and picked by title. 54 roles judged: 3 strong, 16 fair (35%). The 18 boards with a strong or fair role come first.
+  rc('Odin Groep', 'odingroepobs'),
+  gh('RapidSOS', 'rapidsos'),
+  rc('Prijsvrij Vakanties', 'prijsvrijvakanties'),
+  rc('MailerLite', 'mailerlite'),
+  as('Polarsteps', 'polarsteps'),
+  as('Kota', 'kota'),
+  rc('Vencomatic Group', 'vencomaticgroup'),
+  as('Progress Partners', 'progress-partners'),
+  tt('AMS Solutions', 'amssolutions'),
+  pe('Open-Xchange', 'open-xchange-gmbh'),
+  as('Cracken', 'crackenagi'),
+  gh('Ojin', 'ojin'),
+  tt('Vlisco Netherlands B.V.', 'vlisco'),
+  gh('Network Optix', 'networkoptix'),
+  as('BlueDolphin', 'bluedolphin'),
+  tt('MKS PAMP', 'mkspampgroup'),
+  gh('Maven', 'mavensecuritiesholdingltd'),
+  as('Checkly', 'checkly'),
+  // Batch 4 watch list, review by 2027-01-09 with `jobhopper boards`: no strong or fair role today.
+  sr('Arista Networks', 'aristanetworks'),
+  as('Prosper AI', 'prosper-ai'),
+  as('Axelera AI', 'axelera'),
+  rc('Conxillium Group', 'conxillium'),
+  tt('Delecta Technologies', 'delectatechnologiessl'),
+  as('Perk', 'perk'),
+  tt('Finomnia', 'finomnia'),
+  tt('team.blue', 'teamblue'),
+  rc('Quooker', 'quooker'),
+  rc('Centraal Bureau voor de Statistiek', 'centraalbureauvoordestatistiek'),
+  pe('Brooklyn Fitboxing', 'brooklyn-fitboxing'),
+  bb('Xcalibur', 'xcaliburmp'),
+  pe('Didit', 'didit'),
+  sr('Digital Virgo', 'digitalvirgo'),
+  tt('Qida', 'qida'),
+  rc('Groenhuysen', 'werkenbijgroenhuysen'),
+  gh('HighRadius', 'highradius'),
+  // Factorial boards from the second HiringCafe re-run (2026-12-17): the token is the board host. 69 boards probed live, 23 picked by title,
+  // 56 roles judged: 0 strong, 8 fair (14%, below the board's 19%). Only the 6 boards with a fair role are kept; no watch list.
+  fa('Frontiere', 'frontiere.factorial.it'),
+  fa('OT Consulting', 'opensourceit.factorial.it'),
+  fa('North', 'northstudio.factorial.es'),
+  fa('Playtomic', 'playtomic.factorial.es'),
+  fa('h&k', 'hktech.factorial.es'),
+  fa('Qatium', 'qatium.factorial.es'),
+  // Batch 5 (2026-12-17): companies a personalised Hiring.cafe talent-agent run matched, on platforms we already read.
+  // 10 roles judged: 1 strong, 2 fair (30%). The 3 boards with a strong or fair role come first. HRM Group (Teamtailor on its own
+  // domain) and 1KOMMA5 (already scanned through Personio) are left out, and so is Cassa Depositi e Prestiti (its feed does not load).
+  as('Joko', 'joko'),
+  pe('Principal 33', 'principal33'),
+  wd('Genesys', 'genesys', 'wd1', 'genesys'),
+  // Batch 5 watch list, review by 2027-01-09 with `jobhopper boards`: matched by the agent, but the roles sit outside our market today.
+  gh('Remote People', 'remotepeople'),
+  as('Temporal Technologies', 'temporal'),
+  pe('Keelvar', 'keelvar'),
+  gh('Kalepa', 'kalepa'),
+  rc('Powerprozesse', 'powerprozesse'),
+  rc('Dropsolid', 'dropsolid'),
+  wd('Cerved', 'cerved', 'wd3', 'cerved'),
+  // Batch 6 (2026-12-17): boards the preference-matched Hiring.cafe harvest (Italy hybrid or remote, Spain remote, Netherlands any) found on
+  // platforms we read. 3 roles judged: 2 fair, 1 rejected. The 2 boards with a fair role come first; WorkMotion is on the watch list.
+  sr('Strukton Nederland', 'struktonnederland'),
+  rc('Marktlink Capital', 'marktlinkcapital'),
+  // Batch 6 watch list, review by 2027-01-09 with `jobhopper boards`.
+  wk('WorkMotion', 'workmotion'),
 ];

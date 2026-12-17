@@ -65,6 +65,9 @@ export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
  * Verified live: returns structured country/city per posting.
  */
+/** Pages of ten; the largest boards seen have a few hundred postings. */
+const MAX_PAGES = 30;
+
 /** The list request body; the board check in verify.ts sends the same one. */
 export const WORKABLE_BODY = { query: '', location: [], department: [], worktype: [], remote: [] };
 
@@ -72,15 +75,37 @@ export const workable: JobSource = {
   name: 'workable',
   async fetchCompany(company) {
     const url = `https://apply.workable.com/api/v3/accounts/${encodeURIComponent(company.token)}/jobs`;
-    const res = await fetchWithTimeout(url, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
-      body: JSON.stringify(WORKABLE_BODY),
-    });
-    if (!res.ok) {
-      throw new Error(`workable(${company.name}): HTTP ${res.status}`);
+    // The list answers ten at a time and names the next page in `nextPage`; send it back as `token`.
+    const jobs: SourceJob[] = [];
+    const seen = new Set<string>();
+    let pageToken: string | undefined;
+    let capped = false;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      let body: { results?: WorkableJob[]; nextPage?: string | null };
+      try {
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
+          body: JSON.stringify(pageToken ? { ...WORKABLE_BODY, token: pageToken } : WORKABLE_BODY),
+        });
+        if (!res.ok) throw new Error(`workable(${company.name}): HTTP ${res.status}`);
+        body = (await res.json()) as typeof body;
+      } catch (err) {
+        // The first page failing is a failed board. A later page failing leaves it partly read: keep what we
+        // have and say so, so "not returned" is not read as "gone".
+        if (page === 0) throw err;
+        capped = true;
+        break;
+      }
+      jobs.push(...workableJobsFromResponse(company, body));
+      pageToken = body.nextPage || undefined;
+      if (!pageToken) break;
+      if (seen.has(pageToken) || page === MAX_PAGES - 1) {
+        capped = true; // a feed that repeats a token, or outruns the cap, was not read to the end
+        break;
+      }
+      seen.add(pageToken);
     }
-    const jobs = workableJobsFromResponse(company, (await res.json()) as { results?: WorkableJob[] });
     try {
       const detailRes = await fetchWithTimeout(
         `https://www.workable.com/api/accounts/${encodeURIComponent(company.token)}?details=true`,
@@ -99,6 +124,6 @@ export const workable: JobSource = {
       // The list is still usable; the details feed is an enrichment.
       console.warn(`workable(${company.name}): details failed; keeping list descriptions`, err);
     }
-    return jobs;
+    return capped ? { jobs, capped } : jobs;
   },
 };

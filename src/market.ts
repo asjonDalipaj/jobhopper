@@ -71,7 +71,7 @@ export function isJudgeable(row: { source?: string | null; description?: string 
 }
 
 /** A posting older than this is not worth a judge call: it is probably gone, filled or ignored by the time you act. */
-export const JUDGE_MAX_AGE_DAYS = 7;
+export const JUDGE_MAX_AGE_DAYS = 14;
 
 /**
  * True when a posting is young enough to judge. Its own date counts; an undated or unparsable one counts from when
@@ -160,7 +160,7 @@ export function matchesCountry(location: string | null | undefined, country: str
  * Sources whose feeds carry no posting date at all. Kept here because the purge
  * runs without a source adapter in hand; the scan gate reads the same set.
  */
-export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors', 'pinpoint']);
+export const UNDATED_SOURCES: ReadonlySet<string> = new Set(['successfactors', 'pinpoint', 'factorial']);
 
 /** The first target country a location names, or null. */
 export function targetCountryOf(location: string | null | undefined): TargetCountry | null {
@@ -222,6 +222,17 @@ export function mentionsUs(text: string): boolean {
 /** "remote", "work from home", "home based" (Canonical), "anywhere", "distributed" — how boards say remote. */
 const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|telecommut\w*|anywhere|distributed)\b/i;
 
+/** A location that names only a region ("EMEA", "Europe / EMEA", "EU"): no office is there, so the role is remote by nature. It must end on a region. */
+const REGION = '(?:europe|emea|eu|eea|european union|european economic area)';
+const REGION_ONLY = new RegExp(`^(?:${REGION}\\s*(?:[,/&-]|and|or)\\s*)*${REGION}$`, 'i');
+
+/**
+ * A remote marker the title states as a work arrangement: "(Remote)", "(100% Remote, EU)", "- Remote", "fully remote".
+ * Not a bare word, which is also a product name ("Remote Sensing Engineer"), and not a negation or a mix ("Non-Remote", "Hybrid/Remote").
+ * The title never supplies the geography.
+ */
+const TITLE_REMOTE = /\(\s*(?:100%\s*|fully\s+)?remote\s*(?:[,/|-]\s*[\p{L} ]{1,20})?\)|[-–—|,]\s*(?:100%\s*)?remote\s*$|(?<!\b(?:not|non|no)[\s-])(?:\b100%|\bfully)\s+remote\b/iu;
+
 /**
  * True when a posting is remote AND based somewhere the candidate can work from:
  * anywhere in the EU/EEA (REMOTE_EU_TERMS), or the US — where EU-eligibility is
@@ -231,9 +242,13 @@ const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|t
 export function isRemoteEligible(
   location: string | null | undefined,
   workplaceType?: string | null,
+  title?: string | null,
 ): boolean {
   const text = `${location ?? ''} ${workplaceType ?? ''}`;
-  if (!REMOTE_MARKER.test(text)) return false;
+  // The board's own on-site or hybrid label beats anything a region or a title implies.
+  const inOffice = /\b(?:on-?site|hybrid|in-?office)\b/i.test(workplaceType ?? '');
+  if (!inOffice && REGION_ONLY.test((location ?? '').trim())) return true;
+  if (!REMOTE_MARKER.test(text) && (inOffice || !TITLE_REMOTE.test(title ?? ''))) return false;
   const lower = text.toLowerCase();
   return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(text);
 }
@@ -245,8 +260,9 @@ export function isRemoteEligible(
 export function isMarketEligible(
   location: string | null | undefined,
   workplaceType?: string | null,
+  title?: string | null,
 ): boolean {
-  return isTargetMarket(location) || isRemoteEligible(location, workplaceType);
+  return isTargetMarket(location) || isRemoteEligible(location, workplaceType, title);
 }
 
 
@@ -305,7 +321,7 @@ export function purgeReason(
 ): 'off-market' | 'unseen' | 'stale' | null {
   if (
     !row.appliedAt &&
-    (!isMarketEligible(row.location, row.workplaceType) || !isRelevantRole(row.title))
+    (!isMarketEligible(row.location, row.workplaceType, row.title) || !isRelevantRole(row.title))
   ) {
     return 'off-market';
   }
@@ -398,6 +414,6 @@ export function passesMarketGate(job: {
   title?: string | null;
 }): boolean {
   return (
-    isMarketEligible(job.location, job.workplaceType) && isFresh(job.postedAt) && isRelevantRole(job.title)
+    isMarketEligible(job.location, job.workplaceType, job.title) && isFresh(job.postedAt) && isRelevantRole(job.title)
   );
 }

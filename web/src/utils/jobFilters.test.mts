@@ -41,3 +41,10 @@ test('unknown years are kept, a stated number above the limit is hidden', () => 
   const out = whatEachFilterHides([job({}), job({ experience_min_years: 2 }), job({ experience_min_years: 5 })], rules);
   assert.equal(out[0].alone, 1);
 });
+
+test('the date rule says it also leaves out undated roles, in words that fit a chip', () => {
+  const [rule] = filterRules({ ...base, dateFrom: '2026-12-01' }, deps);
+  assert.equal(rule.label, 'outside the date range, or undated');
+  assert.equal(rule.passes(job({ posted_at: null })), false);
+  assert.equal(rule.passes(job({ posted_at: '2026-12-05T00:00:00Z' })), true);
+});
