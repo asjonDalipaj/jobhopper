@@ -1058,3 +1058,18 @@ The 2026-11-30 study said not to build a JOIN adapter for the whole directory (a
 - **How it reads JOIN.** The old GraphQL call no longer works for us. A company's careers page embeds its postings as JSON (`island-page-data`), five to a page (`?page=N`), and each posting page embeds the description and the posting date. The listing often has no date, so postings that pass the location and role checks are opened and dated there. Pauses of 400 ms between requests keep under the platform's shared rate limit.
 - **Yield today.** 13 boards, 6 roles passing the market gate on 5 boards. SimScale and Shopfully were already scanned through Greenhouse. Judged: Weflow's Senior Platform Engineer is strong; Akdo and Newtone.ai are weak.
 - **Registered:** Weflow, plus 10 boards as a watch list to review by 2027-01-09. JOIN is a small source; it is worth the adapter only because boards are added one by one.
+
+## HiringCafe boards: measured yield and the watch list (2026-12-12)
+
+Registering a board costs judge calls, so each batch was scanned into an isolated database and every role judged before the board was kept.
+
+| Batch | Boards scanned | Roles judged | Strong or fair | Kept |
+|---|---|---|---|---|
+| 1 (tier A, 3+ wanted roles) | 15 | 89 | 40 (45%) | 10 |
+| 2 (tier B, 2 wanted roles) | 28 | 59 | 21 (36%) | 14 |
+
+For comparison, 19% of the existing board is strong or fair. Both batches beat that, so board-level harvesting from HiringCafe pays off.
+
+- **Workable pagination.** The v3 jobs list returns ten rows per request. Following `nextPage` took the 18 registered boards from 154 rows to 863. No new row passes the gates there (mostly non-EU), but a board is no longer silently truncated.
+- **A verdict is a snapshot.** A board with no strong or fair role today can post one next week. The 16 boards that had none (NICE, Aircall, voize, Proton, Musixmatch and 11 from batch 2) were registered anyway as a **watch list**, with a review date of 2027-01-09. At the review, run `jobhopper boards`, list the strong and fair roles each watch-list board produced, and drop the ones with none.
+- **Not done:** batch 3 (about 91 boards with a single wanted role; register only the profile-like ones); a slower re-run of the rate-limited `backend developer` queries; an adapter for JOIN; recovering Workday and SuccessFactors tenant tokens from `apply_url`.

@@ -35,7 +35,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
   return (
     <div className="space-y-3">
       <div role="group" aria-label="Match" className={ROW}>
-        {VERDICTS.filter(([value]) => value !== 'no' || verdictCounts.no > 0 || filters.verdict === 'no').map(([value, label]) => (
+        {VERDICTS.filter(([value]) => (value !== 'unjudged' && value !== 'no') || verdictCounts[value] > 0 || filters.verdict === value).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={filters.verdict === value} onClick={() => set({ verdict: value })} className={chip(filters.verdict === value)}>
             {label} <span className="text-xs font-semibold tabular-nums opacity-70">{verdictCounts[value]}</span>
           </button>
@@ -44,7 +44,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
 
       <div role="group" aria-label="Quick filters" className={ROW}>
         <button type="button" aria-pressed={filters.remoteOnly} onClick={() => set({ remoteOnly: !filters.remoteOnly })} className={chip(filters.remoteOnly)}>Remote</button>
-        <button type="button" aria-pressed={filters.newOnly} onClick={() => set({ newOnly: !filters.newOnly })} title="First seen in the last 3 days" aria-describedby="hint-new" className={chip(filters.newOnly)}>New<span id="hint-new" className="sr-only">First seen in the last 3 days</span></button>
+        <button type="button" aria-pressed={filters.newOnly} onClick={() => set({ newOnly: !filters.newOnly })} title="Posted in the last 3 days (undated roles: first seen)" aria-describedby="hint-new" className={chip(filters.newOnly)}>New<span id="hint-new" className="sr-only">Posted in the last 3 days, or first seen then when undated</span></button>
         <button type="button" aria-pressed={showingToday} onClick={() => set({ dateFrom: showingToday ? '' : today, dateTo: showingToday ? '' : today })} className={chip(showingToday)}>Posted today</button>
         <button type="button" aria-pressed={filters.directOnly} onClick={() => set({ directOnly: !filters.directOnly })} title="Skips consultancies, recruiters and the public sector" aria-describedby="hint-product" className={chip(filters.directOnly)}>Product companies<span id="hint-product" className="sr-only">Skips consultancies, recruiters and the public sector</span></button>
         <button type="button" aria-pressed={filters.payOnly} onClick={() => set({ payOnly: !filters.payOnly })} title="Skips postings with no stated salary" aria-describedby="hint-pay" className={chip(filters.payOnly)}>Pay stated<span id="hint-pay" className="sr-only">Skips postings with no stated salary</span></button>
@@ -88,7 +88,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
         </div>
       )}
 
-      {rejectedCount > 0 && filters.verdict === 'relevant' && <p className="text-xs text-ink-soft">{rejectedCount} roles the judge rejected are not listed.</p>}
+      {rejectedCount > 0 && filters.verdict === 'relevant' && <p className="text-xs text-ink-soft">{rejectedCount} more roles the judge rejected are never listed here.</p>}
     </div>
   );
 }

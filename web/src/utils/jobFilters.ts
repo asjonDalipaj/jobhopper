@@ -44,7 +44,7 @@ export function filterRules(f: FilterState, d: FilterDeps): FilterRule[] {
   if (f.dateFrom || f.dateTo) {
     rules.push({
       id: 'date',
-      label: 'date range (undated excluded)',
+      label: 'outside the date range, or undated',
       passes: (j) => {
         const day = d.day(j.posted_at);
         return Boolean(day) && !(f.dateFrom && day! < f.dateFrom) && !(f.dateTo && day! > f.dateTo);
