@@ -82,9 +82,9 @@ export function Hopper() {
   }, []);
 
   return (
-    <div ref={box} className="relative mt-1 h-[92px] sm:h-[104px]">
+    <div ref={box} className="relative mt-1 h-[68px] sm:h-[104px]">
       <div className="absolute inset-x-[6%] bottom-1.5 border-t-[3px] border-dashed border-line" aria-hidden="true" />
-      <div ref={walker} className="absolute bottom-2 left-0 z-[1] w-[92px] sm:w-[116px]">
+      <div ref={walker} className="absolute bottom-2 left-0 z-[1] w-[66px] sm:w-[116px]">
         <div ref={bob}>
           <div ref={body}>
             <img ref={img} src={stickerUrl(POSE.base)} alt="" className="block h-auto w-full" draggable={false} />
