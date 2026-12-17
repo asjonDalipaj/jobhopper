@@ -776,4 +776,15 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   gh('Dataiku', 'dataiku'),
   lv('Rover', 'rover'),
   gh('EDB', 'edb'),
+  // Workday boards from the HiringCafe harvest (2026-12-17): its board tokens are tenant-shard-site, so they split directly.
+  // Probed live (57 boards, 35 with a role passing the market gate), 23 picked by title, then measured by an isolated scan:
+  // 49 roles judged, 0 strong, 10 fair (20%, no better than the board's 19%). Only the 8 boards with a fair role are kept; no watch list.
+  wd('NN Group', 'nngroup', 'wd3', 'wdexternal'),
+  wd('Diligent', 'diligent', 'wd115', 'diligent_careers'),
+  wd('Umusic', 'umusic', 'wd5', 'umgaw'),
+  wd('Nvidia', 'nvidia', 'wd5', 'nvidiaexternalcareersite'),
+  wd('Wolters Kluwer', 'wk', 'wd3', 'external'),
+  wd('Mesalvo', 'mesalvo', 'wd103', 'mesalvo'),
+  wd('Brooks Automation', 'brooksauto', 'wd1', 'brooks_conversion_site'),
+  wd('Iliad Italia', 'iliad', 'wd3', 'iliad'),
 ];
