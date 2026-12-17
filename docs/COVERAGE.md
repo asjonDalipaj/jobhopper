@@ -1095,3 +1095,13 @@ HiringCafe's Workday board tokens are `tenant-shard-site` (for example `rakuten-
 | 23 | 49 | 0 | 10 (20%) | 8 |
 
 That is no better than the existing board (19% strong or fair) and far below the ATS batches (36 to 52%): large employers post many roles that the judge rejects. The 8 boards with a fair role are registered; the 15 without are not watch-listed. SuccessFactors tokens are `eu_<instance>` with no careers host, so those 44 boards cannot be registered from the harvest alone.
+
+### SuccessFactors and the second HiringCafe re-run (2026-12-17)
+
+The first harvest hit HiringCafe's rate limit 40 times and did not keep apply links. A slower re-run (18 wordings x 4 scopes, up to 10 pages each, random 1.5 to 4 s pauses, 30 to 60 s backoff: 343 requests, 19 backoffs, none skipped) found 5,930 unique jobs, against 4,002, and kept each job's `apply_host`.
+
+- **SuccessFactors boards: 44 became 180.** 152 of them have their own careers domain, and the host from the apply link is exactly the token our adapter wants (`sf(name, host)`). The other 28 sit on shared datacenter hosts (`career5.successfactors.eu`), which only answer with a JavaScript shell, so they stay out of reach.
+- **Probed live:** 106 hosts answered (40 were already registered; 6 errors). SuccessFactors feeds carry no posting dates, so the market gate has to be applied to location and role only: 468 roles on 68 boards pass that.
+- **Measured:** 53 boards picked by title (public sector and consulting left out), up to 6 roles per board judged: 78 roles, 0 strong, 9 fair (12%). That is below the existing board (19%), and the 20 SuccessFactors boards we already scan hold 72 roles, all weak. Employers on SuccessFactors are mostly large corporates, industrial firms and public bodies, which is the wrong pool for this profile.
+- **Registered:** only the 4 boards with a fair role (Allseas, CNH Industrial, SIX Group, Schiphol). No watch list.
+- **Lesson for the next re-run:** probe an ATS with the gate it is scanned with (undated sources skip the freshness check), or the probe reports zero.
