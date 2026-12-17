@@ -1136,3 +1136,12 @@ A logged-in Hiring.cafe talent-agent view (read-only; nothing stored beyond loca
   - A role first posted 8 days ago (GitLab) is past the 7-day judge window, so it is stored but never judged.
   - A remote role marked "EMEA" or only "100% Remote" in the title is not recognised as EU-remote.
   - The agent's picks are a cheap source of new boards: each run is worth repeating when the profile or the harvest changes.
+
+### The preference-matched harvest and batch 6 (2026-12-17)
+
+A third Hiring.cafe harvest ran each of the owner's work-type preferences as its own search, so each gets its own result cap (about 400): Italy hybrid, Italy remote, Spain remote, and Netherlands onsite, hybrid and remote, across 20 wordings (440 requests, 20 backoffs, none skipped). It returned 4,425 jobs; 858 were new against the two earlier harvests, on 526 boards.
+
+- **Saturated:** only 10 of those boards were on a supported platform, unregistered, never probed and had a role passing the gate; 3 had a software-looking title. The supported-platform pool from Hiring.cafe's search is close to exhausted.
+- **Measured:** 3 roles judged: 2 fair, 1 rejected. Registered: Strukton Nederland and Marktlink Capital; WorkMotion is on the watch list (2027-01-09).
+- **Per-preference view of all harvests (2,805 jobs in the matrix, about 560 passing our gate):** 32% sit on boards we register, 46% on a supported platform but an unregistered board (many measured and left out as weak fits), 22% on platforms without an adapter. Spain remote is best covered (70 of 146), Italy the thinnest (18 of 102).
+- **Where the remaining upside is:** platforms without an adapter (Workday leftovers, Phenom, iCIMS, Oracle Cloud, Talentbrew, Avature, Betterteam), the re-posted-date gap, and the judge window; not more of the same searches.
