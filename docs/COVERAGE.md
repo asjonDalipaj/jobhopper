@@ -1123,3 +1123,16 @@ Factorial (factorialhr) careers pages are server-rendered: one page per company 
 - **Registered:** the 6 boards with a fair role (Frontiere, OT Consulting, North, Playtomic, h&k, Qatium). No watch list.
 - **Decision:** the first adapter batch landed below 20%, so no further adapters (Phenom, Talentbrew, Oracle Cloud) are built on spec.
 - **Known gaps (recorded, not fixed):** detail pages are re-fetched on every scan (up to 40 a board, as JOIN does); a role in a small town the gate does not know is missed; the listing's `sleep` and headers duplicate `join.ts`.
+
+### Batch 5: companies a personalised Hiring.cafe agent matched (2026-12-17)
+
+A logged-in Hiring.cafe talent-agent view (read-only; nothing stored beyond local scratch files) listed 38 jobs at 30 companies. Checked against our registry by platform and board token:
+
+- 3 already in our snapshot, 9 on boards we register, **13 on a platform we read but not registered**, 8 on platforms without an adapter (Betterteam, Spark Hire, a custom site, iCIMS, Deel, Oracle Cloud, Phenom).
+- Of the 13, 11 were registered for a measured batch (HRM Group sits on its own Teamtailor domain; 1KOMMA5 is already scanned through Personio). 10 roles passed the gate: **1 strong, 2 fair (30%)**, 4 weak, 3 rejected. Most of the agent's matches sit outside our market on purpose: its filter is "Italy or Remote Europe", ours is NL, IT and ES plus EU-remote.
+- **Registered:** 3 boards with a strong or fair role (Joko, Principal 33, Genesys); 7 more on a watch list for 2027-01-09. Cassa Depositi e Prestiti is left out (its SuccessFactors feed does not load).
+- **Gaps recorded, not fixed:**
+  - Hiring.cafe dates a re-posted role by the repost; we date by the original posting. wealthAPI (JOIN created 2022) and 1KOMMA5 (July) show as 2 to 3 days old there and are stale here.
+  - A role first posted 8 days ago (GitLab) is past the 7-day judge window, so it is stored but never judged.
+  - A remote role marked "EMEA" or only "100% Remote" in the title is not recognised as EU-remote.
+  - The agent's picks are a cheap source of new boards: each run is worth repeating when the profile or the harvest changes.

@@ -843,4 +843,18 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   fa('Playtomic', 'playtomic.factorial.es'),
   fa('h&k', 'hktech.factorial.es'),
   fa('Qatium', 'qatium.factorial.es'),
+  // Batch 5 (2026-12-17): companies a personalised Hiring.cafe talent-agent run matched, on platforms we already read.
+  // 10 roles judged: 1 strong, 2 fair (30%). The 3 boards with a strong or fair role come first. HRM Group (Teamtailor on its own
+  // domain) and 1KOMMA5 (already scanned through Personio) are left out, and so is Cassa Depositi e Prestiti (its feed does not load).
+  as('Joko', 'joko'),
+  pe('Principal 33', 'principal33'),
+  wd('Genesys', 'genesys', 'wd1', 'genesys'),
+  // Batch 5 watch list, review by 2027-01-09 with `jobhopper boards`: matched by the agent, but the roles sit outside our market today.
+  gh('Remote People', 'remotepeople'),
+  as('Temporal Technologies', 'temporal'),
+  pe('Keelvar', 'keelvar'),
+  gh('Kalepa', 'kalepa'),
+  rc('Powerprozesse', 'powerprozesse'),
+  rc('Dropsolid', 'dropsolid'),
+  wd('Cerved', 'cerved', 'wd3', 'cerved'),
 ];
