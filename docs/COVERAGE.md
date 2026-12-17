@@ -1105,3 +1105,11 @@ The first harvest hit HiringCafe's rate limit 40 times and did not keep apply li
 - **Measured:** 53 boards picked by title (public sector and consulting left out), up to 6 roles per board judged: 78 roles, 0 strong, 9 fair (12%). That is below the existing board (19%), and the 20 SuccessFactors boards we already scan hold 72 roles, all weak. Employers on SuccessFactors are mostly large corporates, industrial firms and public bodies, which is the wrong pool for this profile.
 - **Registered:** only the 4 boards with a fair role (Allseas, CNH Industrial, SIX Group, Schiphol). No watch list.
 - **Lesson for the next re-run:** probe an ATS with the gate it is scanned with (undated sources skip the freshness check), or the probe reports zero.
+
+### Batch 4: boards the second re-run found on supported ATSs (2026-12-17)
+
+The slower HiringCafe re-run (see the SuccessFactors section) left 79 unregistered boards on ATSs we already read that had at least one role passing the gate. Probed live: 5 errors, 46 boards with a wanted role (60 roles), 35 direct employers picked by title (no PHP, .NET, security, student or teaching roles).
+
+- **Measured** with an isolated scan, every role judged: 54 roles, **3 strong, 16 fair (35%)**. That is below batch 3 (52%) and above the Workday and SuccessFactors batches (20% and 12%): the newer a board's ATS is, the better the pool.
+- **Registered:** 18 boards with a strong or fair role. The other 17 are on a watch list with review date 2027-01-09 (`jobhopper boards`).
+- Remaining unregistered boards with a passing role sit on ATSs without an adapter (Workday leftovers, iCIMS, Phenom, Talentbrew, Eightfold, Oracle Cloud, Factorial, Avature): each needs its own adapter, so they are a separate decision.
