@@ -1,4 +1,4 @@
-export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr';
+export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr' | 'join';
 
 export interface CompanyEntry {
   name: string;
@@ -38,6 +38,9 @@ function rc(name: string, token: string): CompanyEntry {
 }
 function sr(name: string, token: string): CompanyEntry {
   return { name, ats: 'smartrecruiters', token };
+}
+function jn(name: string, token: string): CompanyEntry {
+  return { name, ats: 'join', token };
 }
 function sf(name: string, token: string): CompanyEntry {
   return { name, ats: 'successfactors', token };
@@ -693,6 +696,21 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   as('Qdrant', 'qdrant.tech'),
   as('Sparta Commodities', 'sparta-commodities'),
   rc('Van Lanschot Kempen', 'vanlanschotkempen1'),
+  // JOIN boards from the HiringCafe harvest (2026-12-13). SimScale and Shopfully are skipped: their Greenhouse boards are registered.
+  // Measured by an isolated scan: Weflow's Senior Platform Engineer is strong.
+  jn('Weflow', 'getweflowcom'),
+  // Watch list, review by 2027-01-09 with `jobhopper boards`: no strong or fair role today (Akdo and Newtone.ai: weak; the rest had no
+  // role passing the market gate). Drop the ones that produced nothing.
+  jn('wealthAPI', 'wealthapi'),
+  jn('Tangible', 'tangible-marketscom'),
+  jn('Wintama IT Solutions', 'wintamade'),
+  jn('Gilytics', 'hire'),
+  jn('Cirql One', 'cirqlonecom'),
+  jn('3Brain', '3brain'),
+  jn('Akdo', 'empacto'),
+  jn('SOUS', 'poweredbysous'),
+  jn('Newtone.ai', 'newtoneai'),
+  jn('MOVISAT', 'movisat'),
   // HiringCafe watch list (2026-12-12, review by 2027-01-09): boards the two batches measured as having no strong or fair role
   // *today*. A board's fit changes with its openings, so they stay registered for four weeks. At the review, run
   // `jobhopper boards` and drop every board of this block that produced no strong or fair role since it was added.
