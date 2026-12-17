@@ -35,7 +35,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
   return (
     <div className="space-y-3">
       <div role="group" aria-label="Match" className={ROW}>
-        {VERDICTS.filter(([value]) => value !== 'no' || verdictCounts.no > 0 || filters.verdict === 'no').map(([value, label]) => (
+        {VERDICTS.filter(([value]) => (value !== 'unjudged' && value !== 'no') || verdictCounts[value] > 0 || filters.verdict === value).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={filters.verdict === value} onClick={() => set({ verdict: value })} className={chip(filters.verdict === value)}>
             {label} <span className="text-xs font-semibold tabular-nums opacity-70">{verdictCounts[value]}</span>
           </button>
@@ -88,7 +88,7 @@ export function BoardFilters({ filters, onChange, verdictCounts, rejectedCount, 
         </div>
       )}
 
-      {rejectedCount > 0 && filters.verdict === 'relevant' && <p className="text-xs text-ink-soft">{rejectedCount} roles the judge rejected are not listed.</p>}
+      {rejectedCount > 0 && filters.verdict === 'relevant' && <p className="text-xs text-ink-soft">{rejectedCount} more roles the judge rejected are never listed here.</p>}
     </div>
   );
 }

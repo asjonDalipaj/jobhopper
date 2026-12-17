@@ -443,7 +443,7 @@ export function App() {
                     )}
                   </div>
                 )}
-                {prepProbed && prepBase === null && (
+                {prepProbed && prepBase === null && ['localhost', '127.0.0.1'].includes(location.hostname) /* the hint is for the owner's machine, not the public site */ && (
                   <p className="mt-1 text-xs text-ink-faint">Auto-fill runs on your machine: start <code className="rounded bg-surface-well px-1">jobhopper ui</code> to enable it.</p>
                 )}
               </div>
