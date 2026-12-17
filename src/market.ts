@@ -71,7 +71,7 @@ export function isJudgeable(row: { source?: string | null; description?: string 
 }
 
 /** A posting older than this is not worth a judge call: it is probably gone, filled or ignored by the time you act. */
-export const JUDGE_MAX_AGE_DAYS = 7;
+export const JUDGE_MAX_AGE_DAYS = 14;
 
 /**
  * True when a posting is young enough to judge. Its own date counts; an undated or unparsable one counts from when

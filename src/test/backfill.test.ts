@@ -95,14 +95,14 @@ test('a snapshot row hands its employer class to the judge', () => {
   assert.equal(snapshotTarget(row({ external_id: 'x', employer_class: 'consultancy' }) as never).employerClass, 'consultancy');
 });
 
-test('pendingSnapshotRows only queues postings still inside the 7-day judge window; an explicit re-judge is the caller\'s call', () => {
+test('pendingSnapshotRows only queues postings still inside the 14-day judge window; an explicit re-judge is the caller\'s call', () => {
   const description = 'x'.repeat(700);
   const ago = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
   const rows = [
     row({ external_id: 'new', description, posted_at: ago(2) }),
-    row({ external_id: 'old', description, posted_at: ago(12) }),
-    row({ external_id: 'oldjudged', description, posted_at: ago(12), verdict: 'weak', reasoning: 'r' }),
-    row({ external_id: 'noreason', description, posted_at: ago(12), verdict: 'weak' }),
+    row({ external_id: 'old', description, posted_at: ago(16) }),
+    row({ external_id: 'oldjudged', description, posted_at: ago(16), verdict: 'weak', reasoning: 'r' }),
+    row({ external_id: 'noreason', description, posted_at: ago(16), verdict: 'weak' }),
   ];
   assert.deepEqual(pendingSnapshotRows(rows).map((r) => r.external_id), ['new', 'noreason'], 'a verdict without reasoning is repaired at any age');
   assert.deepEqual(pendingSnapshotRows(rows, { rejudge: true }).map((r) => r.external_id), ['new', 'old', 'oldjudged', 'noreason']);

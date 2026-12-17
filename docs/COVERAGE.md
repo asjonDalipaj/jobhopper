@@ -1133,7 +1133,7 @@ A logged-in Hiring.cafe talent-agent view (read-only; nothing stored beyond loca
 - **Registered:** 3 boards with a strong or fair role (Joko, Principal 33, Genesys); 7 more on a watch list for 2027-01-09. Cassa Depositi e Prestiti is left out (its SuccessFactors feed does not load).
 - **Gaps recorded, not fixed:**
   - Hiring.cafe dates a re-posted role by the repost; we date by the original posting. wealthAPI (JOIN created 2022) and 1KOMMA5 (July) show as 2 to 3 days old there and are stale here.
-  - A role first posted 8 days ago (GitLab) is past the 7-day judge window, so it is stored but never judged.
+  - A role first posted 8 days ago (GitLab) was past the 7-day judge window, so it was stored but never judged. Fixed below: the window is 14 days.
   - A remote role marked "EMEA" or only "100% Remote" in the title is not recognised as EU-remote.
   - The agent's picks are a cheap source of new boards: each run is worth repeating when the profile or the harvest changes.
 
@@ -1152,3 +1152,10 @@ A third Hiring.cafe harvest ran each of the owner's work-type preferences as its
 
 - **Cause:** a re-posted JOIN posting keeps its creation date for years (2022, 2023 on live roles); its posting page also has an `updatedAt`, which moves. JOIN postings are now dated by the later of the two (an older, unreadable or future update never wins), and every row that passes the location and role checks is opened, because the listing's date is the creation date. Cost: up to 30 posting pages a board, as before.
 - **Not fixed:** Personio gives only a creation date (1 case); an edited old posting also looks fresh (the same trade-off Hiring.cafe makes).
+
+### The judge window, 7 to 14 days (2026-12-17)
+
+A full isolated scan of 708 boards, seeded from the snapshot as CI does and with judging off, left 1,468 stored roles; 95 unjudged ones were 8 to 14 days old (45 boards; GitLab 12, Payward 11, Coinbase 7), 190 were 15 to 30 days old and 84 were 0 to 7 days old (waiting behind the 20-calls-a-scan limit). 41% of recent roles on registered boards were 8 to 14 days old by our own date, so a 7-day window hid them.
+
+- **Change:** `JUDGE_MAX_AGE_DAYS` is 14. One-time cost about 95 judge calls, about 5 scans at the limit of 20; afterwards only roles first seen at 8 to 14 days old (a new board, a late arrival), a handful per scan.
+- **Not done:** 30 days would add about 190 mostly stale roles.
