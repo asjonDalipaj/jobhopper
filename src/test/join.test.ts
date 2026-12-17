@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { joinIsland, joinJobsFromIsland, join as joinSource } from '../sources/join.js';
+import { joinIsland, joinJobsFromIsland, joinPostedAt, join as joinSource } from '../sources/join.js';
 
 const page = (pageData: unknown) =>
   `<html><head></head><body><script type="application/json" data-island-props="i0">{}</script>` +
@@ -84,12 +84,15 @@ test('a board that answers 404 or a shell page fails loudly instead of looking e
   await withFetch(() => ok('<html>shell</html>'), () => assert.rejects(joinSource.fetchCompany!({ name: 'Shell', token: 'shell' }), /no job data/));
 });
 
-test('a listing that dates a posting as stale is not opened', async () => {
-  const stale = new Date(Date.now() - 90 * 86_400_000).toISOString();
-  const asked: string[] = [];
-  await withFetch((url) => { asked.push(url); return ok(listing([item({ id: 1, idParam: '1-backend-engineer', title: 'Backend Engineer', createdAt: stale, city: madrid })], 1, 1)); }, async () => {
-    await joinSource.fetchCompany!({ name: 'Acme', token: 'acme' });
-    assert.equal(asked.length, 1);
+test('a listing date that looks stale does not stop the posting being opened: a re-post keeps its old creation date', async () => {
+  const stale = new Date(Date.now() - 900 * 86_400_000).toISOString();
+  const pages: Record<string, string> = {
+    'https://join.com/companies/acme?page=1': listing([item({ id: 1, idParam: '1-backend-engineer', title: 'Backend Engineer', createdAt: stale, city: madrid })], 1, 1),
+    'https://join.com/companies/acme/1-backend-engineer': page({ job: { description: '<p>Text</p>', createdAt: stale, updatedAt: today } }),
+  };
+  await withFetch((url) => (pages[url] ? ok(pages[url]) : new Response('nope', { status: 404 })), async () => {
+    const out = (await joinSource.fetchCompany!({ name: 'Acme', token: 'acme' })) as { jobs: Array<{ postedAt?: string | null }> };
+    assert.equal(out.jobs[0].postedAt, today);
   });
 });
 
@@ -111,4 +114,17 @@ test('a posting that cannot be opened marks the board capped, so its stored row 
 
 test('the island is found by its own id attribute, not by a data- attribute that ends the same way', () => {
   assert.equal(joinIsland('<script data-id="island-page-data">{"pageData":{"jobs":{}}}</script>'), null);
+});
+
+test('joinPostedAt dates a re-post by its last update and never lets an older, missing, unreadable or future update win', () => {
+  const created = '2026-12-01T09:00:00.000Z';
+  const now = Date.parse('2026-12-17T12:00:00.000Z');
+  assert.equal(joinPostedAt('2023-08-01T10:56:31.882Z', '2026-12-05T16:00:43.862Z', now), '2026-12-05T16:00:43.862Z');
+  assert.equal(joinPostedAt(created, '2026-11-01T09:00:00.000Z', now), created);
+  assert.equal(joinPostedAt(created, undefined, now), created);
+  assert.equal(joinPostedAt(created, 'not a date', now), created);
+  assert.equal(joinPostedAt(created, '2026-12-30T00:00:00.000Z', now), created); // an update dated in the future would pin the row as fresh
+  assert.equal(joinPostedAt(undefined, '2026-12-05T16:00:00.000Z', now), '2026-12-05T16:00:00.000Z');
+  assert.equal(joinPostedAt('2026-12-01', '2026-12-05', now), '2026-12-05T00:00:00.000Z'); // a later date is always returned as ISO
+  assert.equal(joinPostedAt(undefined, undefined, now), null);
 });

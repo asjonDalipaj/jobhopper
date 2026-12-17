@@ -1145,3 +1145,10 @@ A third Hiring.cafe harvest ran each of the owner's work-type preferences as its
 - **Measured:** 3 roles judged: 2 fair, 1 rejected. Registered: Strukton Nederland and Marktlink Capital; WorkMotion is on the watch list (2027-01-09).
 - **Per-preference view of all harvests (2,805 jobs in the matrix, about 560 passing our gate):** 32% sit on boards we register, 46% on a supported platform but an unregistered board (many measured and left out as weak fits), 22% on platforms without an adapter. Spain remote is best covered (70 of 146), Italy the thinnest (18 of 102).
 - **Where the remaining upside is:** platforms without an adapter (Workday leftovers, Phenom, iCIMS, Oracle Cloud, Talentbrew, Avature, Betterteam), the re-posted-date gap, and the judge window; not more of the same searches.
+
+### The re-posted-date gap, measured and fixed for JOIN (2026-12-17)
+
+248 roles Hiring.cafe shows as posted in the last 14 days on 130 boards we register, compared with the live boards: 212 agree with our dates (within 3 days), 6 differ, **6 are repost gaps** (we call them stale, Hiring.cafe calls them fresh), 22 are gone since, 1 board errored. Five of the six are JOIN boards, one is Personio.
+
+- **Cause:** a re-posted JOIN posting keeps its creation date for years (2022, 2023 on live roles); its posting page also has an `updatedAt`, which moves. JOIN postings are now dated by the later of the two (an older, unreadable or future update never wins), and every row that passes the location and role checks is opened, because the listing's date is the creation date. Cost: up to 30 posting pages a board, as before.
+- **Not fixed:** Personio gives only a creation date (1 case); an edited old posting also looks fresh (the same trade-off Hiring.cafe makes).
