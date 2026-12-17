@@ -14,6 +14,7 @@ const BASE_URLS: Record<string, (token: string) => string> = {
   recruitee: (t) => `https://${encodeURIComponent(t)}.recruitee.com/api/offers/`,
   pinpoint: (t) => `https://${encodeURIComponent(t)}.pinpointhq.com/postings.json`,
   join: (t) => `https://join.com/companies/${encodeURIComponent(t)}`,
+  factorial: (t) => `https://${t}/`,
   bamboohr: (t) => `https://${encodeURIComponent(t)}.bamboohr.com/careers/list`,
   smartrecruiters: (t) => `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(t)}/postings?limit=1`,
 };

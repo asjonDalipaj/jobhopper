@@ -9,6 +9,7 @@ import { teamtailor } from './teamtailor.js';
 import { personio } from './personio.js';
 import { recruitee } from './recruitee.js';
 import { join } from './join.js';
+import { factorial } from './factorial.js';
 import { pinpoint } from './pinpoint.js';
 import { bamboohr } from './bamboohr.js';
 import { smartrecruiters } from './smartrecruiters.js';
@@ -37,6 +38,7 @@ const SOURCES: Record<string, JobSource> = {
   personio,
   recruitee,
   join,
+  factorial,
   pinpoint,
   bamboohr,
   smartrecruiters,
