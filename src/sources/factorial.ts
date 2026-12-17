@@ -104,7 +104,7 @@ export const factorial: JobSource = {
     const jobs = factorialJobsFromHtml(company, html);
     // Cards present but none parsed: the markup moved. An error keeps the stored rows alive; an empty board would delist them all.
     if (!jobs.length && html.includes('job-offer-item')) throw new Error(`factorial(${company.name}): job cards found but none readable (markup changed?)`);
-    const todo = jobs.filter((j) => isMarketEligible(j.location, j.workplaceType) && isRelevantRole(j.title));
+    const todo = jobs.filter((j) => isMarketEligible(j.location, j.workplaceType, j.title) && isRelevantRole(j.title));
     let capped = todo.length > MAX_ENRICH;
     for (const job of todo.slice(0, MAX_ENRICH)) {
       await sleep(PAUSE_MS);

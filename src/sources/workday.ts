@@ -66,6 +66,7 @@ export function workdayLane(locationsText: string | null | undefined): WorkdayLa
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
+  // The lane is chosen from the location alone, before the title is read: a title-only remote role in a non-target city is not fetched.
   if (isRemoteEligible(text)) return 'remote';
   return null;
 }
@@ -318,7 +319,7 @@ export const workday: JobSource = {
       try {
         const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
         const job = workdayJob(company, posting, detail);
-        if (!job || !isMarketEligible(job.location, job.workplaceType)) continue;
+        if (!job || !isMarketEligible(job.location, job.workplaceType, job.title)) continue;
         jobs.push(job);
       } catch {
         // One unreadable detail must not drop the board.

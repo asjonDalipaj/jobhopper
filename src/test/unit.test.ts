@@ -176,6 +176,41 @@ test('isRelevantRole admits product, reliability and language-named engineers, n
   }
 });
 
+test('a location that is only a region (EMEA, Europe, EU) is a remote role: nobody has an office there', () => {
+  assert.equal(isMarketEligible('EMEA', null), true);
+  assert.equal(isMarketEligible('Europe', null), true);
+  assert.equal(isMarketEligible('EU', null), true);
+  assert.equal(isMarketEligible('Europe / EMEA', null), true);
+  assert.equal(isMarketEligible('European Union', null), true);
+  assert.equal(isMarketEligible('EMEA, Dubai', null), false, 'a region next to an office city is not region-only');
+  assert.equal(isMarketEligible('APAC', null), false);
+  assert.equal(isMarketEligible('Europe', 'Onsite'), false, 'the board says it is an office job');
+  assert.equal(isMarketEligible('EMEA', 'Hybrid'), false);
+  assert.equal(isMarketEligible('Europe or', null), false, 'a region has to end the string');
+});
+
+test('a remote marker in the title counts when the location is already in the EU', () => {
+  assert.equal(isMarketEligible('Rabat, Marokko; Sofia, Bulgarien', null, 'Senior DevOps Engineer / SRE (100% Remote)'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer - Remote'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer (Remote, EU)'), true);
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Remote Sensing Engineer'), false, '"remote" in a product name is not a work arrangement');
+  assert.equal(isMarketEligible('Berlin, Germany', null, 'Backend Engineer'), false);
+  assert.equal(isMarketEligible('Bangalore, India', null, 'Backend Engineer (Remote)'), false, 'the title never supplies the geography');
+  assert.equal(isRemoteEligible('Berlin, Germany', null, 'Platform Engineer - Remote'), true);
+  for (const title of ['Engineer (Non-Remote)', 'Engineer (No remote)', 'Engineer (Not fully remote)', 'Engineer (Hybrid/Remote)', 'Lead (Remote Sensing)', 'Manager (Remote Team Lead)', 'Engineer, not fully remote', 'Engineer - Remote Sensing']) {
+    assert.equal(isRemoteEligible('Berlin, Germany', null, title), false, title);
+  }
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Hybrid', 'Backend Engineer - Remote'), false, 'the title never overrides the board\'s own on-site or hybrid label');
+  assert.equal(isRemoteEligible('Berlin, Germany', 'Remote', 'Backend Engineer'), true);
+});
+
+test('purgeReason reads a remote marker in the title like the scan does', () => {
+  const now = new Date('2026-01-31T00:00:00Z');
+  const row = { location: 'Berlin, Germany', postedAt: '2026-01-30', lastSeen: '2026-01-30', judged: false };
+  assert.equal(purgeReason({ ...row, title: 'Backend Engineer (Remote)' }, now), null);
+  assert.equal(purgeReason({ ...row, title: 'Remote Sensing Engineer Backend' }, now), 'off-market');
+});
+
 test('isRemoteEligible reads "Home based" (Canonical) as remote, but not an office or a worldwide-only role', () => {
   assert.equal(isRemoteEligible('Home based - EMEA', null), true);
   assert.equal(isRemoteEligible('Home Based - Americas; Home based - EMEA', null), true);
