@@ -1164,7 +1164,7 @@ A full isolated scan of 708 boards, seeded from the snapshot as CI does and with
 
 The market gate required a remote marker in the location or the board's workplace type. Two common shapes had none: a location that is only a region ("EMEA", "Europe", "EU"; Remote People) and a title that carries the arrangement ("... (100% Remote)"; Powerprozesse, Docplanner, Tether).
 
-- **Region-only location** is remote by nature (no office is there); "EMEA, Dubai" and "APAC" are not region-only.
-- **Title marker** counts only as a stated arrangement (`(Remote)`, `- Remote`, `100% remote`, `fully remote`), never as the bare word ("Remote Sensing Engineer"), and never supplies the geography: the location must still be in the EU or US.
+- **Region-only location** is remote by nature (no office is there) unless the board labels the role on-site or hybrid; "EMEA, Dubai", "Europe or" and "APAC" are not region-only.
+- **Title marker** counts only as a stated arrangement (`(Remote)`, `- Remote`, `100% remote`, `fully remote`), never as the bare word ("Remote Sensing Engineer"), never as a negation or mix ("Non-Remote", "Hybrid/Remote"), never over the board's own on-site or hybrid label, and never supplies the geography: the location must still be in the EU or US.
 - The title is an optional third argument of `isMarketEligible`/`isRemoteEligible`, passed at every call site (scan, purge, snapshot export, adapters, tracker) so the boundaries stay one.
-- **Measured** on a full isolated scan of 708 boards (1,479 stored roles): 16 roles admitted only by the new rules, 5 by the region rule (Remote People x2, EDB, bvnk, Exein) and 11 by the title (7 boards). A small change by design.
+- **Measured** on a full isolated scan of 708 boards (1,479 stored roles): 13 roles admitted only by the new rules (16 before the review tightened the title rule): 5 by the region rule (Remote People x2, EDB, bvnk, Exein) and 8 by the title (Powerprozesse x5, Docplanner, Tether, Arista). A small change by design. Known gap: a Workday role is fetched by location lane before its title is read, so a title-only remote role in a non-target city is not fetched.

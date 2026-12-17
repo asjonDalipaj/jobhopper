@@ -66,6 +66,7 @@ export function workdayLane(locationsText: string | null | undefined): WorkdayLa
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
+  // The lane is chosen from the location alone, before the title is read: a title-only remote role in a non-target city is not fetched.
   if (isRemoteEligible(text)) return 'remote';
   return null;
 }

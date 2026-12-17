@@ -222,14 +222,16 @@ export function mentionsUs(text: string): boolean {
 /** "remote", "work from home", "home based" (Canonical), "anywhere", "distributed" — how boards say remote. */
 const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|telecommut\w*|anywhere|distributed)\b/i;
 
-/** A location that names only a region ("EMEA", "Europe / EMEA", "EU"): no office is there, so the role is remote by nature. */
-const REGION_ONLY = /^(?:(?:europe|emea|eu|eea|european union|european economic area)(?:\s*(?:,|\/|&|and|or|-)\s*|$))+$/i;
+/** A location that names only a region ("EMEA", "Europe / EMEA", "EU"): no office is there, so the role is remote by nature. It must end on a region. */
+const REGION = '(?:europe|emea|eu|eea|european union|european economic area)';
+const REGION_ONLY = new RegExp(`^(?:${REGION}\\s*(?:[,/&-]|and|or)\\s*)*${REGION}$`, 'i');
 
 /**
  * A remote marker the title states as a work arrangement: "(Remote)", "(100% Remote, EU)", "- Remote", "fully remote".
- * Not a bare word, which is also a product name ("Remote Sensing Engineer"). The title never supplies the geography.
+ * Not a bare word, which is also a product name ("Remote Sensing Engineer"), and not a negation or a mix ("Non-Remote", "Hybrid/Remote").
+ * The title never supplies the geography.
  */
-const TITLE_REMOTE = /\([^)]{0,30}\bremote\b[^)]{0,30}\)|[-–—|,]\s*(?:100%\s*)?remote\s*$|\b(?:100%|fully)\s+remote\b/i;
+const TITLE_REMOTE = /\(\s*(?:100%\s*|fully\s+)?remote\s*(?:[,/|-]\s*[\p{L} ]{1,20})?\)|[-–—|,]\s*(?:100%\s*)?remote\s*$|(?<!\b(?:not|non|no)[\s-])(?:\b100%|\bfully)\s+remote\b/iu;
 
 /**
  * True when a posting is remote AND based somewhere the candidate can work from:
@@ -243,8 +245,10 @@ export function isRemoteEligible(
   title?: string | null,
 ): boolean {
   const text = `${location ?? ''} ${workplaceType ?? ''}`;
-  if (REGION_ONLY.test((location ?? '').trim())) return true;
-  if (!REMOTE_MARKER.test(text) && !TITLE_REMOTE.test(title ?? '')) return false;
+  // The board's own on-site or hybrid label beats anything a region or a title implies.
+  const inOffice = /\b(?:on-?site|hybrid|in-?office)\b/i.test(workplaceType ?? '');
+  if (!inOffice && REGION_ONLY.test((location ?? '').trim())) return true;
+  if (!REMOTE_MARKER.test(text) && (inOffice || !TITLE_REMOTE.test(title ?? ''))) return false;
   const lower = text.toLowerCase();
   return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(text);
 }

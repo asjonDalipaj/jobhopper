@@ -152,7 +152,7 @@ async function screenOne(candidate) {
     const result = await probe(candidate.token);
     if (!result.ok) return { ...candidate, status: `http ${result.status}` };
     const postings = result.postings ?? [];
-    const inMarket = postings.filter((p) => isMarketEligible(p.location) && isRelevantRole(p.title));
+    const inMarket = postings.filter((p) => isMarketEligible(p.location, p.workplaceType, p.title) && isRelevantRole(p.title));
     const freshInMarket = inMarket.filter((p) => isFresh(p.date));
     return {
       ...candidate,
