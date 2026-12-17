@@ -387,7 +387,7 @@ export function App() {
 
         <Hero shown={filteredJobs.length} total={verdictCounts[filters.verdict]} filtered={!!hasActiveFilters} strong={filteredJobs.filter((job) => job.verdict === 'strong').length} />
 
-      <main className="py-6">
+      <main className="py-4 sm:py-6">
         {showActivity && <ActivityPanel jobs={jobs} appliedAtByKey={applied} />}
 
         <FilterBar
@@ -396,7 +396,7 @@ export function App() {
           locationOptions={locationOptions}
         />
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <BoardFilters
             filters={filters}
             onChange={setFilters}
@@ -407,10 +407,10 @@ export function App() {
             showActivity={showActivity}
             onToggleActivity={() => setShowActivity((v) => !v)}
           />
-          <section aria-label="Job results" className="mt-6 min-w-0">
+          <section aria-label="Job results" className="mt-4 min-w-0 sm:mt-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-[34px] font-extrabold leading-none tracking-[-0.03em]">Open roles <span className="ml-1 font-sans text-[15px] font-bold tracking-normal text-ink-soft">{filteredJobs.length}</span></h2>
+                <h2 className="font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] sm:text-[34px]">Open roles <span className="ml-1 font-sans text-[15px] font-bold tracking-normal text-ink-soft">{filteredJobs.length}</span></h2>
                 <p className="mt-1 text-[13px] text-ink-soft">Showing {pageJobs.length} of {filteredJobs.length} · {filters.sort === 'score' ? 'best fit first' : filters.sort === 'learned' ? 'learned order first' : 'newest first'}</p>
                 {filterHides.length > 0 && (
                   <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
