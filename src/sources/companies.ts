@@ -835,4 +835,12 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   tt('Qida', 'qida'),
   rc('Groenhuysen', 'werkenbijgroenhuysen'),
   gh('HighRadius', 'highradius'),
+  // Factorial boards from the second HiringCafe re-run (2026-12-17): the token is the board host. 69 boards probed live, 23 picked by title,
+  // 56 roles judged: 0 strong, 8 fair (14%, below the board's 19%). Only the 6 boards with a fair role are kept; no watch list.
+  fa('Frontiere', 'frontiere.factorial.it'),
+  fa('OT Consulting', 'opensourceit.factorial.it'),
+  fa('North', 'northstudio.factorial.es'),
+  fa('Playtomic', 'playtomic.factorial.es'),
+  fa('h&k', 'hktech.factorial.es'),
+  fa('Qatium', 'qatium.factorial.es'),
 ];
