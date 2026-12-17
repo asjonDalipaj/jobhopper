@@ -857,4 +857,10 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   rc('Powerprozesse', 'powerprozesse'),
   rc('Dropsolid', 'dropsolid'),
   wd('Cerved', 'cerved', 'wd3', 'cerved'),
+  // Batch 6 (2026-12-17): boards the preference-matched Hiring.cafe harvest (Italy hybrid or remote, Spain remote, Netherlands any) found on
+  // platforms we read. 3 roles judged: 2 fair, 1 rejected. The 2 boards with a fair role come first; WorkMotion is on the watch list.
+  sr('Strukton Nederland', 'struktonnederland'),
+  rc('Marktlink Capital', 'marktlinkcapital'),
+  // Batch 6 watch list, review by 2027-01-09 with `jobhopper boards`.
+  wk('WorkMotion', 'workmotion'),
 ];
