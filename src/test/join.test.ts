@@ -112,3 +112,28 @@ test('a posting that cannot be opened marks the board capped, so its stored row 
 test('the island is found by its own id attribute, not by a data- attribute that ends the same way', () => {
   assert.equal(joinIsland('<script data-id="island-page-data">{"pageData":{"jobs":{}}}</script>'), null);
 });
+
+async function postedAtOf(job: Record<string, unknown>): Promise<string | null | undefined> {
+  const pages: Record<string, string> = {
+    'https://join.com/companies/acme?page=1': listing([item({ id: 1, idParam: '1-backend-engineer', title: 'Backend Engineer', createdAt: undefined, city: madrid })], 1, 1),
+    'https://join.com/companies/acme/1-backend-engineer': page({ job: { description: '<p>Text</p>', ...job } }),
+  };
+  let postedAt: string | null | undefined;
+  await withFetch((url) => (pages[url] ? ok(pages[url]) : new Response('nope', { status: 404 })), async () => {
+    const out = (await joinSource.fetchCompany!({ name: 'Acme', token: 'acme' })) as { jobs: Array<{ postedAt?: string | null }> };
+    postedAt = out.jobs[0].postedAt;
+  });
+  return postedAt;
+}
+
+test('a re-posted posting is dated by its last update, not by the creation date it kept', async () => {
+  assert.equal(await postedAtOf({ createdAt: '2023-08-01T10:56:31.882Z', updatedAt: today }), today);
+});
+
+test('an update date that is older, missing or unreadable never replaces the creation date', async () => {
+  const created = '2026-12-01T09:00:00.000Z';
+  assert.equal(await postedAtOf({ createdAt: created, updatedAt: '2026-11-01T09:00:00.000Z' }), created);
+  assert.equal(await postedAtOf({ createdAt: created }), created);
+  assert.equal(await postedAtOf({ createdAt: created, updatedAt: 'not a date' }), created);
+  assert.equal(await postedAtOf({ updatedAt: today }), today); // no creation date at all: the update date is the best there is
+});

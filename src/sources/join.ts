@@ -14,7 +14,7 @@ interface JoinItem {
 
 interface JoinPageData {
   jobs?: { items?: JoinItem[]; pagination?: { page?: number; pageCount?: number } };
-  job?: { description?: string | null; createdAt?: string | null } | null;
+  job?: { description?: string | null; createdAt?: string | null; updatedAt?: string | null } | null;
 }
 
 const WORKPLACE: Record<string, string> = { REMOTE: 'Remote', HYBRID: 'Hybrid', ONSITE: 'On-site' };
@@ -53,6 +53,15 @@ export function joinJobsFromIsland(company: { name: string; token: string }, dat
     });
   }
   return jobs;
+}
+
+/**
+ * A re-posted posting keeps its creation date for years (measured: 2022 and 2023 dates on roles Hiring.cafe shows as a few days old),
+ * while `updatedAt` moves. The later readable one is the posting date; an older or unreadable update never replaces it.
+ */
+export function joinPostedAt(created?: string | null, updated?: string | null): string | null {
+  const t = (d?: string | null) => (d ? Date.parse(d) : Number.NaN);
+  return Number.isNaN(t(updated)) || (!Number.isNaN(t(created)) && t(updated) <= t(created)) ? created ?? null : (updated as string);
 }
 
 const MAX_PAGES = 20; // five postings a page
@@ -114,7 +123,7 @@ export const join: JobSource = {
       try {
         const detail = (await page(job.url, `join(${company.name})`)).job;
         job.description = stripHtml(detail?.description ?? '');
-        job.postedAt = detail?.createdAt ?? job.postedAt;
+        job.postedAt = joinPostedAt(detail?.createdAt, detail?.updatedAt) ?? job.postedAt;
       } catch {
         // A posting that cannot be opened stays undated and unread, and the scan drops undated rows as stale: capped keeps its stored row alive.
         capped = true;
