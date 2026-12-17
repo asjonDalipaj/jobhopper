@@ -1119,7 +1119,7 @@ The slower HiringCafe re-run (see the SuccessFactors section) left 79 unregister
 Factorial (factorialhr) careers pages are server-rendered: one page per company lists every open role (city, remote flag, contract type), and each posting has its own page. The token is the board's host (`excelia.factorial.es`), which the HiringCafe apply link gives.
 
 - **No posting dates and no country.** The source is undated (see `UNDATED_SOURCES`), so the freshness check cannot run and liveness closes stale rows instead. A remote role takes the host's country (`.es`, `.it`, ...); an on-site role keeps its city alone, because the host says where the company sits and not where the office is. The market gate only knows major cities, so roles in small towns are missed.
-- **Probed live:** 69 harvest boards (5 without a job list), 723 roles, 69 passing the gate on 29 boards; 23 boards picked by title.
 - **Measured:** 56 roles judged: 0 strong, 8 fair (**14%**), below the board's 19% and Workday's 20%. Small Spanish and Italian employers were the hoped-for better pool; the sample does not show it.
 - **Registered:** the 6 boards with a fair role (Frontiere, OT Consulting, North, Playtomic, h&k, Qatium). No watch list.
-- **Decision:** the first adapter batch landed below 20%, so no further adapters (Phenom, Talentbrew, Oracle Cloud) are built on spec. Revisit if a source is wanted for another reason.
+- **Decision:** the first adapter batch landed below 20%, so no further adapters (Phenom, Talentbrew, Oracle Cloud) are built on spec.
+- **Known gaps (recorded, not fixed):** detail pages are re-fetched on every scan (up to 40 a board, as JOIN does); a role in a small town the gate does not know is missed; the listing's `sleep` and headers duplicate `join.ts`.

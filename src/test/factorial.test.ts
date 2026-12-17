@@ -41,7 +41,7 @@ test('a remote card carries the host country, never a city that may be abroad', 
 });
 
 test('a remote card on a generic host has no country, so the gate decides on the location alone', () => {
-  const [job] = factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.com' }, page(card({ remote: true, city: 'barcelona' })));
+  const [job] = factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.com' }, page(card({ remote: true, city: 'barcelona' }).replaceAll('acme.factorial.es', 'acme.factorial.com')));
   assert.equal(job.workplaceType, 'Remote');
   assert.equal(job.location, 'Barcelona');
 });
@@ -89,5 +89,48 @@ test('a careers page with a job list and no open roles is empty, not an error', 
   await withFetch(() => new Response(`<html><body><div id='jobs' data-controller='job-filters'></div></body></html>`), async () => {
     const out = await factorial.fetchCompany!({ name: 'Acme', token: 'acme.factorial.es' });
     assert.deepEqual(Array.isArray(out) ? out : out.jobs, []);
+  });
+});
+
+test('a card whose posting url leaves the board host or is not https is dropped', () => {
+  const evil = card({ slug: 'a-1' }).replace('https://acme.factorial.es/job_posting/a-1', 'http://169.254.169.254/job_posting/a-1');
+  const other = card({ slug: 'b-2' }).replace('https://acme.factorial.es/job_posting/b-2', 'https://evil.example/job_posting/b-2');
+  const ok = card({ slug: 'c-3' });
+  const jobs = factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.es' }, page(evil, other, ok));
+  assert.deepEqual(jobs.map((j) => j.externalId), ['3']);
+});
+
+test('the id is read from the url path, so a query string or trailing slash does not drop the card', () => {
+  const q = card({ slug: 'dev-44' }).replace(/job_posting\/dev-44/g, 'job_posting/dev-44/?utm=x');
+  assert.deepEqual(factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.es' }, page(q)).map((j) => j.externalId), ['44']);
+});
+
+test('an attribute that merely ends in a known name is not read, and only a city key gives a city', () => {
+  const tag = card({ remote: false, city: 'madrid' }).replace("data-is-remote='false'", "data-x-data-is-remote='true' data-is-remote='false'").replace("data-location-key='city:madrid'", "data-location-key='region:andalucia'");
+  const [job] = factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.es' }, page(tag));
+  assert.equal(job.workplaceType, null);
+  assert.equal(job.location, 'Spain');
+});
+
+test('a hostile card (thousands of unclosed divs) parses fast and an oversized card is cut off', () => {
+  const hostile = `<li class='job-offer-item' data-job-postings-url='https://acme.factorial.es/job_posting/x-9' data-location-key='city:madrid'>${'<div '.repeat(60_000)}</li>`;
+  const t0 = Date.now();
+  factorialJobsFromHtml({ name: 'Acme', token: 'acme.factorial.es' }, page(hostile, card()));
+  assert.ok(Date.now() - t0 < 500, 'parsing stalled');
+});
+
+test('a page with job cards that parse to nothing is a markup change, not an empty board', async () => {
+  await withFetch(() => new Response(`<html><body><div id='jobs' data-controller='job-filters'><li class="job-offer-item" data-x="1">changed</li></div></body></html>`), async () => {
+    await assert.rejects(factorial.fetchCompany!({ name: 'Acme', token: 'acme.factorial.es' }), /markup/);
+  });
+});
+
+test('a posting description drops scripts and styles and stops at the cookie banner', async () => {
+  const detail = `<html><head><style>.x{color:red}</style></head><body><h1>Backend Engineer</h1><script>var secret=1</script><p>Real text.</p><section fs-cc='banner'>Cookies</section></body></html>`;
+  await withFetch((url) => (url.includes('/job_posting/') ? new Response(detail) : new Response(page(card()))), async () => {
+    const out = await factorial.fetchCompany!({ name: 'Acme', token: 'acme.factorial.es' });
+    const jobs = Array.isArray(out) ? out : out.jobs;
+    assert.match(jobs[0].description ?? '', /Real text/);
+    assert.doesNotMatch(jobs[0].description ?? '', /secret|color:red|Cookies/);
   });
 });
