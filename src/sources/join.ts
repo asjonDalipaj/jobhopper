@@ -1,6 +1,6 @@
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
 import { stripHtml, fetchWithTimeout } from './html.js';
-import { isFresh, isMarketEligible, isRelevantRole } from '../market.js';
+import { isMarketEligible, isRelevantRole } from '../market.js';
 
 interface JoinItem {
   id?: number;
@@ -56,12 +56,13 @@ export function joinJobsFromIsland(company: { name: string; token: string }, dat
 }
 
 /**
- * A re-posted posting keeps its creation date for years (measured: 2022 and 2023 dates on roles Hiring.cafe shows as a few days old),
- * while `updatedAt` moves. The later readable one is the posting date; an older or unreadable update never replaces it.
+ * A re-posted posting keeps its creation date for years while `updatedAt` moves, so the later one is the posting date. An older,
+ * missing or unreadable update never replaces it, and neither does one dated more than a day ahead (it would pin the row as fresh).
  */
-export function joinPostedAt(created?: string | null, updated?: string | null): string | null {
-  const t = (d?: string | null) => (d ? Date.parse(d) : Number.NaN);
-  return Number.isNaN(t(updated)) || (!Number.isNaN(t(created)) && t(updated) <= t(created)) ? created ?? null : (updated as string);
+export function joinPostedAt(created?: string | null, updated?: string | null, now = Date.now()): string | null {
+  const c = Date.parse(created ?? '');
+  const u = Date.parse(updated ?? '');
+  return u > (c || 0) && u <= now + 86_400_000 ? new Date(u).toISOString() : created ?? null;
 }
 
 const MAX_PAGES = 20; // five postings a page
@@ -111,8 +112,9 @@ export const join: JobSource = {
     let enriched = 0;
     const started = Date.now();
     for (const job of jobs) {
-      // The listing often has no posting date (the posting page always does), so an undated row is opened and dated there.
-      if (!isMarketEligible(job.location, job.workplaceType) || !isRelevantRole(job.title) || (job.postedAt && !isFresh(job.postedAt))) continue;
+      // Every row that passes the location and role checks is opened and dated there: the listing's date, when it has one, is the creation
+      // date, which a re-post keeps for years. MAX_ENRICH bounds the cost.
+      if (!isMarketEligible(job.location, job.workplaceType) || !isRelevantRole(job.title)) continue;
       if (enriched >= MAX_ENRICH || Date.now() - started > ENRICH_BUDGET_MS) {
         capped = true;
         break;
@@ -123,7 +125,7 @@ export const join: JobSource = {
       try {
         const detail = (await page(job.url, `join(${company.name})`)).job;
         job.description = stripHtml(detail?.description ?? '');
-        job.postedAt = joinPostedAt(detail?.createdAt, detail?.updatedAt) ?? job.postedAt;
+        job.postedAt = joinPostedAt(detail?.createdAt ?? job.postedAt, detail?.updatedAt) ?? job.postedAt;
       } catch {
         // A posting that cannot be opened stays undated and unread, and the scan drops undated rows as stale: capped keeps its stored row alive.
         capped = true;
