@@ -787,4 +787,11 @@ export const DEFAULT_COMPANIES: CompanyEntry[] = [
   wd('Mesalvo', 'mesalvo', 'wd103', 'mesalvo'),
   wd('Brooks Automation', 'brooksauto', 'wd1', 'brooks_conversion_site'),
   wd('Iliad Italia', 'iliad', 'wd3', 'iliad'),
+  // SuccessFactors boards from the second HiringCafe harvest (2026-12-17): the careers host comes from each job's apply host.
+  // 106 hosts probed live, 53 picked by title, then measured by an isolated scan: 78 roles judged, 0 strong, 9 fair (12%, below the
+  // board's 19%). Only the 4 boards with a fair role are kept; no watch list.
+  sf('SIX Group Services AG', 'jobs.six-group.com'),
+  sf('CNH Industrial Italia S.p.A.', 'join.cnh.com'),
+  sf('Allseas Group S.A.', 'careers.allseas.com'),
+  sf('Schiphol Nederland BV', 'schipholprod.jobs.hr.cloud.sap'),
 ];
