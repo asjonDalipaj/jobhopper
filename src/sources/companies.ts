@@ -1,4 +1,4 @@
-export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr' | 'join';
+export type AtsKind = 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'teamtailor' | 'personio' | 'recruitee' | 'smartrecruiters' | 'workday' | 'successfactors' | 'pinpoint' | 'bamboohr' | 'join' | 'factorial';
 
 export interface CompanyEntry {
   name: string;
@@ -41,6 +41,9 @@ function sr(name: string, token: string): CompanyEntry {
 }
 function jn(name: string, token: string): CompanyEntry {
   return { name, ats: 'join', token };
+}
+function fa(name: string, token: string): CompanyEntry {
+  return { name, ats: 'factorial', token };
 }
 function sf(name: string, token: string): CompanyEntry {
   return { name, ats: 'successfactors', token };
