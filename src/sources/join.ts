@@ -114,7 +114,7 @@ export const join: JobSource = {
     for (const job of jobs) {
       // Every row that passes the location and role checks is opened and dated there: the listing's date, when it has one, is the creation
       // date, which a re-post keeps for years. MAX_ENRICH bounds the cost.
-      if (!isMarketEligible(job.location, job.workplaceType) || !isRelevantRole(job.title)) continue;
+      if (!isMarketEligible(job.location, job.workplaceType, job.title) || !isRelevantRole(job.title)) continue;
       if (enriched >= MAX_ENRICH || Date.now() - started > ENRICH_BUDGET_MS) {
         capped = true;
         break;

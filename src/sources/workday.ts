@@ -318,7 +318,7 @@ export const workday: JobSource = {
       try {
         const detail = await getJson<WorkdayDetail>(`${cxs}${posting.externalPath}`, 10_000);
         const job = workdayJob(company, posting, detail);
-        if (!job || !isMarketEligible(job.location, job.workplaceType)) continue;
+        if (!job || !isMarketEligible(job.location, job.workplaceType, job.title)) continue;
         jobs.push(job);
       } catch {
         // One unreadable detail must not drop the board.

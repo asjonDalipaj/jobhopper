@@ -222,6 +222,15 @@ export function mentionsUs(text: string): boolean {
 /** "remote", "work from home", "home based" (Canonical), "anywhere", "distributed" — how boards say remote. */
 const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|telecommut\w*|anywhere|distributed)\b/i;
 
+/** A location that names only a region ("EMEA", "Europe / EMEA", "EU"): no office is there, so the role is remote by nature. */
+const REGION_ONLY = /^(?:(?:europe|emea|eu|eea|european union|european economic area)(?:\s*(?:,|\/|&|and|or|-)\s*|$))+$/i;
+
+/**
+ * A remote marker the title states as a work arrangement: "(Remote)", "(100% Remote, EU)", "- Remote", "fully remote".
+ * Not a bare word, which is also a product name ("Remote Sensing Engineer"). The title never supplies the geography.
+ */
+const TITLE_REMOTE = /\([^)]{0,30}\bremote\b[^)]{0,30}\)|[-–—|,]\s*(?:100%\s*)?remote\s*$|\b(?:100%|fully)\s+remote\b/i;
+
 /**
  * True when a posting is remote AND based somewhere the candidate can work from:
  * anywhere in the EU/EEA (REMOTE_EU_TERMS), or the US — where EU-eligibility is
@@ -231,9 +240,11 @@ const REMOTE_MARKER = /\b(remote|work from home|wfh|home ?office|home[- ]based|t
 export function isRemoteEligible(
   location: string | null | undefined,
   workplaceType?: string | null,
+  title?: string | null,
 ): boolean {
   const text = `${location ?? ''} ${workplaceType ?? ''}`;
-  if (!REMOTE_MARKER.test(text)) return false;
+  if (REGION_ONLY.test((location ?? '').trim())) return true;
+  if (!REMOTE_MARKER.test(text) && !TITLE_REMOTE.test(title ?? '')) return false;
   const lower = text.toLowerCase();
   return REMOTE_EU_MATCHERS.some((re) => re.test(lower)) || mentionsUs(text);
 }
@@ -245,8 +256,9 @@ export function isRemoteEligible(
 export function isMarketEligible(
   location: string | null | undefined,
   workplaceType?: string | null,
+  title?: string | null,
 ): boolean {
-  return isTargetMarket(location) || isRemoteEligible(location, workplaceType);
+  return isTargetMarket(location) || isRemoteEligible(location, workplaceType, title);
 }
 
 
@@ -305,7 +317,7 @@ export function purgeReason(
 ): 'off-market' | 'unseen' | 'stale' | null {
   if (
     !row.appliedAt &&
-    (!isMarketEligible(row.location, row.workplaceType) || !isRelevantRole(row.title))
+    (!isMarketEligible(row.location, row.workplaceType, row.title) || !isRelevantRole(row.title))
   ) {
     return 'off-market';
   }
@@ -398,6 +410,6 @@ export function passesMarketGate(job: {
   title?: string | null;
 }): boolean {
   return (
-    isMarketEligible(job.location, job.workplaceType) && isFresh(job.postedAt) && isRelevantRole(job.title)
+    isMarketEligible(job.location, job.workplaceType, job.title) && isFresh(job.postedAt) && isRelevantRole(job.title)
   );
 }

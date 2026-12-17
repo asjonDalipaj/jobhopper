@@ -1134,7 +1134,7 @@ A logged-in Hiring.cafe talent-agent view (read-only; nothing stored beyond loca
 - **Gaps recorded, not fixed:**
   - Hiring.cafe dates a re-posted role by the repost; we date by the original posting. wealthAPI (JOIN created 2022) and 1KOMMA5 (July) show as 2 to 3 days old there and are stale here.
   - A role first posted 8 days ago (GitLab) was past the 7-day judge window, so it was stored but never judged. Fixed below: the window is 14 days.
-  - A remote role marked "EMEA" or only "100% Remote" in the title is not recognised as EU-remote.
+  - A remote role whose location is only "EMEA" or whose title says "(100% Remote)" was not recognised as EU-remote. Fixed below.
   - The agent's picks are a cheap source of new boards: each run is worth repeating when the profile or the harvest changes.
 
 ### The preference-matched harvest and batch 6 (2026-12-17)
@@ -1159,3 +1159,12 @@ A full isolated scan of 708 boards, seeded from the snapshot as CI does and with
 
 - **Change:** `JUDGE_MAX_AGE_DAYS` is 14. One-time cost about 95 judge calls, about 5 scans at the limit of 20; afterwards only roles first seen at 8 to 14 days old (a new board, a late arrival), a handful per scan.
 - **Not done:** 30 days would add about 190 mostly stale roles.
+
+### Region-only and title-only remote roles (2026-12-17)
+
+The market gate required a remote marker in the location or the board's workplace type. Two common shapes had none: a location that is only a region ("EMEA", "Europe", "EU"; Remote People) and a title that carries the arrangement ("... (100% Remote)"; Powerprozesse, Docplanner, Tether).
+
+- **Region-only location** is remote by nature (no office is there); "EMEA, Dubai" and "APAC" are not region-only.
+- **Title marker** counts only as a stated arrangement (`(Remote)`, `- Remote`, `100% remote`, `fully remote`), never as the bare word ("Remote Sensing Engineer"), and never supplies the geography: the location must still be in the EU or US.
+- The title is an optional third argument of `isMarketEligible`/`isRemoteEligible`, passed at every call site (scan, purge, snapshot export, adapters, tracker) so the boundaries stay one.
+- **Measured** on a full isolated scan of 708 boards (1,479 stored roles): 16 roles admitted only by the new rules, 5 by the region rule (Remote People x2, EDB, bvnk, Exein) and 11 by the title (7 boards). A small change by design.
