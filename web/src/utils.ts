@@ -21,10 +21,10 @@ export function formatDate(dateStr?: string | null): string {
 }
 
 /**
- * A row counts as "New" when first seen within the last 3 days
- * (snapshot-driven, scan-to-scan).
+ * A row counts as "New" when posted within the last 3 days, or first seen within them when it has no posting date.
  */
 const NEW_SINCE_MS = 3 * 24 * 60 * 60 * 1000;
+const CLOCK_SLOP_MS = 24 * 60 * 60 * 1000;
 /** One card per posting: copies that differ only by location are hidden behind their group's lead. */
 export function leadJobs<T extends { group_lead?: boolean }>(jobs: T[]): T[] {
   return jobs.filter((job) => job.group_lead !== false);
@@ -44,10 +44,15 @@ export function sortJobs<T extends { posted_at?: string | null; first_seen?: str
   });
 }
 
-export function isNewJob(job: { first_seen?: string | null }): boolean {
-  if (!job.first_seen) return false;
-  const seen = new Date(job.first_seen).getTime();
-  return !Number.isNaN(seen) && Date.now() - seen <= NEW_SINCE_MS;
+export function isNewJob(job: { posted_at?: string | null; first_seen?: string | null }, now = Date.now()): boolean {
+  // A role is new when it was posted recently. Only an undated one falls back to when a scan first saw it, because a board
+  // added today would otherwise make every old opening "new".
+  for (const at of [job.posted_at, job.first_seen]) {
+    const ms = at ? Date.parse(at) : Number.NaN;
+    // A posting date more than a day ahead of now is a bad feed value, not a brand-new role: ignore it.
+    if (Number.isFinite(ms) && ms <= now + CLOCK_SLOP_MS) return now - ms <= NEW_SINCE_MS;
+  }
+  return false;
 }
 
 const FREQUENCY_LABELS: Record<string, string> = {

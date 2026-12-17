@@ -416,7 +416,7 @@ export function App() {
                   <div role="group" aria-label="Filters keeping jobs off the board" className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
                     <span>Left out by:</span>
                     {filterHides.map((rule) => (
-                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-[16rem] truncate rounded-full border-2 border-line bg-surface-well px-3 py-1.5 font-bold hover:text-ink focus-visible:ring-2">
+                      <button key={rule.id} type="button" onClick={() => setFilters((current) => ({ ...current, ...rule.clear }))} aria-label={`Turn off: ${rule.label}. Brings back ${rule.alone}.`} title="Click to turn this filter off" className="max-w-full rounded-full border-2 border-line bg-surface-well px-3 py-1.5 text-left font-bold hover:text-ink focus-visible:ring-2">
                         {rule.label} ({rule.alone}) <span aria-hidden="true">✕</span>
                       </button>
                     ))}
