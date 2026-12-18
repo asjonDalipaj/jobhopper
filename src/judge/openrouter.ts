@@ -332,6 +332,38 @@ export async function classifyCompany(name: string, sample: CompanySample): Prom
   }
 }
 
+/**
+ * The quick model reliably leaves off the last closing brace of a nested reply (measured 2026-12-18: 8 of 58 rows,
+ * the same rows every cycle). Close what is still open, in order, then parse; a reply cut off inside a value or
+ * a string stays an error rather than a guess.
+ */
+export function parseMetadataReply(content: string): unknown {
+  const start = content.indexOf('{');
+  if (start < 0) throw new Error('could not parse metadata JSON');
+  const open: string[] = [];
+  let inString = false;
+  let escaped = false;
+  let end = content.length;
+  for (let i = start; i < content.length; i++) {
+    const ch = content[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') open.push('}');
+    else if (ch === '[') open.push(']');
+    else if ((ch === '}' || ch === ']') && open.pop() !== ch) throw new Error('could not parse metadata JSON');
+    else if (!open.length) { end = i + 1; break; }
+  }
+  if (inString) throw new Error('could not parse metadata JSON');
+  try {
+    return JSON.parse(content.slice(start, end) + open.reverse().join(''));
+  } catch {
+    throw new Error('could not parse metadata JSON');
+  }
+}
+
 /** Extract searchable job metadata with the configured quick model. */
 export async function extractJobMetadata(target: JudgeTarget): Promise<JobMetadata> {
   const { content, model } = await chatJson({
@@ -343,14 +375,6 @@ export async function extractJobMetadata(target: JudgeTarget): Promise<JobMetada
     quick: true,
   });
 
-  const start = content.indexOf('{');
-  const end = content.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new Error('could not parse metadata JSON');
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(content.slice(start, end + 1));
-  } catch {
-    throw new Error('could not parse metadata JSON');
-  }
+  const parsed = parseMetadataReply(content);
   return parseJobMetadata(parsed, model);
 }

@@ -8,7 +8,7 @@ import { isJob } from '../sources/remoteok.js';
 import { isTargetMarket, isMarketEligible, isRemoteEligible, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, JUDGE_MAX_AGE_DAYS, purgeReason, targetCountryOf, MAX_JOB_AGE_DAYS, UNSEEN_RETENTION_DAYS } from '../market.js';
 import { judgeLimit } from '../sources/scan.js';
 import { mergeSnapshotRows, normalizePostedAt, inSnapshotScope, sortRowsByPostedAt, snapshotMetadata, listFromJson, apiJobRow } from '../export/html.js';
-import { parseJobMetadata } from '../judge/openrouter.js';
+import { parseJobMetadata, parseMetadataReply } from '../judge/openrouter.js';
 import { metadataFromRow } from '../db/seed.js';
 
 type SnapRow = {
@@ -774,4 +774,17 @@ test('inSnapshotScope drops an unjudged posting that is past the judge window, b
   assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16) }, NOW), false);
   assert.equal(inSnapshotScope({ ...base, verdict: 'weak', posted_at: daysAgo(16) }, NOW), true);
   assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16), applied_at: '2026-12-01' }, NOW), true);
+});
+
+test('parseMetadataReply closes the brace a model drops at the end of a nested reply', () => {
+  const whole = '{"category":"Other","skills":["a","b"],"eligibility":{"remote_scope":null,"seniority":"senior"}}';
+  assert.deepEqual(parseMetadataReply(whole), JSON.parse(whole));
+  const short = whole.slice(0, -1);
+  assert.deepEqual(parseMetadataReply(short), JSON.parse(whole), 'one closing brace missing');
+  assert.deepEqual(parseMetadataReply('Here you go: ' + short + '\n'), JSON.parse(whole), 'prose around the object');
+  assert.deepEqual(parseMetadataReply('{"a":["x","y"'), { a: ['x', 'y'] }, 'brackets close too, in order');
+  assert.deepEqual(parseMetadataReply('{"a":"has } and { inside","b":{"c":1}'), { a: 'has } and { inside', b: { c: 1 } }, 'braces inside strings do not count');
+  assert.throws(() => parseMetadataReply('no json here'), /could not parse metadata JSON/);
+  assert.throws(() => parseMetadataReply('{"a":'), /could not parse metadata JSON/, 'a cut-off value is not repaired into a guess');
+  assert.throws(() => parseMetadataReply('{"a":"never closed'), /could not parse metadata JSON/);
 });
