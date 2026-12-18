@@ -67,6 +67,34 @@ test('workdayLane puts IT/ES/NL first, and only remote jobs from elsewhere', () 
   assert.equal(workdayLane(null), null);
 });
 
+test('workdayLane reads a remote marker in the title when the location is elsewhere in the EU', () => {
+  assert.equal(workdayLane('Berlin, Germany', 'Senior Engineer (100% Remote)'), 'remote');
+  assert.equal(workdayLane('Berlin, Germany', 'Backend Engineer - Remote'), 'remote');
+  assert.equal(workdayLane('Berlin, Germany', 'Remote Sensing Engineer'), null, 'a product name is not an arrangement');
+  assert.equal(workdayLane('Berlin, Germany', 'Backend Engineer (Hybrid/Remote)'), null);
+  assert.equal(workdayLane('Berlin, Germany', 'Backend Engineer'), null);
+  assert.equal(workdayLane('Bangalore, India', 'Backend Engineer (Remote)'), null, 'the title never supplies the geography');
+  assert.equal(workdayLane('2 Locations', 'Engineer (Remote)'), 'vague', 'the vague lane still wins');
+  assert.equal(workdayLane('Milan, Italy', 'Engineer (Remote)'), 'primary');
+});
+
+test('planDetails sends a title-only remote posting in an EU city to the remote lane', () => {
+  const { planned } = planDetails([
+    { title: 'Platform Engineer (100% Remote)', externalPath: '/job/a', locationsText: 'Berlin, Germany' },
+    { title: 'Platform Engineer', externalPath: '/job/b', locationsText: 'Berlin, Germany' },
+  ]);
+  assert.deepEqual(planned.map((p) => p.externalPath), ['/job/a']);
+});
+
+test('planDetails keeps rows whose location says remote ahead of title-only ones inside the remote budget', () => {
+  const titleOnly = Array.from({ length: 16 }, (_, i) => ({ title: 'Engineer (100% Remote)', externalPath: `/job/t${i}`, locationsText: 'Berlin, Germany' }));
+  const located = [0, 1].map((i) => ({ title: 'Engineer', externalPath: `/job/l${i}`, locationsText: 'Remote - Germany' }));
+  const { planned } = planDetails([...titleOnly, ...located]);
+  const paths = planned.map((p) => p.externalPath);
+  assert.ok(paths.includes('/job/l0') && paths.includes('/job/l1'), 'the location-remote rows survive the cap');
+  assert.equal(planned.length, 15);
+});
+
 test('planDetails budgets the three markets round-robin, ISO-coded rows included', () => {
   const listing = (prefix: string, count: number, locationsText: string) =>
     Array.from({ length: count }, (_, i) => ({ externalPath: `/${prefix}/${i}`, locationsText }));

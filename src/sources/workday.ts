@@ -61,13 +61,13 @@ export type WorkdayLane = 'primary' | 'vague' | 'remote';
  *  - eu: somewhere else in the EU, but the location itself says remote. An
  *    on-site German role is not doable from Italy, so it is dropped for free.
  */
-export function workdayLane(locationsText: string | null | undefined): WorkdayLane | null {
+export function workdayLane(locationsText: string | null | undefined, title?: string | null): WorkdayLane | null {
   const text = (locationsText ?? '').trim();
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
-  // The lane is chosen from the location alone, before the title is read: a title-only remote role in a non-target city is not fetched.
-  if (isRemoteEligible(text)) return 'remote';
+  // The title can state the arrangement; the location still gives the geography.
+  if (isRemoteEligible(text, null, title)) return 'remote';
   return null;
 }
 
@@ -180,7 +180,7 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
   for (const posting of listed) {
     if (!posting.externalPath || seen.has(posting.externalPath)) continue;
     seen.add(posting.externalPath);
-    const lane = workdayLane(posting.locationsText);
+    const lane = workdayLane(posting.locationsText, posting.title);
     if (lane === 'vague') vague.push(posting);
     else if (lane === 'remote') remote.push(posting);
     else if (lane === 'primary') {
@@ -216,7 +216,8 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
   const planned = [
     ...ordered.slice(0, PRIMARY_DETAILS),
     ...vague.slice(0, VAGUE_DETAILS),
-    ...remote.slice(0, REMOTE_DETAILS),
+    // The location itself saying remote is stronger evidence than the title, so it takes the budget first.
+    ...remote.sort((a, b) => Number(!isRemoteEligible(a.locationsText)) - Number(!isRemoteEligible(b.locationsText))).slice(0, REMOTE_DETAILS),
   ];
   // Candidates the budget could not cover. Non-zero means this board stopped
   // short, so the caller must not read "not returned" as "delisted".
