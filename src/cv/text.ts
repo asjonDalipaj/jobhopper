@@ -31,3 +31,18 @@ export function artifactStem(source: string, externalId: string, company: string
       .slice(0, 40);
   return [slug(company), slug(title), slug(source), slug(externalId)].filter(Boolean).join('_');
 }
+
+/**
+ * Make text encodable by a built-in PDF font: keep what `supported` accepts, drop the diacritic
+ * from the rest (ș -> s, ł -> l), and show anything still unencodable as "?".
+ */
+export function toWinAnsi(text: string, supported: (char: string) => boolean): string {
+  const SPECIAL: Record<string, string> = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ı: 'i', ħ: 'h' };
+  return [...text]
+    .map((c) => {
+      if (supported(c)) return c;
+      const base = SPECIAL[c] ?? c.normalize('NFD').replace(/\p{M}/gu, '');
+      return [...base].every(supported) && base ? base : '?';
+    })
+    .join('');
+}

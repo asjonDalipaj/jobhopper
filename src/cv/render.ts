@@ -9,7 +9,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { CvDocument, CvExperience, CvProject } from './schema.js';
 import { datesOf, normalizeLine } from './schema.js';
-import { wrapText } from './text.js';
+import { toWinAnsi, wrapText } from './text.js';
 
 const A4: [number, number] = [595.276, 841.89];
 const M = { left: 50, right: 50, bottom: 36 };
@@ -186,9 +186,9 @@ async function paint(doc: CvDocument, selection: Selection): Promise<{ pdf: PDFD
   pdf.setCreator('jobhopper');
 
   const page = pdf.addPage(A4);
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const italic = await pdf.embedFont(StandardFonts.HelveticaOblique);
+  const font = await embedSafeFont(pdf, StandardFonts.Helvetica);
+  const bold = await embedSafeFont(pdf, StandardFonts.HelveticaBold);
+  const italic = await embedSafeFont(pdf, StandardFonts.HelveticaOblique);
 
   page.drawRectangle({ x: 0, y: A4[1] - BAND_H, width: A4[0], height: BAND_H, color: C.band });
   page.drawRectangle({ x: 0, y: A4[1] - BAND_H, width: A4[0], height: 1.8, color: C.coralSoft });
@@ -289,6 +289,17 @@ async function paint(doc: CvDocument, selection: Selection): Promise<{ pdf: PDFD
  * Render a one-page CV. If the selected content overflows, the longest bullet
  * list is trimmed and the page is repainted. Trimming is reported, never silent.
  */
+/** Embed a built-in font that never throws on a character outside WinAnsi (see `toWinAnsi`). */
+export async function embedSafeFont(pdf: PDFDocument, name: StandardFonts): Promise<PDFFont> {
+  const font = await pdf.embedFont(name);
+  const known = new Set(font.getCharacterSet());
+  const safe = (t: string) => toWinAnsi(t, (c) => known.has(c.codePointAt(0)!));
+  const { encodeText, widthOfTextAtSize } = font;
+  font.encodeText = (t) => encodeText.call(font, safe(t));
+  font.widthOfTextAtSize = (t, size) => widthOfTextAtSize.call(font, safe(t), size);
+  return font;
+}
+
 export async function renderCvPdf(doc: CvDocument, plan: TailorPlan = {}): Promise<RenderResult> {
   const base = selectContent(doc, plan);
   const dropped: string[] = [];

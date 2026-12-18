@@ -29,3 +29,17 @@ test('a short letter is the target: about 100 to 190 words', () => {
   assert.match(ok(60).join(' '), /too short/);
   assert.match(ok(260).join(' '), /too long/);
 });
+
+test('a letter and a CV render text the built-in font cannot encode (Romanian, Polish, Turkish, emoji)', async () => {
+  const { toWinAnsi } = await import('../cv/text.js');
+  const { PDFDocument, StandardFonts } = await import('pdf-lib');
+  const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+  const ok = (c: string) => font.getCharacterSet().includes(c.codePointAt(0)!);
+  assert.equal(toWinAnsi('Timișoara, Țară', ok), 'Timisoara, Tara');
+  assert.equal(toWinAnsi('Łódź İstanbul', ok), 'Lódz Istanbul');
+  assert.equal(toWinAnsi('café – “ok” €5', ok), 'café – “ok” €5');
+  assert.equal(toWinAnsi('ship it 🚀', ok), 'ship it ?');
+  const { renderLetterPdf } = await import('../cv/letter-render.js');
+  const bytes = await renderLetterPdf(doc, { salutation: 'Dear Bosch team,', paragraphs: ['I would love to work in Timișoara.'], signoff: 'Warmly' });
+  assert.ok(bytes.bytes.length > 500);
+});
