@@ -15,6 +15,7 @@
     "web:dev": "npm --prefix web run dev",
     "prepare": "npm run build",
     "ui": "node dist/cli/index.js ui",
+    "live": "bash scripts/live.sh",
     "refresh": "git pull --ff-only && npm run build:web && npm run ui",
     "view": "git pull --ff-only && npm run ui",
     "boards:import": "python3 scripts/import-boards.py",
