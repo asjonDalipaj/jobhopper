@@ -30,7 +30,7 @@ test('a short letter is the target: about 100 to 190 words', () => {
   assert.match(ok(260).join(' '), /too long/);
 });
 
-test('a letter and a CV render text the built-in font cannot encode (Romanian, Polish, Turkish, emoji)', async () => {
+test('toWinAnsi drops diacritics and unencodable marks without leaving stray question marks', async () => {
   const { toWinAnsi } = await import('../cv/text.js');
   const { PDFDocument, StandardFonts } = await import('pdf-lib');
   const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
@@ -38,8 +38,16 @@ test('a letter and a CV render text the built-in font cannot encode (Romanian, P
   assert.equal(toWinAnsi('Timișoara, Țară', ok), 'Timisoara, Tara');
   assert.equal(toWinAnsi('Łódź İstanbul', ok), 'Lódz Istanbul');
   assert.equal(toWinAnsi('café – “ok” €5', ok), 'café – “ok” €5');
+  assert.equal(toWinAnsi('Cafe\u0301 Ștefan', ok), 'Café Stefan'); // decomposed input
   assert.equal(toWinAnsi('ship it 🚀', ok), 'ship it ?');
+  assert.equal(toWinAnsi('👨\u200d💻 ❤\ufe0f', ok), '? ?'); // emoji sequences collapse to one mark
+  assert.equal(toWinAnsi('ﬁne 5\u2009km', ok), 'fine 5 km');
+});
+
+test('a cover letter with Romanian text renders instead of throwing', async () => {
   const { renderLetterPdf } = await import('../cv/letter-render.js');
-  const bytes = await renderLetterPdf({ ...(doc as object), contact: { email: 'a@b.c' } } as never, { salutation: 'Dear Bosch team,', paragraphs: ['I would love to work in Timișoara.'], signoff: 'Warmly' });
-  assert.ok(bytes.bytes.length > 500);
+  const res = await renderLetterPdf({ ...(doc as object), contact: { email: 'a@b.c' } } as never, {
+    salutation: 'Dear Bosch team,', paragraphs: ['I would love to work in Timișoara.'], signoff: 'Warmly',
+  });
+  assert.ok(res.bytes.length > 500);
 });

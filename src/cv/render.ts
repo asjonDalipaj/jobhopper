@@ -285,10 +285,6 @@ async function paint(doc: CvDocument, selection: Selection): Promise<{ pdf: PDFD
   return { pdf, text: p.drawn.join('\n') };
 }
 
-/**
- * Render a one-page CV. If the selected content overflows, the longest bullet
- * list is trimmed and the page is repainted. Trimming is reported, never silent.
- */
 /** Embed a built-in font that never throws on a character outside WinAnsi (see `toWinAnsi`). */
 export async function embedSafeFont(pdf: PDFDocument, name: StandardFonts): Promise<PDFFont> {
   const font = await pdf.embedFont(name);
@@ -300,6 +296,10 @@ export async function embedSafeFont(pdf: PDFDocument, name: StandardFonts): Prom
   return font;
 }
 
+/**
+ * Render a one-page CV. If the selected content overflows, the longest bullet
+ * list is trimmed and the page is repainted. Trimming is reported, never silent.
+ */
 export async function renderCvPdf(doc: CvDocument, plan: TailorPlan = {}): Promise<RenderResult> {
   const base = selectContent(doc, plan);
   const dropped: string[] = [];
