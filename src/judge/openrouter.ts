@@ -332,6 +332,29 @@ export async function classifyCompany(name: string, sample: CompanySample): Prom
   }
 }
 
+/**
+ * The quick model drops the last closing brace of a nested reply (the 2026-12-18 watcher: 8 of 58 rows, every cycle).
+ * Only that is repaired: one missing final `}`, with nothing but whitespace after the last brace. A reply that was
+ * cut off (inside a number, an array, or before more keys) stays an error, so half a record is never stored as whole.
+ */
+export function parseMetadataReply(content: string): unknown {
+  const start = content.indexOf('{');
+  const end = content.lastIndexOf('}') + 1;
+  const fail = () => new Error('could not parse metadata JSON');
+  if (start < 0 || end <= start) throw fail();
+  const body = content.slice(start, end);
+  try {
+    return JSON.parse(body);
+  } catch {
+    if (content.slice(end).trim()) throw fail();
+  }
+  try {
+    return JSON.parse(`${body}}`);
+  } catch {
+    throw fail();
+  }
+}
+
 /** Extract searchable job metadata with the configured quick model. */
 export async function extractJobMetadata(target: JudgeTarget): Promise<JobMetadata> {
   const { content, model } = await chatJson({
@@ -343,14 +366,6 @@ export async function extractJobMetadata(target: JudgeTarget): Promise<JobMetada
     quick: true,
   });
 
-  const start = content.indexOf('{');
-  const end = content.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new Error('could not parse metadata JSON');
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(content.slice(start, end + 1));
-  } catch {
-    throw new Error('could not parse metadata JSON');
-  }
+  const parsed = parseMetadataReply(content);
   return parseJobMetadata(parsed, model);
 }
