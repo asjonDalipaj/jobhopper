@@ -61,13 +61,13 @@ export type WorkdayLane = 'primary' | 'vague' | 'remote';
  *  - eu: somewhere else in the EU, but the location itself says remote. An
  *    on-site German role is not doable from Italy, so it is dropped for free.
  */
-export function workdayLane(locationsText: string | null | undefined): WorkdayLane | null {
+export function workdayLane(locationsText: string | null | undefined, title?: string | null): WorkdayLane | null {
   const text = (locationsText ?? '').trim();
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
-  // The lane is chosen from the location alone, before the title is read: a title-only remote role in a non-target city is not fetched.
-  if (isRemoteEligible(text)) return 'remote';
+  // A title that states the arrangement ("(100% Remote)") counts, as in the market gate; the location still gives the geography.
+  if (isRemoteEligible(text, null, title)) return 'remote';
   return null;
 }
 
@@ -180,7 +180,7 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
   for (const posting of listed) {
     if (!posting.externalPath || seen.has(posting.externalPath)) continue;
     seen.add(posting.externalPath);
-    const lane = workdayLane(posting.locationsText);
+    const lane = workdayLane(posting.locationsText, posting.title);
     if (lane === 'vague') vague.push(posting);
     else if (lane === 'remote') remote.push(posting);
     else if (lane === 'primary') {
