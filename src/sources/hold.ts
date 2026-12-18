@@ -4,7 +4,7 @@ import { aggregatorDue, blockedUntil, markAggregator } from './throttle.js';
 /** Kinds that ban a connection for hours when asked too often: scanned at most this often. */
 export const BOARD_INTERVAL_MS: Record<string, number> = { workable: 6 * 3_600_000 };
 
-const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16) + ' UTC';
+const clock = (ms: number) => `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
 /**
  * Leave out the boards whose host answered 429 recently, or that are not due yet. Returns what to scan and one
@@ -24,7 +24,7 @@ export function holdBoards(companies: CompanyEntry[], now = Date.now()): { run: 
   return { run, held };
 }
 
-/** Record that a cadence-limited kind was fetched this scan, unless it got blocked meanwhile. */
+/** Record that a cadence-limited kind was fetched cleanly (at least one board, no error), unless it got blocked meanwhile. */
 export function markBoardsScanned(kinds: Iterable<string>, now = Date.now()): void {
   for (const kind of kinds) if (BOARD_INTERVAL_MS[kind] && !blockedUntil(kind, now)) markAggregator(`boards:${kind}`, now);
 }

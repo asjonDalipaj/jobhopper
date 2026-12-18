@@ -1,5 +1,5 @@
 /** Tiny persistent throttle so paid/lifetime aggregator quotas survive restarts. */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPaths } from '../storage/paths.js';
 
@@ -20,8 +20,11 @@ function readState(): State {
   }
 }
 
+/** Write via a temp file so a reader (the watcher, a manual scan, CI) never sees a half-written file. */
 function writeState(state: State): void {
-  writeFileSync(stateFile(), `${JSON.stringify(state)}\n`, 'utf8');
+  const tmp = `${stateFile()}.${process.pid}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify(state)}\n`, 'utf8');
+  renameSync(tmp, stateFile());
 }
 
 /** True when `name` has not run within `minIntervalMs`. */
@@ -35,7 +38,7 @@ export function aggregatorDue(name: string, minIntervalMs: number, now = Date.no
 export function markAggregator(name: string, now = Date.now()): void {
   const state = readState();
   state[name] = now;
-  writeFileSync(stateFile(), `${JSON.stringify(state)}\n`, 'utf8');
+  writeState(state);
 }
 
 /** When a host that answered 429 may be asked again (ms since epoch); 0 when it is not blocked. */

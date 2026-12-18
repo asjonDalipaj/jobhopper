@@ -227,7 +227,8 @@ async function fetchOne(
     const result = await source.fetchCompany(company);
     // An adapter that hits its own detail budget reports `capped`: most of the
     // board was never asked about, so "not returned" must not read as "gone".
-    const { jobs, capped } = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    const { jobs, capped, rateLimitedUntil } = Array.isArray(result) ? { jobs: result, capped: false, rateLimitedUntil: undefined } : result;
+    if (rateLimitedUntil) markBlocked(company.ats, rateLimitedUntil);
     if (capped) cappedBoards.push({ company: company.name, source: source.name });
     stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
     await ingest(jobs, insertedHere, skipped, maxAgeDays);
@@ -296,17 +297,19 @@ export async function scanCompanies(
       while (queue.length) {
         const c = queue.shift();
         if (!c) return;
+        await pace(c.ats);
         if (blockedUntil(c.ats)) {
-          blockedAfter.set(c.ats, (blockedAfter.get(c.ats) ?? 0) + 1); // a board of this kind just got 429
+          // A board of this kind got a 429 while this one waited its turn: do not send the request.
+          blockedAfter.set(c.ats, (blockedAfter.get(c.ats) ?? 0) + 1);
           continue;
         }
-        await pace(c.ats);
         await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays);
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
     for (const [kind, n] of blockedAfter) heldBoards.push(`${kind}: ${n} more board(s) skipped, the host answered 429 mid-scan`);
-    markBoardsScanned(new Set(live.map((c) => c.ats)));
+    // A kind counts as scanned only if one of its boards came back clean, and not for a single named board.
+    if (live.length > 1) markBoardsScanned(new Set(stats.filter((st) => st.errors === 0).map((st) => st.source)));
 
     // 2. Whole-market aggregators
     if (options.includeAggregators) {

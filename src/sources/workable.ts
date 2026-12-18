@@ -1,6 +1,6 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
-import { fetchWithTimeout, rateLimitedFrom, stripHtml } from './html.js';
+import { fetchWithTimeout, RateLimited, rateLimitedFrom, stripHtml } from './html.js';
 
 export interface WorkableLocation {
   country?: string;
@@ -80,6 +80,7 @@ export const workable: JobSource = {
     const seen = new Set<string>();
     let pageToken: string | undefined;
     let capped = false;
+    let limitedUntil: number | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
       let body: { results?: WorkableJob[]; nextPage?: string | null };
       try {
@@ -95,6 +96,7 @@ export const workable: JobSource = {
         // The first page failing is a failed board. A later page failing leaves it partly read: keep what we
         // have and say so, so "not returned" is not read as "gone".
         if (page === 0) throw err;
+        if (err instanceof RateLimited) limitedUntil = err.untilMs;
         capped = true;
         break;
       }
@@ -118,6 +120,8 @@ export const workable: JobSource = {
           const description = descriptions.get(job.externalId);
           if (description) job.description = description;
         }
+      } else if (detailRes.status === 429) {
+        limitedUntil = Math.max(limitedUntil ?? 0, rateLimitedFrom('workable', detailRes).untilMs);
       } else {
         console.warn(`workable(${company.name}): details HTTP ${detailRes.status}; keeping list descriptions`);
       }
@@ -125,6 +129,6 @@ export const workable: JobSource = {
       // The list is still usable; the details feed is an enrichment.
       console.warn(`workable(${company.name}): details failed; keeping list descriptions`, err);
     }
-    return capped ? { jobs, capped } : jobs;
+    return capped || limitedUntil ? { jobs, capped, ...(limitedUntil ? { rateLimitedUntil: limitedUntil } : {}) } : jobs;
   },
 };

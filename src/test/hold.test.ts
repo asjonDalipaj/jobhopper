@@ -44,3 +44,14 @@ test('rateLimitedFrom reads the full Retry-After (not the short wait cap), defau
   assert.equal(at('999999'), 6 * HOUR);
   assert.ok(rateLimitedFrom('workable', new Response('', { status: 429 }), now) instanceof RateLimited);
 });
+
+test('the Workable cadence is marked only for a kind that fetched at least one board without error', async () => {
+  const { markBoardsScanned } = await import('../sources/hold.js');
+  const { aggregatorDue } = await import('../sources/throttle.js');
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  markBoardsScanned([], now);
+  assert.equal(aggregatorDue('boards:workable', 6 * HOUR, now + 1), true, 'nothing fetched cleanly, nothing marked');
+  markBoardsScanned(['workable', 'greenhouse'], now);
+  assert.equal(aggregatorDue('boards:workable', 6 * HOUR, now + HOUR), false);
+  assert.equal(aggregatorDue('boards:greenhouse', 6 * HOUR, now + HOUR), true, 'other kinds keep no cadence');
+});
