@@ -40,6 +40,6 @@ test('a letter and a CV render text the built-in font cannot encode (Romanian, P
   assert.equal(toWinAnsi('café – “ok” €5', ok), 'café – “ok” €5');
   assert.equal(toWinAnsi('ship it 🚀', ok), 'ship it ?');
   const { renderLetterPdf } = await import('../cv/letter-render.js');
-  const bytes = await renderLetterPdf(doc, { salutation: 'Dear Bosch team,', paragraphs: ['I would love to work in Timișoara.'], signoff: 'Warmly' });
+  const bytes = await renderLetterPdf({ ...(doc as object), contact: { email: 'a@b.c' } } as never, { salutation: 'Dear Bosch team,', paragraphs: ['I would love to work in Timișoara.'], signoff: 'Warmly' });
   assert.ok(bytes.bytes.length > 500);
 });
