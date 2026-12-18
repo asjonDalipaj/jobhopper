@@ -86,6 +86,15 @@ test('planDetails sends a title-only remote posting in an EU city to the remote 
   assert.deepEqual(planned.map((p) => p.externalPath), ['/job/a']);
 });
 
+test('planDetails keeps rows whose location says remote ahead of title-only ones inside the remote budget', () => {
+  const titleOnly = Array.from({ length: 16 }, (_, i) => ({ title: 'Engineer (100% Remote)', externalPath: `/job/t${i}`, locationsText: 'Berlin, Germany' }));
+  const located = [0, 1].map((i) => ({ title: 'Engineer', externalPath: `/job/l${i}`, locationsText: 'Remote - Germany' }));
+  const { planned } = planDetails([...titleOnly, ...located]);
+  const paths = planned.map((p) => p.externalPath);
+  assert.ok(paths.includes('/job/l0') && paths.includes('/job/l1'), 'the location-remote rows survive the cap');
+  assert.equal(planned.length, 15);
+});
+
 test('planDetails budgets the three markets round-robin, ISO-coded rows included', () => {
   const listing = (prefix: string, count: number, locationsText: string) =>
     Array.from({ length: count }, (_, i) => ({ externalPath: `/${prefix}/${i}`, locationsText }));

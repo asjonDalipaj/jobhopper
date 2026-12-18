@@ -66,7 +66,7 @@ export function workdayLane(locationsText: string | null | undefined, title?: st
   if (!text) return null;
   if (/^\d+\s+locations?$/i.test(text)) return 'vague';
   if (isTargetMarket(text)) return 'primary';
-  // A title that states the arrangement ("(100% Remote)") counts, as in the market gate; the location still gives the geography.
+  // The title can state the arrangement; the location still gives the geography.
   if (isRemoteEligible(text, null, title)) return 'remote';
   return null;
 }
@@ -216,7 +216,8 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
   const planned = [
     ...ordered.slice(0, PRIMARY_DETAILS),
     ...vague.slice(0, VAGUE_DETAILS),
-    ...remote.slice(0, REMOTE_DETAILS),
+    // The location itself saying remote is stronger evidence than the title, so it takes the budget first.
+    ...remote.sort((a, b) => Number(!isRemoteEligible(a.locationsText)) - Number(!isRemoteEligible(b.locationsText))).slice(0, REMOTE_DETAILS),
   ];
   // Candidates the budget could not cover. Non-zero means this board stopped
   // short, so the caller must not read "not returned" as "delisted".
