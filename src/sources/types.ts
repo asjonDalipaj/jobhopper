@@ -31,10 +31,11 @@ export interface JobSource {
   readonly aggregator?: boolean;
   /**
    * Fetch all postings for a company board (ATS sources only). An adapter that
-   * stops at its own budget returns `{ jobs, capped: true }` so the caller knows
+   * stops at its own budget returns `{ jobs, capped: true }` so the caller knows (and `rateLimitedUntil`
+   * when the host answered 429 partway: the caller stores the block)
    * "not returned" is not the same as "delisted".
    */
-  fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[] | { jobs: SourceJob[]; capped: boolean }>;
+  fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[] | { jobs: SourceJob[]; capped: boolean; rateLimitedUntil?: number }>;
   /** Fetch all postings from the whole market (aggregator sources only). */
   fetchAll?(): Promise<SourceJob[]>;
 }

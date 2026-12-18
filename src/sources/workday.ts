@@ -1,5 +1,5 @@
 import { type JobSource, type SourceJob, guessWorkplace } from './types.js';
-import { fetchWithTimeout, stripHtml } from './html.js';
+import { fetchPatient, stripHtml } from './html.js';
 import { isMarketEligible, isRemoteEligible, isTargetMarket, targetCountryOf, type TargetCountry, TARGET_COUNTRIES } from '../market.js';
 
 /** Workday tokens are `tenant|shard|site`, e.g. `matthey|wd3|Ext_Career_Site`. */
@@ -124,12 +124,15 @@ export function workdayJob(
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetchWithTimeout(url, {
+  const res = await fetchPatient(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`workday: HTTP ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    throw new Error(`workday: HTTP ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -143,7 +146,8 @@ async function listPage(url: string, body: unknown): Promise<WorkdayListPage | n
     try {
       return await postJson<WorkdayListPage>(url, body);
     } catch (err) {
-      if (attempt === 1) return null;
+      // A 429 was already waited out by fetchPatient: asking again straight away only adds to the throttle.
+      if (attempt === 1 || /HTTP 429/.test(String(err))) return null;
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
@@ -151,12 +155,15 @@ async function listPage(url: string, body: unknown): Promise<WorkdayListPage | n
 }
 
 async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
-  const res = await fetchWithTimeout(
+  const res = await fetchPatient(
     url,
     { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
     timeoutMs,
   );
-  if (!res.ok) throw new Error(`workday: HTTP ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    throw new Error(`workday: HTTP ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 

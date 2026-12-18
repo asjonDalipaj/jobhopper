@@ -1,6 +1,6 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
-import { fetchWithTimeout, stripHtml } from './html.js';
+import { fetchWithTimeout, RateLimited, rateLimitedFrom, stripHtml } from './html.js';
 
 export interface WorkableLocation {
   country?: string;
@@ -65,8 +65,8 @@ export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
  * Verified live: returns structured country/city per posting.
  */
-/** Pages of ten; the largest boards seen have a few hundred postings. */
-const MAX_PAGES = 30;
+/** Pages of ten. Few pages keep Workable's rate limit (a multi-hour ban) away; a longer board is reported capped. */
+const MAX_PAGES = 5;
 
 /** The list request body; the board check in verify.ts sends the same one. */
 export const WORKABLE_BODY = { query: '', location: [], department: [], worktype: [], remote: [] };
@@ -80,6 +80,7 @@ export const workable: JobSource = {
     const seen = new Set<string>();
     let pageToken: string | undefined;
     let capped = false;
+    let limitedUntil: number | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
       let body: { results?: WorkableJob[]; nextPage?: string | null };
       try {
@@ -88,12 +89,14 @@ export const workable: JobSource = {
           headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
           body: JSON.stringify(pageToken ? { ...WORKABLE_BODY, token: pageToken } : WORKABLE_BODY),
         });
+        if (res.status === 429) throw rateLimitedFrom('workable', res);
         if (!res.ok) throw new Error(`workable(${company.name}): HTTP ${res.status}`);
         body = (await res.json()) as typeof body;
       } catch (err) {
         // The first page failing is a failed board. A later page failing leaves it partly read: keep what we
         // have and say so, so "not returned" is not read as "gone".
         if (page === 0) throw err;
+        if (err instanceof RateLimited) limitedUntil = err.untilMs;
         capped = true;
         break;
       }
@@ -117,6 +120,8 @@ export const workable: JobSource = {
           const description = descriptions.get(job.externalId);
           if (description) job.description = description;
         }
+      } else if (detailRes.status === 429) {
+        limitedUntil = Math.max(limitedUntil ?? 0, rateLimitedFrom('workable', detailRes).untilMs);
       } else {
         console.warn(`workable(${company.name}): details HTTP ${detailRes.status}; keeping list descriptions`);
       }
@@ -124,6 +129,6 @@ export const workable: JobSource = {
       // The list is still usable; the details feed is an enrichment.
       console.warn(`workable(${company.name}): details failed; keeping list descriptions`, err);
     }
-    return capped ? { jobs, capped } : jobs;
+    return capped || limitedUntil ? { jobs, capped, ...(limitedUntil ? { rateLimitedUntil: limitedUntil } : {}) } : jobs;
   },
 };

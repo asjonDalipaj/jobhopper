@@ -136,3 +136,51 @@ test('a later page that fails keeps the postings read so far and marks the board
     globalThis.fetch = real;
   }
 });
+
+test('a Workable 429 on the first page is a rate limit carrying Retry-After; the long list is capped at five pages', async () => {
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => new Response('', { status: 429, headers: { 'Retry-After': '7287' } })) as typeof fetch;
+    const { RateLimited } = await import('../sources/html.js');
+    await assert.rejects(workable.fetchCompany!({ name: 'Acme', token: 'acme' }), (e) => e instanceof RateLimited && /HTTP 429/.test(String(e)));
+  } finally {
+    globalThis.fetch = real;
+  }
+  const { restore, requests } = fakeAccount(500);
+  try {
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.equal(requests.length, 5);
+    assert.ok(!Array.isArray(result) && result.capped);
+  } finally {
+    restore();
+  }
+});
+
+test('a Workable 429 after the first page stops paging, keeps what was read and reports the block; a 429 on the details feed does too', async () => {
+  const real = globalThis.fetch;
+  let list = 0;
+  try {
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      if (!String(input).includes('/api/v3/accounts/')) return new Response('', { status: 429, headers: { 'Retry-After': '600' } });
+      list++;
+      if (list === 2) return new Response('', { status: 429, headers: { 'Retry-After': '7287' } });
+      const results = Array.from({ length: 10 }, (_, i) => ({ shortcode: `S${i}`, title: 'Backend Engineer', locations: [] }));
+      return new Response(JSON.stringify({ results, nextPage: 'p2' }), { status: 200 });
+    }) as typeof fetch;
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.ok(!Array.isArray(result));
+    assert.equal(result.jobs.length, 10);
+    assert.equal(result.capped, true);
+    assert.equal(list, 2, 'no third page after a 429');
+    assert.ok(result.rateLimitedUntil! - Date.now() > 7000 * 1000);
+    list = 0;
+    globalThis.fetch = (async (input: string | URL | Request) =>
+      String(input).includes('/api/v3/accounts/')
+        ? new Response(JSON.stringify({ results: [{ shortcode: 'A', title: 'Dev', locations: [] }] }), { status: 200 })
+        : new Response('', { status: 429, headers: { 'Retry-After': '600' } })) as typeof fetch;
+    const only = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.ok(!Array.isArray(only) && only.rateLimitedUntil, 'the details 429 is reported even though the list was complete');
+  } finally {
+    globalThis.fetch = real;
+  }
+});
