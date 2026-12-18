@@ -87,3 +87,19 @@ export async function fetchPatient(url: string, init: RequestInit = {}, timeoutM
   }
   return res;
 }
+
+/** A host answered 429 with a wait too long to sit through: the caller should stop asking that kind until `untilMs`. */
+export class RateLimited extends Error {
+  constructor(
+    readonly kind: string,
+    readonly untilMs: number,
+  ) {
+    super(`${kind}: HTTP 429 (rate limited until ${new Date(untilMs).toISOString()})`);
+  }
+}
+
+/** Build a RateLimited from a 429 response: the full Retry-After, half an hour when absent, at most six hours. */
+export function rateLimitedFrom(kind: string, res: Response, now = Date.now()): RateLimited {
+  const wait = retryAfterMs(res.headers.get('Retry-After'), 6 * 3_600_000, now) ?? 30 * 60_000;
+  return new RateLimited(kind, now + wait);
+}

@@ -421,6 +421,7 @@ program
       console.log(dim(`  quick-judged ${result.judged}, auto-rejected (verdict "no") ${result.rejected}.`));
     }
     if (result.deadBoards.length) console.log(dim(`  skipped ${result.deadBoards.length} dead board(s): ${result.deadBoards.join(', ')}`));
+    for (const line of result.heldBoards) console.log(dim(`  ${line}`));
     if (result.throttledBoards.length) console.log(dim(`  ${result.throttledBoards.length} board(s) were rate limited (HTTP 429) while checking and were fetched anyway: ${result.throttledBoards.join(', ')}`));
     if (result.cappedBoards.length) {
       const shown = result.cappedBoards.slice(0, 4).join(', ');

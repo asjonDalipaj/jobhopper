@@ -22,8 +22,10 @@ import { ycombinator } from './ycombinator.js';
 import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
+import { holdBoards, markBoardsScanned } from './hold.js';
+import { blockedUntil, markBlocked } from './throttle.js';
 import { makePacer } from './pace.js';
-import { setThrottleBudget } from './html.js';
+import { RateLimited, setThrottleBudget } from './html.js';
 import { shouldDropAggregator } from './quality.js';
 import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
@@ -77,6 +79,8 @@ export interface ScanResult {
   deadBoards: string[];
   /** Boards still rate limited after the verify retries: fetched anyway, listed so a throttled run is visible. */
   throttledBoards: string[];
+  /** One line per board kind left out this scan: its host rate limited us, or it is not due yet. */
+  heldBoards: string[];
   /** Boards whose detail budget was exhausted, so "not returned" is not "gone". */
   cappedBoards: string[];
 }
@@ -228,6 +232,7 @@ async function fetchOne(
     stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
     await ingest(jobs, insertedHere, skipped, maxAgeDays);
   } catch (err) {
+    if (err instanceof RateLimited) markBlocked(company.ats, err.untilMs);
     const message = err instanceof Error ? err.message : String(err);
     errors.push({ company: company.name, message });
     stats.push({ source: source.name, fetched: 0, errors: 1 });
@@ -268,9 +273,11 @@ export async function scanCompanies(
   let throttledBoards: string[] = [];
   const db = getDb();
 
-  let live = companies;
+  const { run: due, held } = holdBoards(companies);
+  const heldBoards = [...held];
+  let live = due;
   if (options.verifyBoards) {
-    const { live: l, dead, throttled } = await filterLiveCompanies(companies);
+    const { live: l, dead, throttled } = await filterLiveCompanies(due);
     live = l;
     deadBoards = dead.map((c) => `${c.name} (${c.reason})`);
     throttledBoards = throttled.map((c) => c.name);
@@ -284,15 +291,22 @@ export async function scanCompanies(
     //    timeout), ingested in order by awaiting the batch before commit.
     const queue = [...live];
     const pace = makePacer();
+    const blockedAfter = new Map<string, number>();
     const worker = async () => {
       while (queue.length) {
         const c = queue.shift();
         if (!c) return;
+        if (blockedUntil(c.ats)) {
+          blockedAfter.set(c.ats, (blockedAfter.get(c.ats) ?? 0) + 1); // a board of this kind just got 429
+          continue;
+        }
         await pace(c.ats);
         await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays);
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
+    for (const [kind, n] of blockedAfter) heldBoards.push(`${kind}: ${n} more board(s) skipped, the host answered 429 mid-scan`);
+    markBoardsScanned(new Set(live.map((c) => c.ats)));
 
     // 2. Whole-market aggregators
     if (options.includeAggregators) {
@@ -363,6 +377,7 @@ export async function scanCompanies(
     stats,
     deadBoards,
     throttledBoards,
+    heldBoards,
     cappedBoards: cappedBoards.map((b) => b.company),
     touchError,
   };

@@ -1,6 +1,6 @@
 import type { CompanyEntry } from './companies.js';
 import { joinLocationParts, type JobSource, type SourceJob } from './types.js';
-import { fetchWithTimeout, stripHtml } from './html.js';
+import { fetchWithTimeout, rateLimitedFrom, stripHtml } from './html.js';
 
 export interface WorkableLocation {
   country?: string;
@@ -65,8 +65,8 @@ export function workableDescriptions(body: { jobs?: WorkableDetailJob[] }): Map<
  *   POST https://apply.workable.com/api/v3/accounts/{account}/jobs
  * Verified live: returns structured country/city per posting.
  */
-/** Pages of ten; the largest boards seen have a few hundred postings. */
-const MAX_PAGES = 30;
+/** Pages of ten. Few pages keep Workable's rate limit (a multi-hour ban) away; a longer board is reported capped. */
+const MAX_PAGES = 5;
 
 /** The list request body; the board check in verify.ts sends the same one. */
 export const WORKABLE_BODY = { query: '', location: [], department: [], worktype: [], remote: [] };
@@ -88,6 +88,7 @@ export const workable: JobSource = {
           headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'jobhopper/0.1' },
           body: JSON.stringify(pageToken ? { ...WORKABLE_BODY, token: pageToken } : WORKABLE_BODY),
         });
+        if (res.status === 429) throw rateLimitedFrom('workable', res);
         if (!res.ok) throw new Error(`workable(${company.name}): HTTP ${res.status}`);
         body = (await res.json()) as typeof body;
       } catch (err) {

@@ -127,3 +127,11 @@ test('a Factorial 404 is asked once more (it answers 404 under load); any other 
   assert.equal(await boardStatus({ name: 'G', ats: 'greenhouse', token: 'gone' }, replying(404, gh), 0), 'HTTP 404');
   assert.equal(gh.length, 1, 'a Greenhouse 404 is a dead token');
 });
+
+test('Workable boards are not probed by verify: the fetch itself reports a dead board, and a probe doubles the requests', async () => {
+  const calls: Call[] = [];
+  const { live, dead } = await filterLiveCompanies([{ name: 'W', ats: 'workable', token: 'w' }, { name: 'G', ats: 'lever', token: 'g' }], 2, replying(200, calls), 0, {});
+  assert.equal(live.length, 2);
+  assert.equal(dead.length, 0);
+  assert.equal(calls.length, 1, 'only the Lever board was asked');
+});

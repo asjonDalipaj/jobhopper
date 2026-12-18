@@ -136,3 +136,22 @@ test('a later page that fails keeps the postings read so far and marks the board
     globalThis.fetch = real;
   }
 });
+
+test('a Workable 429 on the first page is a rate limit carrying Retry-After; the long list is capped at five pages', async () => {
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => new Response('', { status: 429, headers: { 'Retry-After': '7287' } })) as typeof fetch;
+    const { RateLimited } = await import('../sources/html.js');
+    await assert.rejects(workable.fetchCompany!({ name: 'Acme', token: 'acme' }), (e) => e instanceof RateLimited && /HTTP 429/.test(String(e)));
+  } finally {
+    globalThis.fetch = real;
+  }
+  const { restore, requests } = fakeAccount(500);
+  try {
+    const result = await workable.fetchCompany!({ name: 'Acme', token: 'acme' });
+    assert.equal(requests.length, 5);
+    assert.ok(!Array.isArray(result) && result.capped);
+  } finally {
+    restore();
+  }
+});

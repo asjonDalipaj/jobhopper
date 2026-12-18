@@ -20,6 +20,10 @@ function readState(): State {
   }
 }
 
+function writeState(state: State): void {
+  writeFileSync(stateFile(), `${JSON.stringify(state)}\n`, 'utf8');
+}
+
 /** True when `name` has not run within `minIntervalMs`. */
 export function aggregatorDue(name: string, minIntervalMs: number, now = Date.now()): boolean {
   if (minIntervalMs <= 0) return true;
@@ -32,4 +36,17 @@ export function markAggregator(name: string, now = Date.now()): void {
   const state = readState();
   state[name] = now;
   writeFileSync(stateFile(), `${JSON.stringify(state)}\n`, 'utf8');
+}
+
+/** When a host that answered 429 may be asked again (ms since epoch); 0 when it is not blocked. */
+export function blockedUntil(kind: string, now = Date.now()): number {
+  const until = readState()[`blocked:${kind}`] ?? 0;
+  return until > now ? until : 0;
+}
+
+/** Remember that `kind` answered 429, so later scans (and the watcher's next cycles) leave it alone until `untilMs`. */
+export function markBlocked(kind: string, untilMs: number): void {
+  const state = readState();
+  state[`blocked:${kind}`] = Math.max(untilMs, state[`blocked:${kind}`] ?? 0);
+  writeState(state);
 }
