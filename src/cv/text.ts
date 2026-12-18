@@ -31,3 +31,32 @@ export function artifactStem(source: string, externalId: string, company: string
       .slice(0, 40);
   return [slug(company), slug(title), slug(source), slug(externalId)].filter(Boolean).join('_');
 }
+
+const BASE_LETTER: Record<string, string> = {
+  ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '\u2212': '-', '\u200b': '', '\u200d': '', '\ufe0f': '',
+};
+
+/**
+ * Make text encodable by a built-in PDF font: keep what `supported` accepts, drop the diacritic
+ * from the rest (ș -> s, ł -> l), and show anything still unencodable as a single "?".
+ */
+export function toWinAnsi(text: string, supported: (char: string) => boolean): string {
+  let out = '';
+  let lastWasMark = false;
+  for (const c of text.normalize('NFC')) {
+    if (supported(c)) {
+      out += c;
+      lastWasMark = false;
+      continue;
+    }
+    const base = BASE_LETTER[c] ?? c.normalize('NFKD').replace(/\p{M}/gu, '');
+    if ([...base].every(supported)) {
+      out += base;
+      if (base) lastWasMark = false;
+    } else if (!lastWasMark) {
+      out += '?';
+      lastWasMark = true;
+    }
+  }
+  return out;
+}

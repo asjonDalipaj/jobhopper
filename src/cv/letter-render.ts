@@ -6,7 +6,7 @@
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { CvDocument } from './schema.js';
 import { wrapText } from './text.js';
-import { PALETTE as C } from './render.js';
+import { PALETTE as C, embedSafeFont } from './render.js';
 
 const A4: [number, number] = [595.276, 841.89];
 const M = { left: 58, right: 58, bottom: 48 };
@@ -40,8 +40,8 @@ export async function renderLetterPdf(
   pdf.setCreator('jobhopper');
 
   const page: PDFPage = pdf.addPage(A4);
-  const font: PDFFont = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold: PDFFont = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const font: PDFFont = await embedSafeFont(pdf, StandardFonts.Helvetica);
+  const bold: PDFFont = await embedSafeFont(pdf, StandardFonts.HelveticaBold);
 
   const drawn: string[] = [];
   const write = (s: string, x: number, y: number, size: number, f: PDFFont, color = C.body) => {
