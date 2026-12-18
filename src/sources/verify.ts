@@ -1,5 +1,5 @@
 import type { CompanyEntry } from './companies.js';
-import { fetchWithTimeout, retryAfterMs } from './html.js';
+import { fetchWithTimeout, retryAfterMs, waitOut429 } from './html.js';
 import { makePacer, PACED_GAP_MS } from './pace.js';
 import { parseWorkdayToken, workdayCxs } from './workday.js';
 import { successFactorsFeedUrl } from './successfactors.js';
@@ -26,9 +26,12 @@ type DeadBoard = CompanyEntry & { reason: string };
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' };
 /** What a throttled server asked for, so the retry can honour it. */
 type Hint = { waitMs?: number | null };
+const THROTTLED = 'HTTP 429';
 const bad = (res: Response, hint?: Hint): string | null => {
+  if (res.ok) return null;
   if (res.status === 429 && hint) hint.waitMs = retryAfterMs(res.headers.get('Retry-After'));
-  return res.ok ? null : `HTTP ${res.status}`;
+  void res.body?.cancel().catch(() => undefined); // an error body is never read: do not hold the socket
+  return `HTTP ${res.status}`;
 };
 
 /** Boards whose feed only answers a POST: a GET returns 405 and the board would look dead. */
@@ -41,6 +44,7 @@ function postCheck(company: CompanyEntry): { url: string; body: string } | null 
 }
 
 async function checkOnce(company: CompanyEntry, fetcher: Fetcher, hint?: Hint): Promise<string | null> {
+  if (hint) hint.waitMs = null;
   let post: ReturnType<typeof postCheck>;
   try {
     post = postCheck(company);
@@ -74,9 +78,12 @@ export async function boardStatus(company: CompanyEntry, fetcher: Fetcher = fetc
   const hint: Hint = {};
   let reason = await checkOnce(company, fetcher, hint);
   for (let retry = 0; retry < 2; retry += 1) {
-    const throttled = reason === 'HTTP 429';
+    const throttled = reason === THROTTLED;
     if (!(throttled || (retry === 0 && (reason === 'unreachable' || /^HTTP 5/.test(reason ?? ''))))) break;
-    await new Promise((resolve) => setTimeout(resolve, throttled ? hint.waitMs ?? retryMs * (retry ? 6 : 2) : retryMs));
+    if (throttled) {
+      // The shared 429 budget bounds the waiting; once it is spent the board is reported throttled at once.
+      if (!(await waitOut429(hint.waitMs ?? retryMs * (retry ? 6 : 2)))) break;
+    } else await new Promise((resolve) => setTimeout(resolve, retryMs));
     reason = await checkOnce(company, fetcher, hint);
   }
   return reason;
@@ -106,7 +113,7 @@ export async function filterLiveCompanies(
       await pace(c.ats);
       const reason = await boardStatus(c, fetcher, retryMs);
       if (reason === null) live.push(c);
-      else if (reason === 'HTTP 429') {
+      else if (reason === THROTTLED) {
         live.push(c);
         throttled.push(c);
       } else dead.push({ ...c, reason });

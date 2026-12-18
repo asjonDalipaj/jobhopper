@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boardStatus, filterLiveCompanies } from '../sources/verify.js';
 import { WORKABLE_BODY } from '../sources/workable.js';
+import { setThrottleBudget } from '../sources/html.js';
 import type { CompanyEntry } from '../sources/companies.js';
 
 type Call = { url: string; method?: string };
@@ -100,4 +101,17 @@ test('filterLiveCompanies paces the ATS kinds that throttle, so a burst does not
   await filterLiveCompanies(boards, 4, fetcher, 0, { workday: 50 });
   const gaps = starts.slice(1).map((v, i) => v - starts[i]!);
   assert.ok(gaps.every((g) => g >= 40), `four workers still start one board per ~50ms: ${gaps}`);
+});
+
+test('the verify step shares the scan\'s 429 budget: once spent, a throttled board is reported at once, not waited on', async () => {
+  const board: CompanyEntry = { name: 'Acme', ats: 'lever', token: 'acme' };
+  setThrottleBudget(0);
+  const calls: Call[] = [];
+  assert.equal(await boardStatus(board, replying(429, calls), 0), 'HTTP 429');
+  assert.equal(calls.length, 1, 'no budget, no retry');
+  setThrottleBudget();
+  const slow = async () => new Response('{}', { status: 429, headers: { 'Retry-After': '120' } });
+  setThrottleBudget(1);
+  assert.equal(await boardStatus(board, slow, 0), 'HTTP 429', 'a wait longer than the budget left is not taken');
+  setThrottleBudget();
 });

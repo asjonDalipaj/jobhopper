@@ -1208,10 +1208,10 @@ The market gate required a remote marker in the location or the board's workplac
 
 ### Rate limits in the scheduled scan (2026-12-18)
 
-The scheduled scan runs `scan -a --verify`. In every one of the last five runs the verify step reported 54 to 67 "dead" boards, 49 to 59 of them HTTP 429, and 52 of the 63 Workday boards in the latest. A board that is rate limited was being skipped for the whole run, so CI's snapshot carried almost no Workday roles (the local watcher, which does not run `--verify`, had them), and even the Workday boards that passed verify sometimes failed their first page.
+The scheduled scan runs `scan -a --verify`. In each of the last five runs the verify step called 54 to 67 boards dead, 49 to 59 of them on HTTP 429 (52 of 63 Workday boards in the latest), and the scan skipped them, so CI's snapshot carried almost no Workday roles; the local watcher (no `--verify`) had them.
 
-- **Not dead:** a 429 that persists after the retries keeps the board in the live list, so the scan still tries it, and it is reported on its own line ("rate limited while checking and fetched anyway"), not as dead. A 404 is still final.
-- **Waited out:** a 429 is retried twice, after the server's `Retry-After` (capped at 15 s) or 1 s then 3 s (verify: 1 s then 3 s from the base delay). The Workday adapter's list and detail requests do the same (`fetchPatient`).
-- **Paced:** Workday, Workable and Teamtailor board starts are at least 400, 400 and 300 ms apart, in the verify step and in the real fetch (`src/sources/pace.ts`). A burst of six concurrent workers on one ATS kind is what a shared runner address cannot take.
-- **Not measured here:** a local run is not throttled, so the effect on CI is read from the next scheduled runs (the "skipped N dead board(s)" line should drop to the real 404s, and a "rate limited ... fetched anyway" line shows what is still throttled). If Workday blocks the runner address outright, pacing will not help and the next step is a per-kind stop (skip an ATS kind for the run after N consecutive 429s) or fetching Workday from the local watcher only.
-- **Not covered:** the Workable and Teamtailor adapters' own requests do not yet wait out a 429 (only paced).
+- **Not dead:** a 429 that persists keeps the board in the live list, reported on its own line ("rate limited ... fetched anyway"). A 404 is still final.
+- **Waited out, within a budget:** a 429 is retried twice after `Retry-After` (capped 15 s; zero or past is no hint) or 1 s then 3 s, in verify and in the Workday adapter. All waiting in one scan shares a 3-minute budget; once spent a throttled server is not waited on again (a circuit breaker), so a hard throttle cannot eat the job's 45 minutes.
+- **Paced:** Workday, Workable and Teamtailor board starts are at least 400, 400 and 300 ms apart, in verify and in the real fetch (`src/sources/pace.ts`).
+- **Measure on the next scheduled runs:** "skipped N dead board(s)" should fall to the real 404s. If Workday blocks the runner address outright pacing will not help; then fetch Workday from the local watcher only, or fetch details only for postings not already stored.
+- **Not covered:** Workable and Teamtailor adapters are paced but do not wait out a 429 themselves; a board that keeps failing is purged as unseen after 7 days, as a skipped one was.

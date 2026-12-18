@@ -49,23 +49,39 @@ export async function fetchWithTimeout(url: string, init: RequestInit = {}, time
     clearTimeout(timer);
   }
 }
-/** A Retry-After header (seconds, or an HTTP date) as milliseconds, capped; null when absent or unreadable. */
+/** A Retry-After header (seconds, or an HTTP date) as milliseconds, capped. Null when absent, unreadable, zero or past: no usable hint. */
 export function retryAfterMs(value: string | null | undefined, capMs = 15_000, now = Date.now()): number | null {
   const v = (value ?? '').trim();
   const ms = /^\d+$/.test(v) ? Number(v) * 1000 : /[a-z]/i.test(v) ? Date.parse(v) - now : Number.NaN;
-  return Number.isFinite(ms) ? Math.min(Math.max(ms, 0), capMs) : null;
+  return ms > 0 ? Math.min(ms, capMs) : null;
 }
 
 /**
- * fetchWithTimeout that waits out a 429 (the server's Retry-After, else 1 s then 3 s) and asks again, at most
- * twice more; any other answer, and a 429 that persists, is handed back for the caller to judge.
+ * How long one scan may spend in total waiting out HTTP 429. Once it is spent, a throttled server is not waited on
+ * again (a circuit breaker), so a hard throttle costs minutes, never the whole job. `scanCompanies` resets it.
  */
-export async function fetchPatient(url: string, init: RequestInit = {}, timeoutMs = 20000): Promise<Response> {
+const DEFAULT_THROTTLE_BUDGET_MS = 180_000;
+let throttleBudgetMs = DEFAULT_THROTTLE_BUDGET_MS;
+export const setThrottleBudget = (ms = DEFAULT_THROTTLE_BUDGET_MS): void => { throttleBudgetMs = ms; };
+
+/** Wait `ms` out of the scan's 429 budget; false (without waiting) when the budget cannot cover it. */
+export async function waitOut429(ms: number, sleep: (ms: number) => Promise<unknown> = (n) => new Promise((r) => setTimeout(r, n))): Promise<boolean> {
+  if (throttleBudgetMs <= 0 || ms > throttleBudgetMs) return false;
+  throttleBudgetMs -= ms;
+  await sleep(ms);
+  return true;
+}
+
+/**
+ * fetchWithTimeout that waits out a 429 (the server's Retry-After, else 1 s then 3 s) and asks again, at most twice
+ * more and only while the scan's 429 budget lasts; any other answer, and a 429 that persists, is handed back for the
+ * caller to judge.
+ */
+export async function fetchPatient(url: string, init: RequestInit = {}, timeoutMs = 20000, sleep?: (ms: number) => Promise<unknown>): Promise<Response> {
   let res = await fetchWithTimeout(url, init, timeoutMs);
   for (let retry = 0; retry < 2 && res.status === 429; retry += 1) {
-    const wait = retryAfterMs(res.headers.get('Retry-After')) ?? 1000 * 3 ** retry;
     await res.body?.cancel().catch(() => undefined);
-    await new Promise((resolve) => setTimeout(resolve, wait));
+    if (!(await waitOut429(retryAfterMs(res.headers.get('Retry-After')) ?? 1000 * 3 ** retry, sleep))) return res;
     res = await fetchWithTimeout(url, init, timeoutMs);
   }
   return res;

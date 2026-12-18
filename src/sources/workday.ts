@@ -143,7 +143,8 @@ async function listPage(url: string, body: unknown): Promise<WorkdayListPage | n
     try {
       return await postJson<WorkdayListPage>(url, body);
     } catch (err) {
-      if (attempt === 1) return null;
+      // A 429 was already waited out by fetchPatient: asking again straight away only adds to the throttle.
+      if (attempt === 1 || /HTTP 429/.test(String(err))) return null;
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }

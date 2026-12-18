@@ -1,8 +1,4 @@
-/**
- * ATS kinds that answer a burst with HTTP 429 (measured: 52 of 63 Workday boards in a scheduled scan from a
- * shared runner address; Workable and Teamtailor were already known to throttle). The value is the least time
- * between two board starts of that kind; every other kind is not paced.
- */
+/** Least time between two board starts of an ATS kind that answers a burst with 429 (Workday, Workable, Teamtailor); other kinds are not paced. */
 export const PACED_GAP_MS: Record<string, number> = { workday: 400, workable: 400, teamtailor: 300 };
 
 /** Resolves when `key` may start another request: starts of one key are at least its gap apart, other keys are free. */

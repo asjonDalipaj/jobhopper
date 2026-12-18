@@ -23,6 +23,7 @@ import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
 import { makePacer } from './pace.js';
+import { setThrottleBudget } from './html.js';
 import { shouldDropAggregator } from './quality.js';
 import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
@@ -252,6 +253,7 @@ export async function scanCompanies(
     maxAgeDays?: number;
   } = {},
 ): Promise<ScanResult> {
+  setThrottleBudget(); // each scan gets a fresh 429 waiting budget (the watcher scans repeatedly in one process)
   const insertedHere: Set<number> = new Set();
   // Boards that stopped short this run (detail budget, unread detail, truncated
   // walk); their untouched rows must not age out as "unseen".
