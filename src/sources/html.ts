@@ -49,6 +49,7 @@ export async function fetchWithTimeout(url: string, init: RequestInit = {}, time
     clearTimeout(timer);
   }
 }
+
 /** A Retry-After header (seconds, or an HTTP date) as milliseconds, capped. Null when absent, unreadable, zero or past: no usable hint. */
 export function retryAfterMs(value: string | null | undefined, capMs = 15_000, now = Date.now()): number | null {
   const v = (value ?? '').trim();

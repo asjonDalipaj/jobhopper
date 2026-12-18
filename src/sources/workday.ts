@@ -129,7 +129,10 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`workday: HTTP ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    throw new Error(`workday: HTTP ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -157,7 +160,10 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
     { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
     timeoutMs,
   );
-  if (!res.ok) throw new Error(`workday: HTTP ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    throw new Error(`workday: HTTP ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 

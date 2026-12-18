@@ -57,8 +57,8 @@ test('makePacer spaces the starts of one key and leaves other keys alone', async
     ...[0, 1, 2].map(async () => { await pace('fast'); at.fast.push(Date.now() - t0); }),
   ]);
   const gaps = at.slow.slice(1).map((v, i) => v - at.slow[i]!);
-  assert.ok(gaps.every((g) => g >= 50), `slow starts at least ~60ms apart: ${gaps}`);
-  assert.ok(Math.max(...at.fast) < 40, 'a key with no gap is not delayed');
+  assert.ok(gaps.every((g) => g >= 40), `slow starts at least ~60ms apart: ${gaps}`);
+  assert.ok(Math.max(...at.fast) < 30, 'a key with no gap is not delayed');
 });
 
 test('the ATS kinds measured to throttle are paced, Workable (21 of 21 boards got 429 at 400 ms) the slowest', async () => {

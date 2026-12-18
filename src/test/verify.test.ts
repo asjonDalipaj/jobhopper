@@ -109,7 +109,6 @@ test('the verify step shares the scan\'s 429 budget: once spent, a throttled boa
   const calls: Call[] = [];
   assert.equal(await boardStatus(board, replying(429, calls), 0), 'HTTP 429');
   assert.equal(calls.length, 1, 'no budget, no retry');
-  setThrottleBudget();
   const slow = async () => new Response('{}', { status: 429, headers: { 'Retry-After': '120' } });
   setThrottleBudget(1);
   assert.equal(await boardStatus(board, slow, 0), 'HTTP 429', 'a wait longer than the budget left is not taken');
