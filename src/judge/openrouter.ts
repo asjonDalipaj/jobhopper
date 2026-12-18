@@ -333,34 +333,25 @@ export async function classifyCompany(name: string, sample: CompanySample): Prom
 }
 
 /**
- * The quick model reliably leaves off the last closing brace of a nested reply (measured 2026-12-18: 8 of 58 rows,
- * the same rows every cycle). Close what is still open, in order, then parse; a reply cut off inside a value or
- * a string stays an error rather than a guess.
+ * The quick model drops the last closing brace of a nested reply (the 2026-12-18 watcher: 8 of 58 rows, every cycle).
+ * Only that is repaired: one missing final `}`, with nothing but whitespace after the last brace. A reply that was
+ * cut off (inside a number, an array, or before more keys) stays an error, so half a record is never stored as whole.
  */
 export function parseMetadataReply(content: string): unknown {
   const start = content.indexOf('{');
-  if (start < 0) throw new Error('could not parse metadata JSON');
-  const open: string[] = [];
-  let inString = false;
-  let escaped = false;
-  let end = content.length;
-  for (let i = start; i < content.length; i++) {
-    const ch = content[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
-      else if (ch === '"') inString = false;
-    } else if (ch === '"') inString = true;
-    else if (ch === '{') open.push('}');
-    else if (ch === '[') open.push(']');
-    else if ((ch === '}' || ch === ']') && open.pop() !== ch) throw new Error('could not parse metadata JSON');
-    else if (!open.length) { end = i + 1; break; }
-  }
-  if (inString) throw new Error('could not parse metadata JSON');
+  const end = content.lastIndexOf('}') + 1;
+  const fail = () => new Error('could not parse metadata JSON');
+  if (start < 0 || end <= start) throw fail();
+  const body = content.slice(start, end);
   try {
-    return JSON.parse(content.slice(start, end) + open.reverse().join(''));
+    return JSON.parse(body);
   } catch {
-    throw new Error('could not parse metadata JSON');
+    if (content.slice(end).trim()) throw fail();
+  }
+  try {
+    return JSON.parse(`${body}}`);
+  } catch {
+    throw fail();
   }
 }
 

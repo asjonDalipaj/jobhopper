@@ -776,15 +776,18 @@ test('inSnapshotScope drops an unjudged posting that is past the judge window, b
   assert.equal(inSnapshotScope({ ...base, verdict: null, posted_at: daysAgo(16), applied_at: '2026-12-01' }, NOW), true);
 });
 
-test('parseMetadataReply closes the brace a model drops at the end of a nested reply', () => {
+test('parseMetadataReply repairs exactly one missing final brace, and nothing else', () => {
   const whole = '{"category":"Other","skills":["a","b"],"eligibility":{"remote_scope":null,"seniority":"senior"}}';
   assert.deepEqual(parseMetadataReply(whole), JSON.parse(whole));
   const short = whole.slice(0, -1);
   assert.deepEqual(parseMetadataReply(short), JSON.parse(whole), 'one closing brace missing');
-  assert.deepEqual(parseMetadataReply('Here you go: ' + short + '\n'), JSON.parse(whole), 'prose around the object');
-  assert.deepEqual(parseMetadataReply('{"a":["x","y"'), { a: ['x', 'y'] }, 'brackets close too, in order');
-  assert.deepEqual(parseMetadataReply('{"a":"has } and { inside","b":{"c":1}'), { a: 'has } and { inside', b: { c: 1 } }, 'braces inside strings do not count');
+  assert.deepEqual(parseMetadataReply('Here you go: ' + short + '\n'), JSON.parse(whole), 'prose before, whitespace after');
+  assert.deepEqual(parseMetadataReply('{"a":"has } inside","b":{"c":1}'), { a: 'has } inside', b: { c: 1 } }, 'a brace inside a string is just text');
+  // A reply that was cut off is not a reply with one brace missing: never store half a record as a whole one.
+  assert.throws(() => parseMetadataReply('{"a":["x","y"'), /could not parse metadata JSON/, 'cut inside an array');
+  assert.throws(() => parseMetadataReply('{"salary":{"min":12000,"max":15'), /could not parse metadata JSON/, 'cut inside a number');
+  assert.throws(() => parseMetadataReply('{"a":{"b":1},"c":[1,2'), /could not parse metadata JSON/, 'keys lost after the last brace');
+  assert.throws(() => parseMetadataReply('{"a":{"b":1}\n```'), /could not parse metadata JSON/, 'text after the last brace');
+  assert.throws(() => parseMetadataReply('{"a":[1,2}'), /could not parse metadata JSON/, 'mismatched closer');
   assert.throws(() => parseMetadataReply('no json here'), /could not parse metadata JSON/);
-  assert.throws(() => parseMetadataReply('{"a":'), /could not parse metadata JSON/, 'a cut-off value is not repaired into a guess');
-  assert.throws(() => parseMetadataReply('{"a":"never closed'), /could not parse metadata JSON/);
 });
