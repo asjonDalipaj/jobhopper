@@ -115,3 +115,16 @@ test('the verify step shares the scan\'s 429 budget: once spent, a throttled boa
   assert.equal(await boardStatus(board, slow, 0), 'HTTP 429', 'a wait longer than the budget left is not taken');
   setThrottleBudget();
 });
+
+test('a Factorial 404 is asked once more (it answers 404 under load); any other 404 is final', async () => {
+  let n = 0;
+  const flaky = async () => new Response('{}', { status: ++n === 1 ? 404 : 200 });
+  assert.equal(await boardStatus({ name: 'F', ats: 'factorial', token: 'acme.factorial.es' }, flaky, 0), null);
+  assert.equal(n, 2);
+  const calls: Call[] = [];
+  assert.equal(await boardStatus({ name: 'F', ats: 'factorial', token: 'gone.factorial.es' }, replying(404, calls), 0), 'HTTP 404');
+  assert.equal(calls.length, 2, 'a Factorial board that stays 404 is dead after one more ask');
+  const gh: Call[] = [];
+  assert.equal(await boardStatus({ name: 'G', ats: 'greenhouse', token: 'gone' }, replying(404, gh), 0), 'HTTP 404');
+  assert.equal(gh.length, 1, 'a Greenhouse 404 is a dead token');
+});

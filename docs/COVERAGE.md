@@ -1212,6 +1212,7 @@ The scheduled scan runs `scan -a --verify`. In each of the last five runs the ve
 
 - **Not dead:** a 429 that persists keeps the board in the live list, reported on its own line ("rate limited ... fetched anyway"). A 404 is still final.
 - **Waited out, within a budget:** a 429 is retried twice after `Retry-After` (capped 15 s; zero or past is no hint) or 1 s then 3 s, in verify and in the Workday adapter. All waiting in one scan shares a 3-minute budget; once spent a throttled server is not waited on again (a circuit breaker), so a hard throttle cannot eat the job's 45 minutes.
-- **Paced:** Workday, Workable and Teamtailor board starts are at least 400, 400 and 300 ms apart, in verify and in the real fetch (`src/sources/pace.ts`).
-- **Measure on the next scheduled runs:** "skipped N dead board(s)" should fall to the real 404s. If Workday blocks the runner address outright pacing will not help; then fetch Workday from the local watcher only, or fetch details only for postings not already stored.
+- **Paced:** board starts of Workday, Workable, Teamtailor and Factorial are at least 400, 1000, 300 and 400 ms apart, in verify and in the real fetch (`src/sources/pace.ts`). Workable is the slowest on evidence: the local watcher's scan (not only CI) got 429 on 21 of 21 Workable boards at 400 ms.
+- **Factorial 404:** two of the six Factorial boards were reported 404 by the verify step minutes before they answered 200; a Factorial 404 is now asked once more. Any other 404 (Greenhouse) stays final.
+- **Measure on the next scheduled runs:** "skipped N dead board(s)" should fall to the real 404s. If a host blocks the address outright pacing will not help; then fetch details only for postings not already stored, or use another outbound address.
 - **Not covered:** Workable and Teamtailor adapters are paced but do not wait out a 429 themselves; a board that keeps failing is purged as unseen after 7 days, as a skipped one was.

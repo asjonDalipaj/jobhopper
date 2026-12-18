@@ -79,7 +79,9 @@ export async function boardStatus(company: CompanyEntry, fetcher: Fetcher = fetc
   let reason = await checkOnce(company, fetcher, hint);
   for (let retry = 0; retry < 2; retry += 1) {
     const throttled = reason === THROTTLED;
-    if (!(throttled || (retry === 0 && (reason === 'unreachable' || /^HTTP 5/.test(reason ?? ''))))) break;
+    // Factorial answers 404 for a live board under load (two of its six boards, minutes before they answered 200).
+    const transient = reason === 'unreachable' || /^HTTP 5/.test(reason ?? '') || (reason === 'HTTP 404' && company.ats === 'factorial');
+    if (!(throttled || (retry === 0 && transient))) break;
     if (throttled) {
       // The shared 429 budget bounds the waiting; once it is spent the board is reported throttled at once.
       if (!(await waitOut429(hint.waitMs ?? retryMs * (retry ? 6 : 2)))) break;
