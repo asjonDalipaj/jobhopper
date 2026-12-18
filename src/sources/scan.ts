@@ -22,6 +22,7 @@ import { ycombinator } from './ycombinator.js';
 import { wellfound } from './wellfound.js';
 import { jooble } from './jooble.js';
 import { filterLiveCompanies } from './verify.js';
+import { makePacer } from './pace.js';
 import { shouldDropAggregator } from './quality.js';
 import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
@@ -73,6 +74,8 @@ export interface ScanResult {
   errors: Array<{ company: string; message: string }>;
   stats: ScraperStats[];
   deadBoards: string[];
+  /** Boards still rate limited after the verify retries: fetched anyway, listed so a throttled run is visible. */
+  throttledBoards: string[];
   /** Boards whose detail budget was exhausted, so "not returned" is not "gone". */
   cappedBoards: string[];
 }
@@ -260,13 +263,15 @@ export async function scanCompanies(
   const errors: ScanResult['errors'] = [];
   const stats: ScraperStats[] = [];
   let deadBoards: string[] = [];
+  let throttledBoards: string[] = [];
   const db = getDb();
 
   let live = companies;
   if (options.verifyBoards) {
-    const { live: l, dead } = await filterLiveCompanies(companies);
+    const { live: l, dead, throttled } = await filterLiveCompanies(companies);
     live = l;
     deadBoards = dead.map((c) => `${c.name} (${c.reason})`);
+    throttledBoards = throttled.map((c) => c.name);
   }
 
   const concurrency = options.concurrency ?? 6;
@@ -276,10 +281,12 @@ export async function scanCompanies(
     // 1. Per-company ATS boards — fetched concurrently (each bounded by its own
     //    timeout), ingested in order by awaiting the batch before commit.
     const queue = [...live];
+    const pace = makePacer();
     const worker = async () => {
       while (queue.length) {
         const c = queue.shift();
         if (!c) return;
+        await pace(c.ats);
         await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays);
       }
     };
@@ -353,6 +360,7 @@ export async function scanCompanies(
     errors,
     stats,
     deadBoards,
+    throttledBoards,
     cappedBoards: cappedBoards.map((b) => b.company),
     touchError,
   };

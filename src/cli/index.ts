@@ -350,8 +350,8 @@ companies
   .action(async () => {
     const { filterLiveCompanies } = await import('../sources/verify.js');
     console.log(pc.cyan('Checking board tokens…'));
-    const { live, dead } = await filterLiveCompanies(DEFAULT_COMPANIES);
-    console.log(`\n${pc.green('Live')}: ${live.length} · ${pc.red('Dead')}: ${dead.length}`);
+    const { live, dead, throttled } = await filterLiveCompanies(DEFAULT_COMPANIES);
+    console.log(`\n${pc.green('Live')}: ${live.length} · ${pc.red('Dead')}: ${dead.length} · Rate limited (counted as live): ${throttled.length}`);
     if (live.length) {
       const t: unknown[][] = live.map((c, i) => [i + 1, c.name, c.ats, c.token]);
       process.stdout.write(boxTable(['#', 'Company', 'ATS', 'Token'], t) + '\n');
@@ -421,6 +421,7 @@ program
       console.log(dim(`  quick-judged ${result.judged}, auto-rejected (verdict "no") ${result.rejected}.`));
     }
     if (result.deadBoards.length) console.log(dim(`  skipped ${result.deadBoards.length} dead board(s): ${result.deadBoards.join(', ')}`));
+    if (result.throttledBoards.length) console.log(dim(`  ${result.throttledBoards.length} board(s) were rate limited (HTTP 429) while checking and were fetched anyway: ${result.throttledBoards.join(', ')}`));
     if (result.cappedBoards.length) {
       const shown = result.cappedBoards.slice(0, 4).join(', ');
       console.log(

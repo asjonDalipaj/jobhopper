@@ -68,3 +68,36 @@ test('filterLiveCompanies keeps the live ones and hands back each dead board wit
   assert.deepEqual(live.map((c) => c.name), ['Up']);
   assert.deepEqual(dead.map((c) => [c.name, c.reason]), [['Down', 'HTTP 404']]);
 });
+
+test('a throttled board is asked again with its Retry-After, and is not dead if it is still throttled', async () => {
+  const board: CompanyEntry = { name: 'Acme', ats: 'lever', token: 'acme' };
+  let n = 0;
+  const calm = async () => new Response('{}', { status: ++n < 3 ? 429 : 200, headers: { 'Retry-After': '0' } });
+  assert.equal(await boardStatus(board, calm, 0), null);
+  assert.equal(n, 3, 'two throttled answers are waited out');
+  const calls: Call[] = [];
+  assert.equal(await boardStatus(board, replying(429, calls), 0), 'HTTP 429');
+  assert.equal(calls.length, 3, 'a board that stays throttled is asked three times, not forever');
+});
+
+test('filterLiveCompanies keeps a throttled board in the live list and reports it apart from the dead', async () => {
+  const boards: CompanyEntry[] = [
+    { name: 'Up', ats: 'lever', token: 'up' },
+    { name: 'Slow', ats: 'lever', token: 'slow' },
+    { name: 'Down', ats: 'lever', token: 'down' },
+  ];
+  const fetcher = async (url: string) => new Response('{}', { status: url.includes('/down') ? 404 : url.includes('/slow') ? 429 : 200 });
+  const { live, dead, throttled } = await filterLiveCompanies(boards, 2, fetcher, 0, {});
+  assert.deepEqual(live.map((c) => c.name).sort(), ['Slow', 'Up'], 'a rate limit says nothing about the board: it is still fetched');
+  assert.deepEqual(dead.map((c) => [c.name, c.reason]), [['Down', 'HTTP 404']]);
+  assert.deepEqual(throttled.map((c) => c.name), ['Slow']);
+});
+
+test('filterLiveCompanies paces the ATS kinds that throttle, so a burst does not start the throttling', async () => {
+  const boards: CompanyEntry[] = [1, 2, 3, 4].map((i) => ({ name: `W${i}`, ats: 'workday' as const, token: `t${i}|wd3|site` }));
+  const starts: number[] = [];
+  const fetcher = async () => { starts.push(Date.now()); return new Response('{}', { status: 200 }); };
+  await filterLiveCompanies(boards, 4, fetcher, 0, { workday: 50 });
+  const gaps = starts.slice(1).map((v, i) => v - starts[i]!);
+  assert.ok(gaps.every((g) => g >= 40), `four workers still start one board per ~50ms: ${gaps}`);
+});

@@ -1,5 +1,6 @@
 import type { CompanyEntry } from './companies.js';
-import { fetchWithTimeout } from './html.js';
+import { fetchWithTimeout, retryAfterMs } from './html.js';
+import { makePacer, PACED_GAP_MS } from './pace.js';
 import { parseWorkdayToken, workdayCxs } from './workday.js';
 import { successFactorsFeedUrl } from './successfactors.js';
 import { WORKABLE_BODY } from './workable.js';
@@ -23,7 +24,12 @@ type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 type DeadBoard = CompanyEntry & { reason: string };
 
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' };
-const bad = (res: Response): string | null => (res.ok ? null : `HTTP ${res.status}`);
+/** What a throttled server asked for, so the retry can honour it. */
+type Hint = { waitMs?: number | null };
+const bad = (res: Response, hint?: Hint): string | null => {
+  if (res.status === 429 && hint) hint.waitMs = retryAfterMs(res.headers.get('Retry-After'));
+  return res.ok ? null : `HTTP ${res.status}`;
+};
 
 /** Boards whose feed only answers a POST: a GET returns 405 and the board would look dead. */
 function postCheck(company: CompanyEntry): { url: string; body: string } | null {
@@ -34,7 +40,7 @@ function postCheck(company: CompanyEntry): { url: string; body: string } | null 
   return null;
 }
 
-async function checkOnce(company: CompanyEntry, fetcher: Fetcher): Promise<string | null> {
+async function checkOnce(company: CompanyEntry, fetcher: Fetcher, hint?: Hint): Promise<string | null> {
   let post: ReturnType<typeof postCheck>;
   try {
     post = postCheck(company);
@@ -42,16 +48,16 @@ async function checkOnce(company: CompanyEntry, fetcher: Fetcher): Promise<strin
     return 'bad token'; // a config error, not a network one
   }
   try {
-    if (post) return bad(await fetcher(post.url, { method: 'POST', headers: JSON_HEADERS, body: post.body }));
+    if (post) return bad(await fetcher(post.url, { method: 'POST', headers: JSON_HEADERS, body: post.body }), hint);
     if (company.ats === 'successfactors') {
       const res = await fetcher(successFactorsFeedUrl(company.token), {
         headers: { 'User-Agent': 'jobhopper/0.1', Accept: 'application/rss+xml, application/xml, */*' },
       });
-      return bad(res) ?? (/<rss[\s>]|<channel[\s>]|<Job-Listing[\s>]/i.test(await res.text()) ? null : 'no feed');
+      return bad(res, hint) ?? (/<rss[\s>]|<channel[\s>]|<Job-Listing[\s>]/i.test(await res.text()) ? null : 'no feed');
     }
     const makeUrl = BASE_URLS[company.ats];
     if (!makeUrl) return 'no feed';
-    return bad(await fetcher(makeUrl(company.token), { headers: { 'User-Agent': 'jobhopper/0.1', Accept: 'application/json' } }));
+    return bad(await fetcher(makeUrl(company.token), { headers: { 'User-Agent': 'jobhopper/0.1', Accept: 'application/json' } }), hint);
   } catch {
     return 'unreachable';
   }
@@ -59,36 +65,53 @@ async function checkOnce(company: CompanyEntry, fetcher: Fetcher): Promise<strin
 
 /**
  * Why a company board does not answer, or null when it is live and readable: 'HTTP 403', 'unreachable',
- * 'no feed' or 'bad token'. A throttled or failing server (429, 5xx, no answer) is asked once more after
- * `retryMs`, so one bad moment does not skip the board for a whole scan; a 404 is final. GET (not HEAD) is used
- * because ATS JSON endpoints may reject HEAD while serving GET fine.
+ * 'no feed' or 'bad token'. A failing server (5xx, no answer) is asked once more after `retryMs`; a throttled one
+ * (429) up to twice more, after its Retry-After or `retryMs` times 2 then 6, so one bad moment does not skip the
+ * board for a whole scan. A 404 is final. GET (not HEAD) is used because ATS JSON endpoints may reject HEAD while
+ * serving GET fine. A 429 that persists is returned as 'HTTP 429': that is a rate limit, not a dead board.
  */
 export async function boardStatus(company: CompanyEntry, fetcher: Fetcher = fetchWithTimeout, retryMs = 500): Promise<string | null> {
-  const first = await checkOnce(company, fetcher);
-  if (first === null || !(first === 'unreachable' || first === 'HTTP 429' || /^HTTP 5/.test(first))) return first;
-  await new Promise((resolve) => setTimeout(resolve, retryMs));
-  return checkOnce(company, fetcher);
+  const hint: Hint = {};
+  let reason = await checkOnce(company, fetcher, hint);
+  for (let retry = 0; retry < 2; retry += 1) {
+    const throttled = reason === 'HTTP 429';
+    if (!(throttled || (retry === 0 && (reason === 'unreachable' || /^HTTP 5/.test(reason ?? ''))))) break;
+    await new Promise((resolve) => setTimeout(resolve, throttled ? hint.waitMs ?? retryMs * (retry ? 6 : 2) : retryMs));
+    reason = await checkOnce(company, fetcher, hint);
+  }
+  return reason;
 }
 
-/** Return only the companies whose boards respond OK, and each dead one with its reason. Never throws. */
+/**
+ * Return the companies whose boards respond OK, and each dead one with its reason. A board that is only rate
+ * limited (429 after the retries) is not dead: it stays in `live` so the scan still tries it, and is also listed
+ * in `throttled`. Starts of the throttling ATS kinds are paced (`gaps`). Never throws.
+ */
 export async function filterLiveCompanies(
   companies: CompanyEntry[],
   concurrency = 6,
   fetcher: Fetcher = fetchWithTimeout,
   retryMs = 500,
-): Promise<{ live: CompanyEntry[]; dead: DeadBoard[] }> {
+  gaps: Record<string, number> = PACED_GAP_MS,
+): Promise<{ live: CompanyEntry[]; dead: DeadBoard[]; throttled: CompanyEntry[] }> {
   const live: CompanyEntry[] = [];
   const dead: DeadBoard[] = [];
+  const throttled: CompanyEntry[] = [];
   const queue = [...companies];
+  const pace = makePacer(gaps);
   const worker = async () => {
     while (queue.length) {
       const c = queue.shift();
       if (!c) return;
+      await pace(c.ats);
       const reason = await boardStatus(c, fetcher, retryMs);
       if (reason === null) live.push(c);
-      else dead.push({ ...c, reason });
+      else if (reason === 'HTTP 429') {
+        live.push(c);
+        throttled.push(c);
+      } else dead.push({ ...c, reason });
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
-  return { live, dead };
+  return { live, dead, throttled };
 }
