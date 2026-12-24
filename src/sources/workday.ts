@@ -123,15 +123,50 @@ export function workdayJob(
   };
 }
 
+/**
+ * Least time between two Workday requests from this process, whichever board they belong to. Workday
+ * answers a burst from one address with 429, and a shared runner address is judged on everything it
+ * sends at once. 0 (the default) leaves a home machine as fast as before; the scheduled scan sets
+ * JOBHOPPER_WORKDAY_GAP_MS.
+ */
+let gapMs = Math.max(0, Number(process.env.JOBHOPPER_WORKDAY_GAP_MS) || 0);
+let nextRequestAt = 0;
+
+export function setWorkdayGap(ms: number): void {
+  gapMs = Math.max(0, ms);
+  nextRequestAt = 0;
+}
+
+/** Resolves when this request may go out: starts are at least `gapMs` apart. */
+async function waitForTurn(): Promise<void> {
+  if (!gapMs) return;
+  const now = Date.now();
+  const at = Math.max(now, nextRequestAt);
+  nextRequestAt = at + gapMs;
+  if (at > now) await new Promise((resolve) => setTimeout(resolve, at - now));
+}
+
+/** What a failed Workday request says about itself: the status, and how long a 429 asks us to stay away. */
+function failure(res: Response): string {
+  const hint = res.status === 429 ? res.headers.get('Retry-After') : null;
+  return `workday: HTTP ${res.status}${hint ? `, retry-after ${/^\d+$/.test(hint) ? `${hint}s` : hint}` : ''}`;
+}
+
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetchPatient(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
-    body: JSON.stringify(body),
-  });
+  const res = await fetchPatient(
+    url,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
+      body: JSON.stringify(body),
+    },
+    undefined,
+    undefined,
+    waitForTurn,
+  );
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
-    throw new Error(`workday: HTTP ${res.status}`);
+    throw new Error(failure(res));
   }
   return (await res.json()) as T;
 }
@@ -141,11 +176,12 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
  * error. Workday drops HTTP/2 streams under load (measured: a whole board lost
  * to one `NGHTTP2_INTERNAL_ERROR`), so one retry then null.
  */
-async function listPage(url: string, body: unknown): Promise<WorkdayListPage | null> {
+async function listPage(url: string, body: unknown, why?: { message?: string }): Promise<WorkdayListPage | null> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       return await postJson<WorkdayListPage>(url, body);
     } catch (err) {
+      if (why) why.message = err instanceof Error ? err.message : String(err);
       // A 429 was already waited out by fetchPatient: asking again straight away only adds to the throttle.
       if (attempt === 1 || /HTTP 429/.test(String(err))) return null;
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -159,10 +195,12 @@ async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
     url,
     { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
     timeoutMs,
+    undefined,
+    waitForTurn,
   );
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
-    throw new Error(`workday: HTTP ${res.status}`);
+    throw new Error(failure(res));
   }
   return (await res.json()) as T;
 }
@@ -257,13 +295,19 @@ export const workday: JobSource = {
     // the board then stopped short for reasons other than its detail budget.
     let truncated = false;
 
-    const probe = await listPage(`${cxs}/jobs`, {
-      appliedFacets: {},
-      limit: PAGE,
-      offset: 0,
-      searchText: '',
-    });
-    if (!probe) throw new Error('workday: first page failed');
+    const why: { message?: string } = {};
+    const probe = await listPage(
+      `${cxs}/jobs`,
+      {
+        appliedFacets: {},
+        limit: PAGE,
+        offset: 0,
+        searchText: '',
+      },
+      why,
+    );
+    // The reason is what tells a short throttle from a ban in the scan log.
+    if (!probe) throw new Error(`workday: first page failed${why.message ? ` (${why.message.replace(/^workday: /, '')})` : ''}`);
     const probed = probe.jobPostings?.length ?? 0;
     // `total` is missing on some tenants; treating that as 0 would read a real
     // board as empty and walk only its first page.
