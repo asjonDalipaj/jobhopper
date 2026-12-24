@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseWorkdayToken, planDetails, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
+import { parseWorkdayToken, planDetails, setWorkdayGap, workday, workdayJob, workdayLane, workdayPostedAt } from '../sources/workday.js';
+import { setThrottleBudget } from '../sources/html.js';
 
 const company = { name: 'Matthey', token: 'matthey|wd3|Ext_Career_Site' };
 
@@ -127,4 +128,56 @@ test('planDetails fetches each posting once and drops none silently', () => {
   const { planned, deferred } = planDetails(listed);
   assert.deepEqual(planned.map((p) => p.externalPath), ['/a']);
   assert.equal(deferred, 0);
+});
+
+/** Run `fn` with fetch replaced by `stub`, restoring it afterwards. */
+async function withFetch<T>(stub: typeof fetch, fn: () => Promise<T>): Promise<T> {
+  const real = globalThis.fetch;
+  globalThis.fetch = stub;
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test('a first page that stays 429 says so, with the host\'s Retry-After', async () => {
+  setThrottleBudget(0); // no waiting: the 429 comes straight back
+  const stub = (async () => new Response('slow down', { status: 429, headers: { 'Retry-After': '120' } })) as typeof fetch;
+  await withFetch(stub, async () => {
+    await assert.rejects(() => workday.fetchCompany!(company), /first page failed \(HTTP 429, retry-after 120s\)/);
+  });
+  setThrottleBudget();
+});
+
+test('a first page that fails without a 429 reports its status too', async () => {
+  const stub = (async () => new Response('nope', { status: 503 })) as typeof fetch;
+  await withFetch(stub, async () => {
+    await assert.rejects(() => workday.fetchCompany!(company), /first page failed \(HTTP 503\)/);
+  });
+});
+
+test('Workday requests are spaced by the configured gap, list and details alike', async () => {
+  const at: number[] = [];
+  const stub = (async (url: string | URL | Request, init?: RequestInit) => {
+    at.push(Date.now());
+    if (init?.method === 'POST') {
+      return Response.json({
+        total: 2,
+        jobPostings: [
+          { title: 'Engineer', externalPath: '/job/Milan/Engineer_1', locationsText: 'Milan, Italy' },
+          { title: 'Developer', externalPath: '/job/Milan/Developer_2', locationsText: 'Milan, Italy' },
+        ],
+      });
+    }
+    return Response.json({ jobPostingInfo: { title: String(url).includes('_1') ? 'Engineer' : 'Developer', location: 'Milan, Italy', jobDescription: '<p>Build things</p>' } });
+  }) as typeof fetch;
+  setWorkdayGap(60);
+  try {
+    await withFetch(stub, () => workday.fetchCompany!(company));
+  } finally {
+    setWorkdayGap(0);
+  }
+  assert.equal(at.length, 3); // one list page, two details
+  for (let i = 1; i < at.length; i += 1) assert.ok(at[i] - at[i - 1] >= 50, `gap ${i} was ${at[i] - at[i - 1]} ms`);
 });

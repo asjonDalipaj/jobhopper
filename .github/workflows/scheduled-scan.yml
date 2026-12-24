@@ -89,6 +89,8 @@ jobs:
       - name: Scan + run jobs
         env:
           JOBHOPPER_HOME: ${{ github.workspace }}/.jobhopper
+          # Workday answers a burst from the runner's shared address with 429: one request at a time, 300 ms apart.
+          JOBHOPPER_WORKDAY_GAP_MS: '300'
         run: |
           node dist/cli/index.js scan -a --verify
           # -j writes the committed JSON snapshot (jobs.json) for the React UI.
