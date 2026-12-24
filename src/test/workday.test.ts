@@ -144,10 +144,25 @@ async function withFetch<T>(stub: typeof fetch, fn: () => Promise<T>): Promise<T
 test('a first page that stays 429 says so, with the host\'s Retry-After', async () => {
   setThrottleBudget(0); // no waiting: the 429 comes straight back
   const stub = (async () => new Response('slow down', { status: 429, headers: { 'Retry-After': '120' } })) as typeof fetch;
-  await withFetch(stub, async () => {
-    await assert.rejects(() => workday.fetchCompany!(company), /first page failed \(HTTP 429, retry-after 120s\)/);
-  });
-  setThrottleBudget();
+  try {
+    await withFetch(stub, async () => {
+      await assert.rejects(() => workday.fetchCompany!(company), /first page failed \(HTTP 429, retry-after 120s\)/);
+    });
+  } finally {
+    setThrottleBudget();
+  }
+});
+
+test('a Retry-After given as a date is printed as sent, not as seconds', async () => {
+  setThrottleBudget(0);
+  const stub = (async () => new Response('', { status: 429, headers: { 'Retry-After': 'Thu, 24 Dec 2026 10:00:00 GMT' } })) as typeof fetch;
+  try {
+    await withFetch(stub, async () => {
+      await assert.rejects(() => workday.fetchCompany!(company), (err: Error) => /retry-after Thu, 24 Dec 2026 10:00:00 GMT\)/.test(err.message) && !/GMT s/.test(err.message));
+    });
+  } finally {
+    setThrottleBudget();
+  }
 });
 
 test('a first page that fails without a 429 reports its status too', async () => {
@@ -180,4 +195,17 @@ test('Workday requests are spaced by the configured gap, list and details alike'
   }
   assert.equal(at.length, 3); // one list page, two details
   for (let i = 1; i < at.length; i += 1) assert.ok(at[i] - at[i - 1] >= 50, `gap ${i} was ${at[i] - at[i - 1]} ms`);
+});
+
+test('fetchPatient runs its gate before the first attempt and before each retry', async () => {
+  const { fetchPatient } = await import('../sources/html.js');
+  let calls = 0;
+  let gates = 0;
+  const stub = (async () => (++calls < 3 ? new Response('', { status: 429 }) : new Response('ok'))) as typeof fetch;
+  await withFetch(stub, async () => {
+    const res = await fetchPatient('https://example.test/', {}, 1000, async () => undefined, async () => void (gates += 1));
+    assert.equal(res.status, 200);
+  });
+  assert.equal(calls, 3);
+  assert.equal(gates, 3);
 });

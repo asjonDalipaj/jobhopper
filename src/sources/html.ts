@@ -76,13 +76,22 @@ export async function waitOut429(ms: number, sleep: (ms: number) => Promise<unkn
 /**
  * fetchWithTimeout that waits out a 429 (the server's Retry-After, else 1 s then 3 s) and asks again, at most twice
  * more and only while the scan's 429 budget lasts; any other answer, and a 429 that persists, is handed back for the
- * caller to judge.
+ * caller to judge. `gate` runs before every attempt, the retries included, so a caller that spaces its requests
+ * spaces the retried ones too.
  */
-export async function fetchPatient(url: string, init: RequestInit = {}, timeoutMs = 20000, sleep?: (ms: number) => Promise<unknown>): Promise<Response> {
+export async function fetchPatient(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 20000,
+  sleep?: (ms: number) => Promise<unknown>,
+  gate?: () => Promise<void>,
+): Promise<Response> {
+  await gate?.();
   let res = await fetchWithTimeout(url, init, timeoutMs);
   for (let retry = 0; retry < 2 && res.status === 429; retry += 1) {
     await res.body?.cancel().catch(() => undefined);
     if (!(await waitOut429(retryAfterMs(res.headers.get('Retry-After')) ?? 1000 * 3 ** retry, sleep))) return res;
+    await gate?.();
     res = await fetchWithTimeout(url, init, timeoutMs);
   }
   return res;

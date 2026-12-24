@@ -149,16 +149,21 @@ async function waitForTurn(): Promise<void> {
 /** What a failed Workday request says about itself: the status, and how long a 429 asks us to stay away. */
 function failure(res: Response): string {
   const hint = res.status === 429 ? res.headers.get('Retry-After') : null;
-  return `workday: HTTP ${res.status}${hint ? `, retry-after ${hint}s` : ''}`;
+  return `workday: HTTP ${res.status}${hint ? `, retry-after ${/^\d+$/.test(hint) ? `${hint}s` : hint}` : ''}`;
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  await waitForTurn();
-  const res = await fetchPatient(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
-    body: JSON.stringify(body),
-  });
+  const res = await fetchPatient(
+    url,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
+      body: JSON.stringify(body),
+    },
+    undefined,
+    undefined,
+    waitForTurn,
+  );
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
     throw new Error(failure(res));
@@ -186,11 +191,12 @@ async function listPage(url: string, body: unknown, why?: { message?: string }):
 }
 
 async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
-  await waitForTurn();
   const res = await fetchPatient(
     url,
     { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
     timeoutMs,
+    undefined,
+    waitForTurn,
   );
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
