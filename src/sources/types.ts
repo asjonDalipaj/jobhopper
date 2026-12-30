@@ -18,6 +18,24 @@ export interface ScraperStats {
   errors: number;
 }
 
+/** Lets an adapter ask for less. Only Workday uses it: its list and its postings are separate requests. */
+export interface FetchOptions {
+  /** Read only postings this many days old or newer; absent = the whole board. */
+  sinceDays?: number;
+  /** True when this posting is stored with its text, so its detail need not be fetched again. */
+  stored?: (externalId: string) => boolean;
+}
+
+export interface BoardRead {
+  jobs: SourceJob[];
+  capped: boolean;
+  rateLimitedUntil?: number;
+  /** Stored postings the board still lists, returned without their detail. */
+  seen?: string[];
+  /** False when a request failed, so the board must be read again as if this read had not happened. */
+  complete?: boolean;
+}
+
 /**
  * A job posting source.
  *
@@ -35,7 +53,7 @@ export interface JobSource {
    * when the host answered 429 partway: the caller stores the block)
    * "not returned" is not the same as "delisted".
    */
-  fetchCompany?(company: { name: string; token: string }): Promise<SourceJob[] | { jobs: SourceJob[]; capped: boolean; rateLimitedUntil?: number }>;
+  fetchCompany?(company: { name: string; token: string }, options?: FetchOptions): Promise<SourceJob[] | BoardRead>;
   /** Fetch all postings from the whole market (aggregator sources only). */
   fetchAll?(): Promise<SourceJob[]>;
 }

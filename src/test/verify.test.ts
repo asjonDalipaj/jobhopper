@@ -95,10 +95,11 @@ test('filterLiveCompanies keeps a throttled board in the live list and reports i
 });
 
 test('filterLiveCompanies paces the ATS kinds that throttle, so a burst does not start the throttling', async () => {
-  const boards: CompanyEntry[] = [1, 2, 3, 4].map((i) => ({ name: `W${i}`, ats: 'workday' as const, token: `t${i}|wd3|site` }));
+  const boards: CompanyEntry[] = [1, 2, 3, 4].map((i) => ({ name: `T${i}`, ats: 'teamtailor' as const, token: `t${i}` }));
   const starts: number[] = [];
   const fetcher = async () => { starts.push(Date.now()); return new Response('{}', { status: 200 }); };
-  await filterLiveCompanies(boards, 4, fetcher, 0, { workday: 50 });
+  await filterLiveCompanies(boards, 4, fetcher, 0, { teamtailor: 50 });
+  assert.equal(starts.length, 4);
   const gaps = starts.slice(1).map((v, i) => v - starts[i]!);
   assert.ok(gaps.every((g) => g >= 40), `four workers still start one board per ~50ms: ${gaps}`);
 });
@@ -134,4 +135,10 @@ test('Workable boards are not probed by verify: the fetch itself reports a dead 
   assert.equal(live.length, 2);
   assert.equal(dead.length, 0);
   assert.equal(calls.length, 1, 'only the Lever board was asked');
+});
+
+test('Workday boards are not probed: the check would spend the allowance the read needs', async () => {
+  const calls: Call[] = [];
+  const { live, dead } = await filterLiveCompanies([{ name: 'W', ats: 'workday', token: 't|wd3|site' }], 1, replying(429, calls), 0, {});
+  assert.deepEqual([live.length, dead.length, calls.length], [1, 0, 0]);
 });

@@ -1,5 +1,5 @@
 import { getDb } from '../db/connection.js';
-import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata, markCappedBoards } from '../db/jobs-repo.js';
+import { upsertJob, countJobs, getJob, removeJob, updateJobMetadata, markCappedBoards, isStoredInFull, touchJobs } from '../db/jobs-repo.js';
 import { storeJudgment } from '../db/judgments-repo.js';
 import { greenhouse } from './greenhouse.js';
 import { lever } from './lever.js';
@@ -13,7 +13,8 @@ import { factorial } from './factorial.js';
 import { pinpoint } from './pinpoint.js';
 import { bamboohr } from './bamboohr.js';
 import { smartrecruiters } from './smartrecruiters.js';
-import { workday } from './workday.js';
+import { pausedGroups, workday } from './workday.js';
+import { markReads, orderByPlan, planReads, type ReadOutcome, type ReadPlan } from './reads.js';
 import { successfactors } from './successfactors.js';
 import { remotive } from './remotive.js';
 import { remoteok } from './remoteok.js';
@@ -30,7 +31,7 @@ import { shouldDropAggregator } from './quality.js';
 import { isMarketEligible, isJudgeable, isFresh, isRelevantRole, isLowYieldTitle, isJudgeFresh, MAX_JOB_AGE_DAYS, UNDATED_SOURCES } from '../market.js';
 import { judgePosting, extractJobMetadata } from '../judge/openrouter.js';
 import { loadConfig, hasApiKey } from '../config/config.js';
-import type { JobSource, SourceJob, ScraperStats } from './types.js';
+import type { BoardRead, JobSource, SourceJob, ScraperStats } from './types.js';
 import type { CompanyEntry } from './companies.js';
 
 const SOURCES: Record<string, JobSource> = {
@@ -83,6 +84,17 @@ export interface ScanResult {
   heldBoards: string[];
   /** Boards whose detail budget was exhausted, so "not returned" is not "gone". */
   cappedBoards: string[];
+  /** How the Workday boards went; null when the scan had none. */
+  workday: WorkdaySummary | null;
+}
+
+export interface WorkdaySummary {
+  boards: number;
+  /** Read without a failed request, and how many of those in full. */
+  read: number;
+  full: number;
+  /** Server groups left alone after a 429. */
+  paused: string[];
 }
 
 /**
@@ -217,23 +229,33 @@ async function fetchOne(
   skipped: { stale: number; offMarket: number; offRole: number },
   cappedBoards: Array<{ company: string; source: string }>,
   maxAgeDays: number,
+  plan: Map<string, ReadPlan>,
+  reads: ReadOutcome[],
 ): Promise<void> {
   const source = SOURCES[company.ats];
   if (!source?.fetchCompany) {
     errors.push({ company: company.name, message: `unknown ATS '${company.ats}'` });
     return;
   }
+  const read = company.ats === 'workday' ? plan.get(company.token) : undefined;
+  const full = !read || read.full;
   try {
-    const result = await source.fetchCompany(company);
+    const result = await source.fetchCompany(company, {
+      ...(full ? {} : { sinceDays: read.sinceDays }),
+      stored: (externalId) => isStoredInFull(source.name, externalId),
+    });
     // An adapter that hits its own detail budget reports `capped`: most of the
     // board was never asked about, so "not returned" must not read as "gone".
-    const { jobs, capped, rateLimitedUntil } = Array.isArray(result) ? { jobs: result, capped: false, rateLimitedUntil: undefined } : result;
+    const { jobs, capped, rateLimitedUntil, seen = [], complete }: BoardRead = Array.isArray(result) ? { jobs: result, capped: false } : result;
+    if (company.ats === 'workday') reads.push({ token: company.token, full, complete: complete ?? true });
     if (rateLimitedUntil) markBlocked(company.ats, rateLimitedUntil);
     if (capped) cappedBoards.push({ company: company.name, source: source.name });
-    stats.push({ source: source.name, fetched: jobs.length, errors: 0 });
+    stats.push({ source: source.name, fetched: jobs.length + seen.length, errors: 0 });
+    touchJobs(source.name, seen);
     await ingest(jobs, insertedHere, skipped, maxAgeDays);
   } catch (err) {
     if (err instanceof RateLimited) markBlocked(company.ats, err.untilMs);
+    if (company.ats === 'workday') reads.push({ token: company.token, full, complete: false });
     const message = err instanceof Error ? err.message : String(err);
     errors.push({ company: company.name, message });
     stats.push({ source: source.name, fetched: 0, errors: 1 });
@@ -286,11 +308,16 @@ export async function scanCompanies(
 
   const concurrency = options.concurrency ?? 6;
 
+  const workdayBoards = live.filter((c) => c.ats === 'workday');
+  // A single named board (`scan -c`) is always read whole.
+  const plan = live.length > 1 ? planReads(workdayBoards.map((c) => c.token)) : new Map<string, ReadPlan>();
+  const reads: ReadOutcome[] = [];
+
   db.exec('BEGIN');
   try {
     // 1. Per-company ATS boards — fetched concurrently (each bounded by its own
     //    timeout), ingested in order by awaiting the batch before commit.
-    const queue = [...live];
+    const queue = orderByPlan(live, plan);
     const pace = makePacer();
     const blockedAfter = new Map<string, number>();
     const worker = async () => {
@@ -303,7 +330,7 @@ export async function scanCompanies(
           blockedAfter.set(c.ats, (blockedAfter.get(c.ats) ?? 0) + 1);
           continue;
         }
-        await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays);
+        await fetchOne(c, errors, stats, insertedHere, skipped, cappedBoards, maxAgeDays, plan, reads);
       }
     };
     await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker));
@@ -360,6 +387,7 @@ export async function scanCompanies(
   // after UNSEEN_RETENTION_DAYS while they are still live.
   try {
     markCappedBoards(cappedBoards);
+    markReads(reads); // after the commit: a rolled-back scan stored nothing
   } catch (err) {
     // The scan's rows are committed; failing here must not discard the result.
     touchError = err instanceof Error ? err.message : String(err);
@@ -383,6 +411,9 @@ export async function scanCompanies(
     heldBoards,
     cappedBoards: cappedBoards.map((b) => b.company),
     touchError,
+    workday: workdayBoards.length
+      ? { boards: workdayBoards.length, read: reads.filter((r) => r.complete).length, full: reads.filter((r) => r.complete && r.full).length, paused: pausedGroups() }
+      : null,
   };
 }
 

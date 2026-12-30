@@ -263,6 +263,20 @@ export function purgeStaleAndOffMarket(): {
   return counts;
 }
 
+/** Stored with its text, or already judged (a row from the rejected ledger has no text but needs none). */
+export function isStoredInFull(source: string, externalId: string): boolean {
+  const row = getDb()
+    .prepare('SELECT description, EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged FROM jobs WHERE source = ? AND external_id = ?')
+    .get(source, externalId) as { description: string | null; judged: number } | undefined;
+  return Boolean(row && (row.judged || !isThinDescription(row.description)));
+}
+
+/** The board still lists these rows: refresh their liveness without re-fetching them. */
+export function touchJobs(source: string, externalIds: string[], now = new Date().toISOString()): void {
+  const touch = getDb().prepare('UPDATE jobs SET last_seen = ? WHERE source = ? AND external_id = ?');
+  for (const id of externalIds) touch.run(now, source, id);
+}
+
 export function getJob(id: number): Job | undefined {
   return getDb().prepare('SELECT * FROM jobs WHERE id = ?').get(id) as Job | undefined;
 }

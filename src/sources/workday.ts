@@ -1,6 +1,6 @@
 import { type JobSource, type SourceJob, guessWorkplace } from './types.js';
-import { fetchPatient, stripHtml } from './html.js';
-import { isMarketEligible, isRemoteEligible, isTargetMarket, targetCountryOf, type TargetCountry, TARGET_COUNTRIES } from '../market.js';
+import { fetchPatient, retryAfterMs, stripHtml } from './html.js';
+import { isMarketEligible, isRelevantRole, isRemoteEligible, isTargetMarket, MAX_JOB_AGE_DAYS, targetCountryOf, type TargetCountry, TARGET_COUNTRIES } from '../market.js';
 
 /** Workday tokens are `tenant|shard|site`, e.g. `matthey|wd3|Ext_Career_Site`. */
 export interface WorkdayToken {
@@ -15,6 +15,10 @@ const PAGE = 20;
 const FULL_WALK_POSTINGS = 200;
 /** Pages per server-side search lane on a big board (10 x 20 = 200 postings). */
 const SEARCH_PAGES = 10;
+/** Pages a quick read may take; what lies deeper waits for the board's next full read. */
+const QUICK_PAGES = 10;
+/** How long a server group is left alone once two companies on it answered 429. */
+const GROUP_PAUSE_MS = 10 * 60_000;
 /**
  * Added to the country names when a board is searched rather than walked. The
  * remote aliases matter because `planDetails` has an EU lane for locations like
@@ -44,6 +48,8 @@ interface ListPosting {
   title?: string;
   externalPath?: string;
   locationsText?: string;
+  /** Relative text: "Posted Today", "Posted 30+ Days Ago". */
+  postedOn?: string;
 }
 
 export interface WorkdayListPage {
@@ -96,6 +102,19 @@ export function workdayPostedAt(info: { startDate?: string; postedOn?: string })
   return days ? new Date(Date.now() - Number(days[1]) * 86_400_000).toISOString() : null;
 }
 
+/** Age of a list posting in days; "30+" reads as 31 (older than 30). Null when the text says nothing usable. */
+export function postedDaysAgo(postedOn: string | null | undefined): number | null {
+  const text = postedOn ?? '';
+  if (/today/i.test(text)) return 0;
+  if (/yesterday/i.test(text)) return 1;
+  const days = /(\d+)(\+?)\s*day/i.exec(text);
+  return days ? Number(days[1]) + (days[2] ? 1 : 0) : null;
+}
+
+function externalId(token: WorkdayToken, externalPath: string): string {
+  return `${token.tenant}|${token.site}|${externalPath}`;
+}
+
 /** Map one list posting + its detail payload to a normalized job. */
 export function workdayJob(
   company: { name: string; token: string },
@@ -108,7 +127,7 @@ export function workdayJob(
   const location = info.location ?? posting.locationsText ?? '';
   const description = stripHtml(info.jobDescription ?? '');
   return {
-    externalId: `${token.tenant}|${token.site}|${posting.externalPath}`,
+    externalId: externalId(token, posting.externalPath),
     source: 'workday',
     company: company.name,
     title: info.title ?? posting.title ?? 'Untitled',
@@ -152,18 +171,44 @@ function failure(res: Response): string {
   return `workday: HTTP ${res.status}${hint ? `, retry-after ${/^\d+$/.test(hint) ? `${hint}s` : hint}` : ''}`;
 }
 
+/**
+ * Workday's limit is shared by every company on a server group (measured on the scheduled runner: all of wd1, wd3, wd5
+ * and wd103 fail together while a lone board on wd12 answers). Two companies answering 429 pause the group; one alone
+ * may have a limit of its own.
+ */
+const groups = new Map<string, { limited: Set<string>; until: number }>();
+
+export function resetWorkdayGroups(): void {
+  groups.clear();
+}
+
+export function pausedGroups(now = Date.now()): string[] {
+  return [...groups].filter(([, g]) => g.until > now).map(([shard]) => shard).sort();
+}
+
+/** One Workday request: refused without a call while its server group is paused. */
+async function request(url: string, init: RequestInit, timeoutMs?: number): Promise<Response> {
+  const [tenant, shard] = new URL(url).hostname.split('.') as [string, string];
+  if ((groups.get(shard)?.until ?? 0) > Date.now()) throw new Error(`workday: ${shard} paused after HTTP 429`);
+  const res = await fetchPatient(url, init, timeoutMs, undefined, waitForTurn);
+  if (res.status === 429) {
+    const group = groups.get(shard) ?? { limited: new Set<string>(), until: 0 };
+    group.limited.add(tenant);
+    if (group.limited.size >= 2) {
+      group.until = Date.now() + (retryAfterMs(res.headers.get('Retry-After'), 6 * 3_600_000) ?? GROUP_PAUSE_MS);
+      group.limited.clear();
+    }
+    groups.set(shard, group);
+  } else if (res.ok) groups.get(shard)?.limited.clear();
+  return res;
+}
+
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetchPatient(
-    url,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
-      body: JSON.stringify(body),
-    },
-    undefined,
-    undefined,
-    waitForTurn,
-  );
+  const res = await request(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' },
+    body: JSON.stringify(body),
+  });
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
     throw new Error(failure(res));
@@ -191,13 +236,7 @@ async function listPage(url: string, body: unknown, why?: { message?: string }):
 }
 
 async function getJson<T>(url: string, timeoutMs = 20_000): Promise<T> {
-  const res = await fetchPatient(
-    url,
-    { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } },
-    timeoutMs,
-    undefined,
-    waitForTurn,
-  );
+  const res = await request(url, { headers: { Accept: 'application/json', 'User-Agent': 'jobhopper/0.1' } }, timeoutMs);
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
     throw new Error(failure(res));
@@ -287,13 +326,15 @@ export function planDetails(listed: ListPosting[]): { planned: ListPosting[]; de
  */
 export const workday: JobSource = {
   name: 'workday',
-  async fetchCompany(company) {
+  async fetchCompany(company, { sinceDays, stored } = {}) {
     const token = parseWorkdayToken(company.token);
     const cxs = workdayCxs(token);
     const listed: ListPosting[] = [];
     // True when a page failed or the walk stopped before the board was read out;
     // the board then stopped short for reasons other than its detail budget.
     let truncated = false;
+    // True when a request failed, as opposed to a budget ending the walk: the board must be read again.
+    let failed = false;
 
     const why: { message?: string } = {};
     const probe = await listPage(
@@ -313,7 +354,21 @@ export const workday: JobSource = {
     // board as empty and walk only its first page.
     const total = Math.max(probe.total ?? 0, probed);
 
-    if (total <= FULL_WALK_POSTINGS) {
+    if (sinceDays !== undefined) {
+      // Quick read. The unfiltered list is newest first (search results are not), so stop past the window.
+      let postings = probe.jobPostings ?? [];
+      for (let page = 1; ; page += 1) {
+        listed.push(...postings);
+        const oldest = postedDaysAgo(postings.at(-1)?.postedOn) ?? 0;
+        // `total` is missing on some tenants: then only a short page ends the list.
+        const end = postings.length < PAGE || (probe.total ? listed.length >= probe.total : false);
+        if (oldest > sinceDays || end || page >= QUICK_PAGES) break;
+        const next = await listPage(`${cxs}/jobs`, { appliedFacets: {}, limit: PAGE, offset: listed.length, searchText: '' });
+        if (!next) failed = true;
+        postings = next?.jobPostings ?? [];
+        if (!postings.length) break;
+      }
+    } else if (total <= FULL_WALK_POSTINGS) {
       listed.push(...(probe.jobPostings ?? []));
       for (let offset = PAGE; listed.length < total && offset < FULL_WALK_POSTINGS; ) {
         const page = await listPage(`${cxs}/jobs`, {
@@ -322,7 +377,7 @@ export const workday: JobSource = {
           offset,
           searchText: '',
         });
-        if (!page) truncated = true;
+        if (!page) truncated = failed = true;
         const postings = page?.jobPostings ?? [];
         if (!postings.length) {
           if (listed.length < total) truncated = true;
@@ -344,7 +399,7 @@ export const workday: JobSource = {
             searchText: term,
           });
           if (!batch) {
-            truncated = true;
+            truncated = failed = true;
             break;
           }
           if (page === 0) termTotal = batch.total ?? 0;
@@ -361,7 +416,19 @@ export const workday: JobSource = {
       }
     }
 
-    const { planned, deferred } = planDetails(listed);
+    // The list already says enough to skip most detail requests: a stored posting only needs to be marked as still
+    // listed, and an off-role or too-old one would be dropped after its detail was paid for.
+    const seen: string[] = [];
+    const wanted = listed.filter((p) => {
+      if (!p.externalPath) return false;
+      const id = externalId(token, p.externalPath);
+      if (stored?.(id)) {
+        seen.push(id);
+        return false;
+      }
+      return (!p.title || isRelevantRole(p.title)) && (postedDaysAgo(p.postedOn) ?? 0) <= MAX_JOB_AGE_DAYS;
+    });
+    const { planned, deferred } = planDetails(wanted);
 
     const jobs: SourceJob[] = [];
     // A detail we could not read is a posting we never saw, so it counts toward
@@ -373,11 +440,17 @@ export const workday: JobSource = {
         const job = workdayJob(company, posting, detail);
         if (!job || !isMarketEligible(job.location, job.workplaceType, job.title)) continue;
         jobs.push(job);
-      } catch {
-        // One unreadable detail must not drop the board.
+      } catch (err) {
+        // One unreadable detail must not drop the board, but a 429 will meet the next one too.
         unread += 1;
+        if (/HTTP 429/.test(String(err))) {
+          failed = true;
+          break;
+        }
       }
     }
-    return { jobs, capped: deferred > 0 || unread > 0 || truncated };
+    // A quick read never claims to have seen the whole board, so it has nothing to say about older rows.
+    const capped = sinceDays === undefined && (deferred > 0 || unread > 0 || truncated);
+    return { jobs, seen: [...new Set(seen)], capped, complete: !failed };
   },
 };
