@@ -1226,4 +1226,15 @@ After the 429 work above, the scheduled scan stopped calling Workday boards dead
 - **The error now says why:** `first page failed (HTTP 429, retry-after 120s)`. A short Retry-After means the gap is the fix; a long one, or the same 429 with the gap in place, means the runner's address is the problem.
 - **Decision rule for the next runs:** if the failed-source count falls, keep the gap. If it does not, Workday stays a home-watcher source (a spare always-on machine, or a hosted Workday dataset) and the scheduled scan should skip it.
 - **Watch the scan time:** one request at a time puts a floor under the Workday part (about 60 boards, up to a list page and some details each, 300 ms apart: up to roughly 18 minutes in the worst case). The job limit is 45 minutes, covering the judge and the other steps; read the scan step's duration in the next runs and lower the gap or the detail budget if it passes about 20.
-- **Not done:** fetching details only for postings already stored. A skipped known posting would not refresh `last_seen`, so it needs its own design.
+- **Result:** the gap changed nothing (24 and 30 December: 60 or 61 of 63 boards still on plain `HTTP 429`, no Retry-After).
+
+### Reading less of each Workday board (2026-12-30)
+
+- **The limit is per address and per server group.** In three scheduled runs every board on wd1, wd5 and wd103, and all but one on wd3, failed together, while the lone boards on wd12 and wd115 answered each time. On 24 December 12 of 63 boards passed the verify probe and 3 could still be read minutes later: the probe was spending the allowance. So it is not a block of the address.
+- **Prior art:** Job Seek (`colophon-group/jobseek`, open source) lists 611 Workday boards without a proxy from a rented server, treats an exhausted 429 as shared by all tenants, and needs a proxy only for the details of 22 of them (HTTP 403).
+- **Quick and full reads** (`src/sources/reads.ts`): a scan reads every board's newest postings, back to its last good read plus a day (14 days if never read, at most 10 pages), and at most 8 boards in full, each about once a day. The unfiltered list is newest first (checked to offset 1000 on one board); search results are not, so a quick read never searches. Times live in `workday-reads.json`, which the workflow carries between runs with `actions/cache`.
+- **Fewer details:** none for a posting already stored (it only refreshes `last_seen`), an off-role title, or one listed more than 30 days ago.
+- **Liveness:** a gap in `last_seen` can be ours, so Workday rows are not purged as unseen (they still leave at 30 days) and never marked as having come back.
+- **Known limit:** only 5 "2 Locations" postings per board get a detail each scan, and off-market ones are not remembered, so they can hold those slots while they stay in the window.
+- **No verify probe** for Workday, and two companies answering 429 pause their server group for 10 minutes (or its Retry-After).
+- **Measure:** each scan prints `Workday: N of 63 board(s) read, M in full; paused after HTTP 429: ...`. Before this change N was 2 or 3. Judge it over a day (8 runs). If N stays under about 50, try one scan from a small rented server; if that fails too, an always-on home machine.

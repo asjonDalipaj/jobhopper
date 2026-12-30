@@ -421,6 +421,10 @@ program
       console.log(dim(`  quick-judged ${result.judged}, auto-rejected (verdict "no") ${result.rejected}.`));
     }
     if (result.deadBoards.length) console.log(dim(`  skipped ${result.deadBoards.length} dead board(s): ${result.deadBoards.join(', ')}`));
+    if (result.workday) {
+      const { boards, read, full, paused } = result.workday;
+      console.log(dim(`  Workday: ${read} of ${boards} board(s) read, ${full} in full${paused.length ? `; paused after HTTP 429: ${paused.join(', ')}` : ''}`));
+    }
     for (const line of result.heldBoards) console.log(dim(`  ${line}`));
     if (result.throttledBoards.length) console.log(dim(`  ${result.throttledBoards.length} board(s) were rate limited (HTTP 429) while checking and were fetched anyway: ${result.throttledBoards.join(', ')}`));
     if (result.cappedBoards.length) {

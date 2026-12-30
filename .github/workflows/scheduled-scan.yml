@@ -86,6 +86,15 @@ jobs:
       # CI works in the repo at ./.jobhopper so the generated HTML dashboards
       # land there and get committed. The CLI is invoked via the built entry
       # point (no global install needed).
+      # When each Workday board was last read, so a run asks only for newer postings. Saved only when the job
+      # succeeds, like the snapshot; without it a run just looks back further.
+      - name: Restore Workday read times
+        uses: actions/cache@v4
+        with:
+          path: .jobhopper/workday-reads.json
+          key: workday-reads-${{ github.run_id }}
+          restore-keys: workday-reads-
+
       - name: Scan + run jobs
         env:
           JOBHOPPER_HOME: ${{ github.workspace }}/.jobhopper

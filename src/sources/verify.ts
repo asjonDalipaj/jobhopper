@@ -27,8 +27,8 @@ const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/
 /** What a throttled server asked for, so the retry can honour it. */
 type Hint = { waitMs?: number | null };
 const THROTTLED = 'HTTP 429';
-/** Kinds whose own fetch already reports a dead board; a probe would double requests to a host that bans for hours. */
-const NOT_PROBED = new Set(['workable']);
+/** Kinds whose own fetch already reports a dead board; a probe would spend the host's small allowance twice. */
+const NOT_PROBED = new Set(['workable', 'workday']);
 const bad = (res: Response, hint?: Hint): string | null => {
   if (res.ok) return null;
   if (res.status === 429 && hint) hint.waitMs = retryAfterMs(res.headers.get('Retry-After'));
