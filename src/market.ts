@@ -330,7 +330,8 @@ export function purgeReason(
   if (row.capped) return null;
   // A first-screen-only source never saw the row's neighbours either.
   if (row.source && PARTIAL_SOURCES.has(row.source)) return null;
-  if (row.lastSeen) {
+  // Workday boards are read whole only about daily, and not at all while rate limited: silence proves nothing (as in isDelisted).
+  if (row.lastSeen && row.source !== 'workday') {
     const seen = new Date(row.lastSeen);
     // An unparsable last_seen is unknown, not old: keep and let the posted_at
     // floor decide.

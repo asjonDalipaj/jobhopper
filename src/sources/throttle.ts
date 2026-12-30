@@ -9,22 +9,21 @@ function stateFile(): string {
   return join(getPaths().root, 'aggregator-state.json');
 }
 
-function readState(): State {
+export function readState<T extends object = State>(file = stateFile()): Partial<T> {
   try {
-    const file = stateFile();
     if (!existsSync(file)) return {};
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as State) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as Partial<T>) : {};
   } catch {
     return {};
   }
 }
 
 /** Write via a temp file so a reader (the watcher, a manual scan, CI) never sees a half-written file. */
-function writeState(state: State): void {
-  const tmp = `${stateFile()}.${process.pid}.tmp`;
+export function writeState(state: object, file = stateFile()): void {
+  const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(state)}\n`, 'utf8');
-  renameSync(tmp, stateFile());
+  renameSync(tmp, file);
 }
 
 /** True when `name` has not run within `minIntervalMs`. */

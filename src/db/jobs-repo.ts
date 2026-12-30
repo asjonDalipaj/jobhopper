@@ -263,12 +263,12 @@ export function purgeStaleAndOffMarket(): {
   return counts;
 }
 
-/** Stored with its text, or already judged (a row from the rejected ledger has no text but needs none). */
+/** Stored with its text, or judged with none (a rejected-ledger row, which needs none). A judged stub still wants its text. */
 export function isStoredInFull(source: string, externalId: string): boolean {
   const row = getDb()
     .prepare('SELECT description, EXISTS (SELECT 1 FROM judgments j WHERE j.job_id = jobs.id) AS judged FROM jobs WHERE source = ? AND external_id = ?')
     .get(source, externalId) as { description: string | null; judged: number } | undefined;
-  return Boolean(row && (row.judged || !isThinDescription(row.description)));
+  return Boolean(row && ((row.judged && !row.description) || !isThinDescription(row.description)));
 }
 
 /** The board still lists these rows: refresh their liveness without re-fetching them. */

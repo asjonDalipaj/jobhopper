@@ -195,7 +195,8 @@ async function request(url: string, init: RequestInit, timeoutMs?: number): Prom
     const group = groups.get(shard) ?? { limited: new Set<string>(), until: 0 };
     group.limited.add(tenant);
     if (group.limited.size >= 2) {
-      group.until = Date.now() + (retryAfterMs(res.headers.get('Retry-After'), 6 * 3_600_000) ?? GROUP_PAUSE_MS);
+      const wait = retryAfterMs(res.headers.get('Retry-After'), 6 * 3_600_000) ?? GROUP_PAUSE_MS;
+      group.until = Math.max(group.until, Date.now() + wait); // requests already in flight must not shorten it
       group.limited.clear();
     }
     groups.set(shard, group);
@@ -418,12 +419,12 @@ export const workday: JobSource = {
 
     // The list already says enough to skip most detail requests: a stored posting only needs to be marked as still
     // listed, and an off-role or too-old one would be dropped after its detail was paid for.
-    const seen: string[] = [];
+    const seen = new Set<string>();
     const wanted = listed.filter((p) => {
       if (!p.externalPath) return false;
       const id = externalId(token, p.externalPath);
       if (stored?.(id)) {
-        seen.push(id);
+        seen.add(id);
         return false;
       }
       return (!p.title || isRelevantRole(p.title)) && (postedDaysAgo(p.postedOn) ?? 0) <= MAX_JOB_AGE_DAYS;
@@ -443,14 +444,13 @@ export const workday: JobSource = {
       } catch (err) {
         // One unreadable detail must not drop the board, but a 429 will meet the next one too.
         unread += 1;
-        if (/HTTP 429/.test(String(err))) {
-          failed = true;
-          break;
-        }
+        // A posting that is gone (404, 410) is not worth another read; anything else is.
+        if (!/HTTP (404|410)/.test(String(err))) failed = true;
+        if (/HTTP 429/.test(String(err))) break;
       }
     }
     // A quick read never claims to have seen the whole board, so it has nothing to say about older rows.
     const capped = sinceDays === undefined && (deferred > 0 || unread > 0 || truncated);
-    return { jobs, seen: [...new Set(seen)], capped, complete: !failed };
+    return { jobs, seen: [...seen], capped, complete: !failed };
   },
 };

@@ -3,11 +3,11 @@
  * wd5...), so reading every board whole on every scan spends the allowance on postings we already have. Instead a
  * scan reads the newest postings of every board, and a few boards in full (which is what notices a job still open).
  */
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPaths } from '../storage/paths.js';
 import { JUDGE_MAX_AGE_DAYS } from '../market.js';
 import type { CompanyEntry } from './companies.js';
+import { readState, writeState } from './throttle.js';
 
 const DAY_MS = 86_400_000;
 /** Eight scans a day times this covers the 63 boards about once a day. */
@@ -33,18 +33,8 @@ export interface ReadOutcome {
 /** Its own file, not aggregator-state.json: CI carries this one between runs, and must not carry another address's blocks. */
 const readsFile = () => join(getPaths().root, 'workday-reads.json');
 
-function load(): Reads {
-  try {
-    if (!existsSync(readsFile())) return {};
-    const parsed = JSON.parse(readFileSync(readsFile(), 'utf8')) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as Reads) : {};
-  } catch {
-    return {}; // unreadable: look back the whole window again
-  }
-}
-
 export function planReads(tokens: string[], now = Date.now()): Map<string, ReadPlan> {
-  const reads = load();
+  const reads = readState<Reads>(readsFile());
   const lastFull = (token: string) => reads[token]?.full ?? 0;
   const lastTried = (token: string) => reads[token]?.tried ?? 0;
   const full = new Set(
@@ -65,14 +55,12 @@ export function planReads(tokens: string[], now = Date.now()): Map<string, ReadP
 /** Record how this scan's reads went. Only a complete one moves the look-back window. */
 export function markReads(done: ReadOutcome[], now = Date.now()): void {
   if (!done.length) return;
-  const reads = load();
+  const reads = readState<Reads>(readsFile());
   for (const { token, full, complete } of done) {
     const was = reads[token] ?? { read: 0, full: 0, tried: 0 };
     reads[token] = { read: complete ? now : was.read, full: full && complete ? now : was.full, tried: full ? now : was.tried };
   }
-  const tmp = `${readsFile()}.${process.pid}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(reads)}\n`, 'utf8');
-  renameSync(tmp, readsFile());
+  writeState(reads, readsFile());
 }
 
 /** Workday boards in the order they should spend the allowance: quick reads first, longest unread first. Others keep their place. */

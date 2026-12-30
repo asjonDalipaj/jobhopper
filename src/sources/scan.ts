@@ -247,12 +247,12 @@ async function fetchOne(
     // An adapter that hits its own detail budget reports `capped`: most of the
     // board was never asked about, so "not returned" must not read as "gone".
     const { jobs, capped, rateLimitedUntil, seen = [], complete }: BoardRead = Array.isArray(result) ? { jobs: result, capped: false } : result;
-    if (company.ats === 'workday') reads.push({ token: company.token, full, complete: complete ?? true });
     if (rateLimitedUntil) markBlocked(company.ats, rateLimitedUntil);
     if (capped) cappedBoards.push({ company: company.name, source: source.name });
     stats.push({ source: source.name, fetched: jobs.length + seen.length, errors: 0 });
     touchJobs(source.name, seen);
     await ingest(jobs, insertedHere, skipped, maxAgeDays);
+    if (company.ats === 'workday') reads.push({ token: company.token, full, complete: complete ?? true });
   } catch (err) {
     if (err instanceof RateLimited) markBlocked(company.ats, err.untilMs);
     if (company.ats === 'workday') reads.push({ token: company.token, full, complete: false });

@@ -296,7 +296,8 @@ export function mergeSnapshotRows<T extends { source: string; external_id: strin
     let merged = row;
     // Gone from its board for days and back again: the signature of a posting kept up as a pipeline.
     const away = Date.parse(row.last_seen ?? '') - Date.parse(prev?.last_seen ?? '');
-    const returned = Number.isFinite(away) && away - runGap >= REAPPEAR_AFTER_MS;
+    // A Workday board is read whole only about daily, and a failed read delays that: a gap there is ours, not the board's.
+    const returned = row.source !== 'workday' && Number.isFinite(away) && away - runGap >= REAPPEAR_AFTER_MS;
     if (prev && (returned || prev.reappeared)) merged = { ...merged, reappeared: (prev.reappeared ?? 0) + (returned ? 1 : 0) };
     // A board that returns a stub today must not shrink text we already hold, or the
     // verdict paid for on the full text is lost and bought again tomorrow.
